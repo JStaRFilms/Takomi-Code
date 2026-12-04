@@ -17,6 +17,8 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 - **Custom data directories**: Honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `GROK_HOME`, `PI_CODING_AGENT_DIR` / `PI_CODING_AGENT_SESSION_DIR`, `OPENCODE_DATA_DIR`, `ANTIGRAVITY_DATA_DIR`, and `XDG_DATA_HOME` (Muse). Use absolute or `~/` paths. Set `T3CODE_HOST_ID` to pin a container's host identity.
 - **Exclusions**: Codex and Claude Code 2.0.63+ text-generation runs (titles, commits, PR text, review guides) are not included.
 
+Agents can use `t3_thread_read`, `delegate_task`, and `task_status` to read usage for the latest provider turn of a run, when available. For Pi and Takomi, the counts cover the main agent's messages in that turn, including cache reads and writes. The reported USD cost is an estimate, not a billing receipt.
+
 ## Custom model prices and filtering
 
 - **Custom prices & model mapping**: Open the environment dropdown on **Usage → Model prices** (or click **Set price** on an unpriced model) to set USD per million input/output/cache tokens, or set **Map to** to merge a preview/alias model ID into a target model's totals.

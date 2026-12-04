@@ -5026,6 +5026,14 @@ describe("OrchestratorMcpService provider resolution", () => {
           status: "running",
           result: null,
         };
+        const turnTokenUsage = {
+          usageScope: "main_agent",
+          usageStatus: "complete",
+          inputTokens: 30,
+          outputTokens: 12,
+          hasSubagents: false,
+          cost: { amount: 0.125, currency: "USD" },
+        } as const;
         const dependencies = Layer.mergeAll(
           NodeServices.layer,
           NodeCrypto.layer,
@@ -5054,6 +5062,7 @@ describe("OrchestratorMcpService provider resolution", () => {
                           runAttemptId: "attempt:mcp-restarted-child",
                           ordinal: 1,
                           model: "claude-sonnet-4-6",
+                          turnTokenUsage,
                         },
                       ],
                     } as unknown as OrchestrationV2ThreadProjection),
@@ -5078,6 +5087,7 @@ describe("OrchestratorMcpService provider resolution", () => {
             assert.equal(result.model, selection.model);
             assert.deepEqual(result.options, selection.options);
             assert.equal(result.executedModel, executedModel);
+            assert.deepEqual(result.turnTokenUsage, hasRun ? turnTokenUsage : undefined);
             hasRun = false;
           }
         }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));

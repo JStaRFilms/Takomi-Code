@@ -4493,6 +4493,14 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         startedAt: now,
         completedAt: null,
       };
+      const turnTokenUsage = {
+        usageScope: "main_agent",
+        usageStatus: "complete",
+        inputTokens: 16_000,
+        outputTokens: 2_000,
+        hasSubagents: false,
+        cost: { amount: 0.125, currency: "USD" },
+      } as const;
       yield* projectionStore.apply({
         id: EventId.make("event:provider-usage-reload:running"),
         type: "provider-turn.updated",
@@ -4500,7 +4508,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         nodeId,
         driver,
         occurredAt: now,
-        payload: { ...providerTurn, tokenUsage: initialUsage },
+        payload: { ...providerTurn, tokenUsage: initialUsage, turnTokenUsage },
       });
       yield* projectionStore.apply({
         id: EventId.make("event:provider-usage-reload:completed"),
@@ -4514,6 +4522,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
 
       const reloaded = yield* projectionStore.getThreadProjection(threadId);
       assert.deepEqual(reloaded.providerTurns[0]?.tokenUsage, initialUsage);
+      assert.deepEqual(reloaded.providerTurns[0]?.turnTokenUsage, turnTokenUsage);
       assert.strictEqual(reloaded.providerTurns[0]?.status, "completed");
 
       yield* projectionStore.apply({
@@ -4533,6 +4542,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
 
       const replaced = yield* projectionStore.getThreadProjection(threadId);
       assert.deepEqual(replaced.providerTurns[0]?.tokenUsage, replacementUsage);
+      assert.deepEqual(replaced.providerTurns[0]?.turnTokenUsage, turnTokenUsage);
     }),
   );
 

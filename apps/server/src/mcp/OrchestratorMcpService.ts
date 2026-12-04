@@ -1175,13 +1175,15 @@ function threadDetail(
   };
 }
 
-function runExecutedModel(
+function runExecutionDetails(
   projection: Pick<OrchestrationV2ThreadProjection, "providerTurns">,
   run: Pick<OrchestrationV2Run, "activeAttemptId"> | undefined,
-): string | null {
-  return run === undefined
-    ? null
-    : (latestProviderTurnForAttempt(projection.providerTurns, run.activeAttemptId)?.model ?? null);
+) {
+  const turn = latestProviderTurnForAttempt(projection.providerTurns, run?.activeAttemptId);
+  return {
+    executedModel: turn?.model ?? null,
+    ...(turn?.turnTokenUsage === undefined ? {} : { turnTokenUsage: turn.turnTokenUsage }),
+  };
 }
 
 function threadRun(
@@ -1194,7 +1196,7 @@ function threadRun(
     status: run.status,
     providerInstanceId: run.modelSelection.instanceId,
     model: run.modelSelection.model,
-    executedModel: runExecutedModel(projection, run),
+    ...runExecutionDetails(projection, run),
     requestedAt: DateTime.formatIso(run.requestedAt),
     startedAt: run.startedAt === null ? null : DateTime.formatIso(run.startedAt),
     completedAt: run.completedAt === null ? null : DateTime.formatIso(run.completedAt),
@@ -2156,7 +2158,7 @@ const make = Effect.gen(function* () {
       hasPendingChildRuns: hasPendingChildRuns(childProjection, childRun),
       providerInstanceId: modelSelection.instanceId,
       model: modelSelection.model,
-      executedModel: runExecutedModel(childControls, executionRun),
+      ...runExecutionDetails(childControls, executionRun),
       options: modelSelection.options ?? [],
       summary: derivedResult,
       resultContextTransferId,
@@ -2356,6 +2358,7 @@ const make = Effect.gen(function* () {
       providerInstanceId: task.providerInstanceId,
       model: task.model,
       executedModel: task.executedModel ?? null,
+      ...(task.turnTokenUsage === undefined ? {} : { turnTokenUsage: task.turnTokenUsage }),
       summary: task.result,
       resultContextTransferId: null,
       latestTerminalRunId: null,

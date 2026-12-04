@@ -31,6 +31,7 @@ import {
   type ProviderInstanceId,
   type MessageId,
   type OrchestrationV2ProviderTurnTokenUsage,
+  type TurnTokenUsage,
 } from "@t3tools/contracts";
 import { PiSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
@@ -399,6 +400,15 @@ interface ActivePiTurn {
   latestCompactionAfterTokens: number | null;
   lastLiveUsedTokens: number | null;
   lastMessageUsage: PiMessageTokenUsage | undefined;
+  usageTotals?: {
+    readonly inputTokens: number | undefined;
+    readonly outputTokens: number | undefined;
+    readonly cachedInputTokens: number | undefined;
+    readonly cacheCreationTokens: number | undefined;
+    readonly costUsd: number | undefined;
+    readonly incomplete: boolean;
+  };
+  hasSubagents?: true;
   settleProbeGeneration: number;
   /** An extension may start compaction immediately after Pi emits agent_settled. */
   settleWhenIdle: boolean;
@@ -1071,6 +1081,34 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               }),
           ...(cachedInputTokens === undefined ? {} : { cachedInputTokens }),
           ...(outputTokens === undefined ? {} : { outputTokens }),
+        };
+      };
+
+      const recordFinalMessageUsage = (turn: ActivePiTurn, usage: unknown) => {
+        const counts = piMessageTokenUsage(usage);
+        const cacheCreationTokens = nonNegativeInteger(usage, "cacheWrite");
+        const costUsd = recordNumber(recordField(usage, "cost"), "total");
+        const previous = turn.usageTotals;
+        const sum = (prior: number | undefined, current: number | undefined) =>
+          current === undefined ? prior : (prior ?? 0) + current;
+        if (counts.inputTokens !== undefined || counts.outputTokens !== undefined) {
+          turn.lastMessageUsage = counts;
+        }
+        turn.usageTotals = {
+          inputTokens: sum(previous?.inputTokens, counts.inputTokens),
+          outputTokens: sum(previous?.outputTokens, counts.outputTokens),
+          cachedInputTokens: sum(previous?.cachedInputTokens, counts.cachedInputTokens),
+          cacheCreationTokens: sum(previous?.cacheCreationTokens, cacheCreationTokens),
+          costUsd:
+            costUsd !== undefined &&
+            costUsd >= 0 &&
+            (previous === undefined || previous.costUsd !== undefined)
+              ? (previous?.costUsd ?? 0) + costUsd
+              : undefined,
+          incomplete:
+            previous?.incomplete === true ||
+            counts.inputTokens === undefined ||
+            counts.outputTokens === undefined,
         };
       };
 
@@ -1763,6 +1801,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           readonly result: string | null;
         },
       ) {
+        turn.hasSubagents = true;
         const emittedAt = yield* DateTime.now;
         const parentNodeId = idAllocator.derive.nodeFromProviderItem({
           driver: PI_PROVIDER,
@@ -2444,6 +2483,44 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           turn.stopTreeRefs !== undefined ? turn.stopTreeRefs : yield* captureTurnTreeRefs();
         const tokenUsage = readUsage ? yield* readTokenUsage(turn, completedAt) : undefined;
         const failure = interrupted ? null : (turn.rejectedPromptFailure ?? turn.failure);
+        const totals = turn.usageTotals;
+        let turnTokenUsage: TurnTokenUsage | undefined;
+        if (totals !== undefined) {
+          const { inputTokens, outputTokens, cachedInputTokens, cacheCreationTokens, costUsd } =
+            totals;
+          const cost =
+            costUsd === undefined || !Number.isFinite(costUsd) || interrupted
+              ? undefined
+              : { amount: costUsd, currency: "USD" };
+          const common = {
+            usageScope: "main_agent" as const,
+            hasSubagents: turn.hasSubagents === true,
+            ...(cachedInputTokens === undefined ? {} : { cachedInputTokens }),
+            ...(cacheCreationTokens === undefined ? {} : { cacheCreationTokens }),
+            ...(cost === undefined ? {} : { cost }),
+          };
+          if (
+            inputTokens !== undefined &&
+            outputTokens !== undefined &&
+            !totals.incomplete &&
+            !interrupted
+          ) {
+            turnTokenUsage = { ...common, usageStatus: "complete", inputTokens, outputTokens };
+          } else if (
+            inputTokens !== undefined ||
+            outputTokens !== undefined ||
+            cachedInputTokens !== undefined ||
+            cacheCreationTokens !== undefined ||
+            cost !== undefined
+          ) {
+            turnTokenUsage = {
+              ...common,
+              usageStatus: "partial",
+              ...(inputTokens === undefined ? {} : { inputTokens }),
+              ...(outputTokens === undefined ? {} : { outputTokens }),
+            };
+          }
+        }
         yield* emit({
           type: "provider_turn.updated",
           driver: PI_PROVIDER,
@@ -2459,6 +2536,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             status: interrupted ? "interrupted" : failure !== null ? "failed" : "completed",
             completedAt,
             ...(tokenUsage === undefined ? {} : { tokenUsage }),
+            ...(turnTokenUsage === undefined ? {} : { turnTokenUsage }),
             ...(turn.reportedModel === undefined ? {} : { model: turn.reportedModel }),
           },
         });
@@ -2762,6 +2840,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             if (turn === null) return;
             const message = event["message"];
             if (recordString(message, "role") !== "assistant") return;
+            recordFinalMessageUsage(turn, recordField(message, "usage"));
             yield* completeOpenStreamItems(turn);
             const reportedProvider = recordString(message, "provider");
             const reportedModelId = recordString(message, "model");

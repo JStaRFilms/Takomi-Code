@@ -561,7 +561,7 @@ const make = Effect.gen(function* () {
     result: string,
     stoppedThere: "ran-out" | "stopped" | undefined,
     stopCount?: number,
-    executedModel?: string,
+    execution?: Pick<OrchestratorMcpThreadRun, "executedModel" | "turnTokenUsage">,
   ) {
     const attempt = yield* random.uuidV4();
     yield* threads
@@ -574,7 +574,10 @@ const make = Effect.gen(function* () {
         result,
         ...(stoppedThere === undefined ? {} : { stoppedThere }),
         ...(stopCount === undefined ? {} : { stopCount }),
-        ...(executedModel === undefined ? {} : { executedModel }),
+        ...(execution?.executedModel == null ? {} : { executedModel: execution.executedModel }),
+        ...(execution?.turnTokenUsage === undefined
+          ? {}
+          : { turnTokenUsage: execution.turnTokenUsage }),
       })
       .pipe(
         Effect.catch((error) =>
@@ -733,8 +736,7 @@ const make = Effect.gen(function* () {
       remainingItems = read.thread.itemCount - afterPosition - 1;
     }
     reply = error ?? reply;
-    const executedModel = run?.executedModel ?? undefined;
-    if (reply === undefined) return { text: undefined, executedModel };
+    if (reply === undefined) return { text: undefined, run };
     let text = reply.text ?? "";
     let textOffset = reply.textTruncated ? (reply.nextTextOffset ?? null) : null;
     while (textOffset !== null) {
@@ -751,7 +753,7 @@ const make = Effect.gen(function* () {
     }
     return {
       text: run === undefined ? text : withExecutedModelNote(text, run.model, run.executedModel),
-      executedModel,
+      run,
     };
   });
 
@@ -964,7 +966,7 @@ const make = Effect.gen(function* () {
       result.text ?? noReply,
       "ran-out",
       undefined,
-      result.executedModel,
+      result.run,
     );
     return yield* settled(parentThreadId, taskId);
   });
