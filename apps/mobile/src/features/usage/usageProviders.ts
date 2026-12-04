@@ -1,4 +1,9 @@
-import { TAKOMI_PROVIDER_IDENTITY, type UsageProviderKind } from "@t3tools/contracts";
+import {
+  PROVIDER_DISPLAY_NAMES,
+  ProviderDriverKind,
+  TAKOMI_PROVIDER_IDENTITY,
+  type UsageProviderKind,
+} from "@t3tools/contracts";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { providerColors } from "./providerColors";
 
@@ -22,9 +27,9 @@ export function usageProviderKind(driver: string): UsageProviderKind | null {
 export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
   claude: "Claude Code",
   codex: "Codex",
-  grok: "Grok Build",
+  grok: PROVIDER_DISPLAY_NAMES[ProviderDriverKind.make("grok")] ?? "Grok",
   takomi: TAKOMI_PROVIDER_IDENTITY.displayName,
-  cursor: "Cursor",
+  cursor: PROVIDER_DISPLAY_NAMES[ProviderDriverKind.make("cursor")] ?? "Grok Build",
   opencode: "OpenCode",
   antigravity: "Antigravity",
   pi: "Pi",

@@ -100,11 +100,11 @@ sender frames (such as delegated-task sender notes).
 - **Silent English fallbacks in i18n catalogs:** `vp run i18n:generate` hashes English source
   strings to generate translation keys. Changing an English string (for example from `T3 Code` to
   `Takomi Code` or neutral wording) creates a new key whose value defaults to **English** in all
-  nine non-English catalogs (`de`, `es`, `fr`, `ja`, `ko`, `pt-BR`, `ru`, `sv`, `zh`).
+  ten non-English catalogs (`de`, `es`, `fr`, `ja`, `ko`, `pl`, `pt-BR`, `ru`, `sv`, `zh`).
 - **`i18n:check` does not catch English fallbacks:** `vp run i18n:check` validates key parity and
   English source matching, not whether non-English entries stayed translated. After changing any
   translated string, carry existing translations forward from git history to the new keys and update
-  the wording across all nine locales, then verify against the base commit that no translated entry
+  the wording across all ten locales, then verify against the base commit that no translated entry
   silently reverted to English.
 
 ## Branch and upstream-merge scope

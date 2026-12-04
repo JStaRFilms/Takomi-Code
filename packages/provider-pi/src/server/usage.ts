@@ -196,17 +196,19 @@ export const piUsageReader = {
       launchDir !== undefined && path.isAbsolute(launchDir)
         ? [{ dir: path.resolve(launchDir) }]
         : [];
-    const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR?.trim();
+    const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR;
     if (sessionDir)
-      return [...directories, { dir: path.resolve(expandHomePath(sessionDir, home)) }];
-    const agentDir = config?.homePath.trim() || environment.PI_CODING_AGENT_DIR?.trim();
+      return [...directories, { dir: path.resolve(expandHomePath(sessionDir, launchHome)) }];
+    const agentDir = config?.homePath.trim() || environment.PI_CODING_AGENT_DIR;
     if (agentDir) {
       const root = path.resolve(expandHomePath(agentDir, launchHome));
       for (const dir of [path.join(root, "agent", "sessions"), path.join(root, "sessions")]) {
         if (yield* fs.exists(dir).pipe(Effect.orElseSucceed(() => false)))
           return [...directories, { dir }];
       }
-      return [...directories, { dir: root }];
+      if (yield* fs.exists(root).pipe(Effect.orElseSucceed(() => false)))
+        return [...directories, { dir: root }];
+      return [...directories, { dir: path.join(root, "sessions") }];
     }
     const current = resolvePiSessionsDir(environment, launchHome, path);
     const legacy = path.join(launchHome, ".pi", "sessions");
@@ -247,9 +249,9 @@ export function resolvePiSessionsDir(
   home: string,
   path: Path.Path,
 ): string {
-  const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR?.trim();
+  const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR;
   if (sessionDir) return path.resolve(expandHomePath(sessionDir, home));
-  const agentDir = environment.PI_CODING_AGENT_DIR?.trim();
+  const agentDir = environment.PI_CODING_AGENT_DIR;
   return path.resolve(
     agentDir ? expandHomePath(agentDir, home) : path.join(home, ".pi", "agent"),
     "sessions",
