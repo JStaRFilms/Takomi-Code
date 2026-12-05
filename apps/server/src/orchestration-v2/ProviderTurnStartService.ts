@@ -1423,7 +1423,18 @@ export const layer: Layer.Layer<
                 { subagentRunIds: stoppedRunIds },
               )).subagents,
             });
-      const restartNote = [
+      const promptedContinuationOf =
+        manualResume &&
+        unsentResumeMessage === undefined &&
+        !slashCommand &&
+        session.resumeTurn === undefined &&
+        session.providerSession.capabilities.turns.supportsPromptedResume === true
+          ? run.manualContinuationOfRunId
+          : undefined;
+      const continuationNote = [
+        promptedContinuationOf === undefined
+          ? ""
+          : `The previous turn stopped before finishing. If you need its original request or tool results, read run ${promptedContinuationOf} in the saved activity with t3_thread_read(${JSON.stringify({ threadId: run.threadId, view: "activity" })}). Check whether actions that change state already finished or are still running before repeating them.`,
         restartCancelledWork.length === 0
           ? ""
           : restartCancelledBackgroundWorkNote(restartCancelledWork),
@@ -1580,7 +1591,7 @@ export const layer: Layer.Layer<
             return handoffBudget({
               tokenCap,
               modelContextWindow,
-              userText: restartNote === "" ? userText : `${restartNote}\n\n${userText}`,
+              userText: continuationNote === "" ? userText : `${continuationNote}\n\n${userText}`,
               attachments: providerMessage.attachments,
               providerThread: budgetProviderThread,
               nativeContextEstimate:
@@ -2300,7 +2311,7 @@ export const layer: Layer.Layer<
         retryHandoff.handoffs.length > 0 ||
         retryHandoff.attachments.length > 0 ||
         sideChatHandoff !== undefined ||
-        restartNote !== "" ||
+        continuationNote !== "" ||
         noteContinuation;
       // Pending context turns the resume into a prompted turn, which needs no native resume.
       if (
@@ -2539,7 +2550,7 @@ export const layer: Layer.Layer<
             ),
             ...(sideChatContext === "" || sideChatHandoff === undefined ? [] : [sideChatHandoff]),
           ];
-          const context = [delivery.context, sideChatContext, restartNote]
+          const context = [delivery.context, sideChatContext, continuationNote]
             .filter((part) => part !== "")
             .join("\n\n");
           const { restartContinuationOfRunId: _resumedRunId, ...promptedInput } = turnInput;

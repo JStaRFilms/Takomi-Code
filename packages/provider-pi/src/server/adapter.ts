@@ -144,6 +144,7 @@ const PiProviderCapabilitiesV2 = {
     emitsTurnCompleted: true,
     supportsInterrupt: true,
     supportsNativeResume: false,
+    supportsPromptedResume: true,
     supportsActiveSteering: true,
     supportsSteeringByInterruptRestart: false,
     supportsQueuedMessages: true,
@@ -223,6 +224,41 @@ export interface PiAdapterV2Options {
       request: ProviderContinuationRequests.ProviderContinuationRequest,
     ) => Effect.Effect<void>;
   };
+}
+
+function piModelFailure(message: string, reportedAt: DateTime.Utc, retryable?: boolean) {
+  const chatGptLimit = /\bYou have hit your ChatGPT usage limit\b/i.test(message);
+  const usageLimit =
+    chatGptLimit ||
+    /\b(?:subscription sharing usage limit|subscription_sharing_(?:workplace_individual_)?usage_limit_exceeded|usage_limit_reached|insufficient_quota|rate[_ -]limit(?:ed|[_ -]exceeded))\b/i.test(
+      message,
+    );
+  let resetAt: string | null = null;
+  if (usageLimit) {
+    const epochSeconds = /"resets_at"\s*:\s*(\d+)(?=\s*[,}])/.exec(message)?.[1];
+    const delaySeconds = /"resets_in_seconds"\s*:\s*(\d+)(?=\s*[,}])/.exec(message)?.[1];
+    const roundedMinutes = chatGptLimit
+      ? /\bTry again in ~(\d+) min\./i.exec(message)?.[1]
+      : undefined;
+    const reportedMs = DateTime.toEpochMillis(reportedAt);
+    // Pi rounds to the nearest minute. Use the upper bound so a scheduled retry isn't early.
+    const delayMs =
+      delaySeconds === undefined
+        ? (Number(roundedMinutes) + 0.5) * 60_000
+        : Number(delaySeconds) * 1_000;
+    const resetMs =
+      epochSeconds === undefined ? reportedMs + delayMs : Number(epochSeconds) * 1_000;
+    const date = Option.getOrUndefined(DateTime.make(resetMs));
+    if (date !== undefined && DateTime.toEpochMillis(date) > reportedMs) {
+      resetAt = DateTime.formatIso(date);
+    }
+  }
+  return makeProviderFailure({
+    message,
+    class: usageLimit ? "usage_limit" : "provider_error",
+    retryable: retryable ?? null,
+    resetAt,
+  });
 }
 
 function contentText(content: unknown): string {
@@ -2848,10 +2884,10 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               turn.reportedModel = `${reportedProvider}/${reportedModelId}`;
             }
             if (recordString(message, "stopReason") === "error" && turn.failure === null) {
-              turn.failure = makeProviderFailure({
-                message: recordString(message, "errorMessage") ?? "Pi reported a model error.",
-                class: "provider_error",
-              });
+              turn.failure = piModelFailure(
+                recordString(message, "errorMessage") ?? "Pi reported a model error.",
+                yield* DateTime.now,
+              );
             }
             return;
           }
@@ -2959,11 +2995,11 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               Math.trunc(recordNumber(event, "maxAttempts") ?? attempt),
             );
             const retryDelayMs = Math.max(0, Math.trunc(recordNumber(event, "delayMs") ?? 0));
-            const failure = makeProviderFailure({
-              message: recordString(event, "errorMessage") ?? "Pi provider request failed.",
-              class: "provider_error",
-              retryable: true,
-            });
+            const failure = piModelFailure(
+              recordString(event, "errorMessage") ?? "Pi provider request failed.",
+              emittedAt,
+              true,
+            );
             const current = turn.activeProviderRetry;
             const providerRetry = {
               retry: { attempt, maxAttempts, retryDelayMs },
@@ -2999,11 +3035,11 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               turn.failure = null;
               return;
             }
-            const failure = makeProviderFailure({
-              message: recordString(event, "finalError") ?? "Pi auto-retry failed.",
-              class: "provider_error",
-              retryable: false,
-            });
+            const failure = piModelFailure(
+              recordString(event, "finalError") ?? "Pi auto-retry failed.",
+              emittedAt,
+              false,
+            );
             const attempt = Math.max(1, Math.trunc(recordNumber(event, "attempt") ?? 1));
             const current = turn.activeProviderRetry;
             const providerRetry = {

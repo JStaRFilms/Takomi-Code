@@ -14,7 +14,8 @@ Takomi Code's default Takomi provider runs your installed [Pi](https://pi.dev) c
 ## Features and extensions
 
 - **Models, thinking & speed**: Discovers Pi models, thinking levels, and `serviceTiers` (exposed as a speed picker).
-- **Native sessions**: Resume, rollback, and same-instance forks use Pi's native session files; switching providers uses a [portable handoff](./portable-handoffs.md).
+- **Native sessions**: Reopening a thread, rolling it back, or forking it on the same provider uses Pi's session files. Switching providers uses a [portable handoff](./portable-handoffs.md).
+- **Resume**: After a stop or usage limit, Resume starts a new turn with the saved conversation and a reference to the interrupted run. It doesn't replay tool calls. If Pi reports a reset time, the usage limit message shows when to retry. Otherwise, check the account's usage or select an available model.
 - **Skills & extensions**: Pi user and trusted project skills appear in `$`. Extension `select`, `confirm`, `input`, and `editor` dialogs render in the composer, notifications appear in the activity log, and status text appears near the composer.
 - **Subagents**: Takomi Code's `delegate_task` creates full child threads; Pi's example `subagent` extension also displays task progress/results (read-only).
 - **Vault & isolation**: The server's `--base-dir` isolates Takomi Code's app database, not Pi or `~/.pi/agent/takomi-vault`. Private input uses a one-use response path owned by the live Pi request; use disposable values until live browser-to-Pi Vault verification passes.

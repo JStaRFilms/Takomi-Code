@@ -663,6 +663,7 @@ function makeLocalCommandHarness(input: {
   readonly text: string;
   readonly manualContinuation?: boolean;
   readonly nativeResumeUnsupported?: boolean;
+  readonly promptedResume?: boolean;
   readonly steeringRestart?: boolean;
   readonly nativeGoals?: boolean;
   readonly canForkWhileSourceRunning?: boolean;
@@ -1336,6 +1337,9 @@ function makeLocalCommandHarness(input: {
         exposesNativeTurnId:
           input.exposesNativeTurnId ?? CodexProviderCapabilitiesV2.turns.exposesNativeTurnId,
         ...(input.nativeGoals === undefined ? {} : { supportsNativeGoals: input.nativeGoals }),
+        ...(input.promptedResume === undefined
+          ? {}
+          : { supportsPromptedResume: input.promptedResume }),
       },
     },
     createdAt: now,
@@ -2837,6 +2841,34 @@ effectIt.effect("refuses unsupported resume instead of manufacturing a user prom
       ]),
     );
   }),
+);
+
+effectIt.effect.each([true, false])(
+  "prompts an opted-in provider to continue; original request reached the provider: %s",
+  (acceptedResume) =>
+    Effect.gen(function* () {
+      const harness = makeLocalCommandHarness({
+        text: "",
+        manualContinuation: true,
+        nativeResumeUnsupported: true,
+        promptedResume: true,
+        sideChat: { contextRun: "delivered", unsentResume: true, acceptedResume },
+      });
+      yield* harness.start;
+      expect(harness.startTurn).toHaveBeenCalledOnce();
+      const turn = harness.startTurn.mock.calls[0]?.[0];
+      if (!acceptedResume) {
+        expect(turn?.resume).toBe(false);
+        expect(turn?.message.text).toBe("Original request");
+        return;
+      }
+      expect(turn?.resume).toBeUndefined();
+      expect(turn?.message.text).toContain("Continue where you left off.");
+      expect(turn?.message.text).toContain("stopped-run");
+      expect(turn?.message.text).toContain(
+        't3_thread_read({"threadId":"thread-native-account-command","view":"activity"})',
+      );
+    }),
 );
 
 effectIt.effect.each([

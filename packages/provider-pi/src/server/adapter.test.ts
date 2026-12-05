@@ -4251,6 +4251,48 @@ describe("PiAdapterV2", () => {
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 
+  it.effect.each([
+    {
+      source: "an absolute reset timestamp",
+      errorMessage:
+        'OpenAI API error (429): {"code":"subscription_sharing_usage_limit_exceeded","resets_at":1800000000,"resets_in_seconds":120}',
+      resetAt: "2027-01-15T08:00:00.000Z",
+    },
+    {
+      source: "a delay in seconds",
+      errorMessage: '429: {"type":"usage_limit_reached","resets_in_seconds":120}',
+      resetAt: "2023-11-14T22:15:20.000Z",
+    },
+    {
+      source: "Pi's rounded retry estimate",
+      errorMessage: "You have hit your ChatGPT usage limit (plus plan). Try again in ~3 min.",
+      resetAt: "2023-11-14T22:16:50.000Z",
+    },
+  ])("includes when Pi's usage limit resets using $source", ({ errorMessage, resetAt }) =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(Date.parse("2023-11-14T22:13:20Z"));
+      const fake = yield* makeFakePi;
+      const { runtime, takeEvent } = yield* openRuntime(fake);
+      const providerThread = yield* runtime.ensureThread({
+        threadId: THREAD_ID,
+        modelSelection: modelSelection("default"),
+        runtimePolicy,
+      });
+      yield* startTurn(runtime, providerThread);
+      yield* fake.takeRequest("prompt");
+      yield* fake.emit({ type: "agent_start" });
+      yield* fake.emit({
+        type: "message_end",
+        message: { role: "assistant", stopReason: "error", errorMessage },
+      });
+      yield* fake.emit({ type: "agent_settled" });
+      const terminal = yield* takeEvent((event) => event.type === "turn.terminal");
+      assert(terminal.type === "turn.terminal" && terminal.status === "failed");
+      assert.equal(terminal.failure?.class, "usage_limit");
+      assert.equal(terminal.failure?.resetAt, resetAt);
+    }).pipe(Effect.scoped, Effect.provide(layerTest)),
+  );
+
   it.effect("reports that a Pi workflow continues after its coordinator fails", () =>
     Effect.gen(function* () {
       const fake = yield* makeFakePi;
@@ -4297,7 +4339,12 @@ describe("PiAdapterV2", () => {
 
       yield* fake.emit({
         type: "message_end",
-        message: { role: "assistant", stopReason: "error", errorMessage: "Rate limited" },
+        message: {
+          role: "assistant",
+          stopReason: "error",
+          errorMessage:
+            "The ChatGPT user has reached their Subscription Sharing usage limit. Ask the user to try again after their usage limit resets or use an API key instead.",
+        },
       });
       yield* fake.emit({ type: "agent_settled" });
       const terminal = yield* takeEvent((event) => event.type === "turn.terminal");
@@ -4306,6 +4353,10 @@ describe("PiAdapterV2", () => {
           terminal.status === "failed" &&
           terminal.childTurnsContinue === true,
       );
+      if (terminal.type === "turn.terminal") {
+        assert.equal(terminal.failure?.class, "usage_limit");
+        assert.isUndefined(terminal.failure?.resetAt);
+      }
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 

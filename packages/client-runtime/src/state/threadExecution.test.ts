@@ -251,6 +251,13 @@ describe("thread execution presentation", () => {
       resumes: false,
     },
     { name: "an undelivered message", nativeResume: false, delivered: false, resumes: true },
+    {
+      name: "a provider with prompted resume",
+      nativeResume: false,
+      promptedResume: true,
+      delivered: true,
+      resumes: true,
+    },
     { name: "a provider with native resume", nativeResume: true, delivered: true, resumes: true },
     {
       name: "a session from an older server",
@@ -258,7 +265,8 @@ describe("thread execution presentation", () => {
       delivered: true,
       resumes: true,
     },
-  ])("offers to resume an interrupted run on $name", ({ nativeResume, delivered, resumes }) => {
+  ])("offers to resume an interrupted run on $name", (scenario) => {
+    const { nativeResume, promptedResume, delivered, resumes } = scenario;
     const providerThreadId = ProviderThreadId.make("stopped-thread");
     const sessionId = ProviderSessionId.make("stopped-session");
     const attemptId = RunAttemptId.make("stopped-attempt");
@@ -270,7 +278,12 @@ describe("thread execution presentation", () => {
       providerTurns: delivered ? [{ runAttemptId: attemptId }] : [],
       providerThreads: [{ id: providerThreadId, providerSessionId: sessionId }],
       providerSessions: [
-        { id: sessionId, capabilities: { turns: { supportsNativeResume: nativeResume } } },
+        {
+          id: sessionId,
+          capabilities: {
+            turns: { supportsNativeResume: nativeResume, supportsPromptedResume: promptedResume },
+          },
+        },
       ],
     } as unknown as typeof v2Projection;
     expect(deriveResumableRunId(projection, null)).toBe(resumes ? stopped.id : null);

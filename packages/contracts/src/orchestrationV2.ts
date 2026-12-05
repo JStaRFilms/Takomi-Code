@@ -373,6 +373,8 @@ export const OrchestrationV2TurnCapabilities = Schema.Struct({
   supportsInterrupt: Schema.Boolean,
   // Continues an interrupted turn without a new message; absent on sessions recorded before it existed.
   supportsNativeResume: Schema.optional(Schema.Boolean),
+  // Continues an interrupted run by sending a new prompt with a reference to the saved activity.
+  supportsPromptedResume: Schema.optional(Schema.Boolean),
   supportsActiveSteering: Schema.Boolean,
   // Some native steering mechanisms cancel pending tools before consuming the message.
   activeSteeringInterruptsTools: Schema.optional(Schema.Boolean),
