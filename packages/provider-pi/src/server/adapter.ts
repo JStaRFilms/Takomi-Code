@@ -175,8 +175,8 @@ const PiProviderCapabilitiesV2 = {
     approvalsCanOriginateFromSubagents: false,
   },
   planning: {
-    emitsPlanUpdated: false,
-    emitsTodoList: false,
+    emitsPlanUpdated: true,
+    emitsTodoList: true,
     emitsProposedPlan: false,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: false,
@@ -445,6 +445,7 @@ interface ActivePiTurn {
     readonly incomplete: boolean;
   };
   hasSubagents?: true;
+  todoStartedAt?: DateTime.Utc;
   settleProbeGeneration: number;
   /** An extension may start compaction immediately after Pi emits agent_settled. */
   settleWhenIdle: boolean;
@@ -1624,8 +1625,81 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
         const startedAt = turn.toolStartedAt.get(toolCallId) ?? emittedAt;
         turn.toolStartedAt.set(toolCallId, startedAt);
         const completed = phase === "end";
-        const isError = event["isError"] === true;
         const resultRecord = completed ? event["result"] : event["partialResult"];
+        let isError = event["isError"] === true;
+        if (toolName === "todo") {
+          // Todo results are full snapshots. Don't show a raw row before the checklist arrives.
+          if (!completed) return;
+          const details = recordField(resultRecord, "details");
+          const action = recordString(details, "action") ?? recordString(args, "action");
+          isError ||= recordString(details, "error") !== undefined;
+          const tasks =
+            recordField(details, "tasks") ??
+            recordField(recordField(resultRecord, "structuredContent"), "tasks") ??
+            recordField(resultRecord, "tasks");
+          if (!isError && action !== "list" && action !== "get" && Array.isArray(tasks)) {
+            const steps = tasks.flatMap((entry, index) => {
+              const status = recordString(entry, "status");
+              if (status === "deleted" || status === "cancelled") return [];
+              const text = (recordString(entry, "subject") ?? recordString(entry, "title"))
+                ?.trim()
+                .slice(0, 160)
+                .trimEnd();
+              if (!text) return [];
+              return [
+                {
+                  id: recordString(entry, "id") ?? String(recordNumber(entry, "id") ?? index),
+                  text,
+                  status:
+                    status === "completed"
+                      ? ("completed" as const)
+                      : status === "in_progress"
+                        ? ("running" as const)
+                        : ("pending" as const),
+                },
+              ];
+            });
+            const nativeItemId = `pi:todo:${turn.providerTurn.id}`;
+            const planId = PlanId.make(nativeItemId);
+            turn.todoStartedAt ??= startedAt;
+            const item = baseItemFields(turn, nativeItemId, turn.todoStartedAt, emittedAt);
+            yield* emitItemNode(
+              turn,
+              nativeItemId,
+              "todo_list",
+              "completed",
+              turn.todoStartedAt,
+              emittedAt,
+            );
+            yield* emit({
+              type: "plan.updated",
+              driver: PI_PROVIDER,
+              plan: {
+                id: planId,
+                threadId: item.threadId,
+                runId: item.runId,
+                nodeId: item.nodeId,
+                kind: "todo_list",
+                status: steps.every((step) => step.status === "completed") ? "completed" : "active",
+                steps,
+              },
+            });
+            yield* emit({
+              type: "turn_item.updated",
+              driver: PI_PROVIDER,
+              turnItem: {
+                ...item,
+                type: "todo_list",
+                status: "completed",
+                completedAt: emittedAt,
+                title: null,
+                planId,
+                steps,
+              },
+            });
+            return;
+          }
+        }
         const outputText = contentText(recordField(resultRecord, "content"));
         const status = completed
           ? isError
@@ -1718,52 +1792,6 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             ...(viewedImagePath === undefined ? {} : { viewedImagePath }),
           },
         });
-        if (toolName === "todo" && completed && !isError) {
-          const tasks =
-            recordField(recordField(resultRecord, "structuredContent"), "tasks") ??
-            recordField(recordField(resultRecord, "details"), "tasks") ??
-            recordField(resultRecord, "tasks") ??
-            recordField(args, "tasks");
-          if (Array.isArray(tasks)) {
-            const steps = tasks.flatMap((entry, index) => {
-              const status = recordString(entry, "status");
-              if (status === "deleted" || status === "cancelled") return [];
-              const text = recordString(entry, "subject") ?? recordString(entry, "title");
-              if (!text?.trim()) return [];
-              return [
-                {
-                  id: recordString(entry, "id") ?? String(index),
-                  text: text.slice(0, 160),
-                  status:
-                    status === "completed"
-                      ? ("completed" as const)
-                      : status === "in_progress"
-                        ? ("running" as const)
-                        : ("pending" as const),
-                },
-              ];
-            });
-            yield* emit({
-              type: "plan.updated",
-              driver: PI_PROVIDER,
-              plan: {
-                id: PlanId.make(`pi:todo:${turn.providerTurn.id}`),
-                threadId: turn.turnInput.threadId,
-                runId: turn.turnInput.runId ?? null,
-                nodeId: idAllocator.derive.nodeFromProviderItem({
-                  driver: PI_PROVIDER,
-                  nativeItemId: toolCallId,
-                }),
-                kind: "todo_list",
-                status:
-                  steps.length > 0 && steps.every((step) => step.status === "completed")
-                    ? "completed"
-                    : "active",
-                steps,
-              },
-            });
-          }
-        }
         if (toolName === "subagent") {
           yield* emitSubagentTasks(turn, toolCallId, resultRecord, completed);
         }

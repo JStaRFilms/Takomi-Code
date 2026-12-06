@@ -6093,10 +6093,10 @@ describe("PiAdapterV2", () => {
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 
-  it.effect("projects Pi todo updates as one V2 plan for the composer", () =>
+  it.effect("projects native Pi todo snapshots as one checklist in the work log", () =>
     Effect.gen(function* () {
       const fake = yield* makeFakePi;
-      const { runtime, takeEvent } = yield* openRuntime(fake);
+      const { runtime, takeEvent, allEvents } = yield* openRuntime(fake);
       const providerThread = yield* runtime.ensureThread({
         threadId: THREAD_ID,
         modelSelection: modelSelection("default"),
@@ -6104,23 +6104,33 @@ describe("PiAdapterV2", () => {
       });
       yield* startTurn(runtime, providerThread);
       yield* fake.takeRequest("prompt");
-      let planId: string | undefined;
-      for (const [callId, status] of [
-        ["todo-create", "pending"],
-        ["todo-update", "completed"],
+      let firstItem: Extract<OrchestrationV2TurnItem, { type: "todo_list" }> | undefined;
+      for (const [action, status, stepStatus] of [
+        ["create", "pending", "pending"],
+        ["update", "in_progress", "running"],
+        ["update", "completed", "completed"],
+        ["clear", null, null],
       ] as const) {
+        const call = {
+          toolCallId: `todo-${status ?? action}`,
+          toolName: "todo",
+          ...(status === "in_progress" ? { parentToolCallId: "codemode-call" } : {}),
+        };
+        yield* fake.emit({ type: "tool_execution_start", ...call, args: { action } });
         yield* fake.emit({
           type: "tool_execution_end",
-          toolCallId: callId,
-          toolName: "todo",
+          ...call,
           isError: false,
-          args: { action: "update" },
           result: {
             details: {
-              tasks: [
-                { id: 1, subject: "Ship V2", status },
-                { id: 2, subject: "Discarded", status: "deleted" },
-              ],
+              action,
+              tasks:
+                status === null
+                  ? []
+                  : [
+                      { id: 3, subject: "Discarded", status: "deleted" },
+                      { id: 4, subject: "Ship V2", status },
+                    ],
             },
           },
         });
@@ -6128,15 +6138,66 @@ describe("PiAdapterV2", () => {
         if (event.type !== "plan.updated" || event.plan.kind !== "todo_list")
           throw new Error("Expected V2 todo plan");
         assert.equal(event.plan.threadId, THREAD_ID);
-        if (planId !== undefined) assert.equal(event.plan.id, planId);
-        planId = event.plan.id;
         assert.deepEqual(
-          event.plan.steps.map((step) => step.text),
-          ["Ship V2"],
+          event.plan.steps,
+          stepStatus === null ? [] : [{ id: "4", text: "Ship V2", status: stepStatus }],
         );
-        assert.equal(event.plan.steps[0]?.status, status);
-        assert.equal(event.plan.status, status === "completed" ? "completed" : "active");
+        assert.equal(
+          event.plan.status,
+          stepStatus === null || stepStatus === "completed" ? "completed" : "active",
+        );
+        const itemEvent = yield* takeEvent((event) => event.type === "turn_item.updated");
+        if (itemEvent.type !== "turn_item.updated" || itemEvent.turnItem.type !== "todo_list")
+          throw new Error("Expected V2 todo work item");
+        const item = itemEvent.turnItem;
+        yield* encodeTurnItem(item);
+        assert.equal(item.planId, event.plan.id);
+        assert.equal(item.nodeId, event.plan.nodeId);
+        assert.equal(item.parentItemId, null);
+        assert.deepEqual(item.steps, event.plan.steps);
+        firstItem ??= item;
+        assert.equal(item.id, firstItem.id);
+        assert.equal(item.planId, firstItem.planId);
+        assert.equal(item.ordinal, firstItem.ordinal);
       }
+      assert.isFalse(
+        allEvents.some(
+          (event) => event.type === "turn_item.updated" && event.turnItem.type === "dynamic_tool",
+        ),
+      );
+
+      yield* fake.emit({
+        type: "tool_execution_end",
+        toolCallId: "todo-error",
+        toolName: "todo",
+        isError: false,
+        result: { details: { action: "update", tasks: [], error: "Task not found" } },
+      });
+      yield* fake.emit({
+        type: "tool_execution_end",
+        toolCallId: "todo-list",
+        toolName: "todo",
+        isError: false,
+        result: { details: { action: "list", tasks: [] } },
+      });
+      yield* takeEvent(
+        (event) =>
+          event.type === "turn_item.updated" &&
+          event.turnItem.nativeItemRef?.nativeId === "todo-list" &&
+          event.turnItem.status === "completed",
+      );
+      assert.lengthOf(
+        allEvents.filter((event) => event.type === "plan.updated"),
+        4,
+      );
+      assert.isTrue(
+        allEvents.some(
+          (event) =>
+            event.type === "turn_item.updated" &&
+            event.turnItem.nativeItemRef?.nativeId === "todo-error" &&
+            event.turnItem.status === "failed",
+        ),
+      );
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 
