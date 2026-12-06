@@ -77,8 +77,22 @@ These servers come on top of the ones each agent loads from its own config, whic
 edits. Claude, Codex, Grok Build, OpenCode and the ACP agents (such as Kiro and Antigravity) get
 them. An ACP agent that doesn't support URL servers gets only the command ones, plus the servers
 T3 Code signed in to through the MCP gateway. OpenCode 1.x gets
-them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code and Pi aren't
-supported yet.
+them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code does not get these servers.
+
+Interactive sessions on the Pi driver (including Takomi) get servers signed in through the gateway
+and Streamable HTTP servers with a credential-free URL and no configured headers. For OAuth, turn
+on **Settings → Labs → MCP gateway**, then sign in under **Settings → Tools** or from the thread's
+sign-in notice. Pi receives only its own session credential for the gateway. It does not get the
+upstream headers or OAuth credentials. A server that requires a static header without gateway OAuth,
+user info in its URL, or a query string is not passed directly to Pi. The driver also skips direct
+URLs, commands and arguments that use host environment variables. For shared HTTP servers, Pi loads
+tools, not MCP resources or prompts.
+
+Pi 0.99 or later also gets command servers that don't set environment variables. Pi interprets MCP
+environment values itself, so the driver does not pass resolved values from Tools to those commands.
+Keep server names distinct from `t3_code` and `t3_code_direct` and avoid `__` in names. `--no-mcp`
+turns off shared servers in Pi. Changes to the shared catalog take effect when the session reopens;
+a revoked gateway route stops serving calls immediately.
 
 ## Skills
 

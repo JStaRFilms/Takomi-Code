@@ -49,19 +49,25 @@ export function expandEnvironmentReferences(
         if (variable === undefined) unset.add(name);
         return variable ?? "";
       });
+    let expandedLaunch = false;
+    const launchValue = (value: string) => {
+      const next = expand(value);
+      if (next !== value) expandedLaunch = true;
+      return next;
+    };
     const variables = (list: ReadonlyArray<McpServerVariable>) =>
       list.map((variable) => ({ ...variable, value: expand(variable.value) }));
     const transport =
       server.transport.type === "stdio"
         ? {
             ...server.transport,
-            command: expand(server.transport.command),
-            args: server.transport.args.map(expand),
+            command: launchValue(server.transport.command),
+            args: server.transport.args.map(launchValue),
             env: variables(server.transport.env),
           }
         : {
             ...server.transport,
-            url: expand(server.transport.url),
+            url: launchValue(server.transport.url),
             headers: variables(server.transport.headers),
             ...(server.transport.oauth === undefined
               ? {}
@@ -84,7 +90,7 @@ export function expandEnvironmentReferences(
       missing.push(...[...unset].map((name) => `${server.name} ${name}`));
       return [];
     }
-    return [{ ...server, transport }];
+    return [{ ...server, transport, ...(expandedLaunch ? { expandedLaunch: true } : {}) }];
   });
   return { servers: expanded, missing };
 }

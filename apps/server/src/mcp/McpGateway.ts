@@ -200,7 +200,15 @@ const make = Effect.gen(function* () {
       };
       yield* Ref.update(bindings, (map) => new Map(map).set(input.threadId, binding));
     }
-    return agentTools(servers, input.tools.disabledSkills);
+    return {
+      ...agentTools(servers, input.tools.disabledSkills),
+      gateway: Object.fromEntries(
+        Array.from(
+          candidates.keys(),
+          (name) => [name, routed.has(name) ? "routed" : "available"] as const,
+        ),
+      ),
+    };
   });
 
   const signInTarget = Effect.fn("McpGateway.signInTarget")(function* (

@@ -596,7 +596,8 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
         return yield* protocolError("Pi does not support dedicated Plan mode");
       const scope = yield* Effect.scope;
       const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
-      const mcpSession = yield* mcpSessions.read(input.threadId);
+      const prepared = yield* mcpSessions.read(input.threadId);
+      const mcpSession = prepared?.providerInstanceId === options.instanceId ? prepared : undefined;
       const provideLaunchServices = <A, E>(
         effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
       ) =>
@@ -2076,6 +2077,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
         nativeItemId: string,
         message: string,
         level?: "info" | "warning" | "error",
+        signInServer?: string,
       ) {
         const emittedAt = yield* DateTime.now;
         yield* emitItemNode(turn, nativeItemId, "system", "completed", emittedAt, emittedAt);
@@ -2090,6 +2092,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             type: "system_notice",
             message,
             ...(level === undefined ? {} : { level }),
+            ...(signInServer === undefined ? {} : { mcpSignIn: { server: signInServer } }),
           },
         });
       });
@@ -2190,11 +2193,19 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           const message = recordString(event, "message") ?? "";
           if (turn === null || message.length === 0) return;
           const notifyType = recordString(event, "notifyType");
+          const name = /^MCP server ([a-z][a-z0-9_-]*) needs a sign-in\.$/.exec(message)?.[1];
+          const route = name === undefined ? undefined : mcpSession?.tools?.gateway?.[name];
+          const signIn =
+            name !== undefined &&
+            (route === "available" ||
+              (route === "routed" &&
+                (yield* mcpSession?.gatewaySignInRequired?.(name) ?? Effect.succeed(false))));
           yield* emitSystemNotice(
             turn,
             `notify:${turn.providerTurn.id}:${turn.nextItemOrdinal}`,
             message,
             notifyType === "warning" || notifyType === "error" ? notifyType : "info",
+            signIn ? name : undefined,
           );
           return;
         }

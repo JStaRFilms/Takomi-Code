@@ -62,6 +62,8 @@ export async function loadMcpBridge(
     readonly activatesOnRegistration?: boolean;
     readonly allowsTool?: (name: string) => boolean;
     readonly runtimeMode?: string;
+    readonly sharedServers?: string;
+    readonly sharedFetch?: (url: string, init: RequestInit) => Promise<Response>;
     readonly inputSchema?: Record<string, unknown>;
   } = {},
 ) {
@@ -107,9 +109,11 @@ export async function loadMcpBridge(
         T3_MCP_BEARER_TOKEN: "fixture-token",
         T3_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
         T3_PI_RUNTIME_MODE: options.runtimeMode,
+        T3_PI_SHARED_MCP: options.sharedServers,
       },
     },
     AbortSignal,
+    TextDecoderStream,
     NodeCrypto,
     NodePath,
     Type: { Unsafe: (schema: unknown) => schema },
@@ -118,6 +122,9 @@ export async function loadMcpBridge(
       transport: { body: string; headers: Record<string, string>; signal?: AbortSignal },
     ) => {
       transport.signal?.throwIfAborted();
+      if (url !== "http://fixture.invalid/mcp" && options.sharedFetch) {
+        return options.sharedFetch(url, transport);
+      }
       transports.push({
         url,
         authorization: transport.headers.authorization!,

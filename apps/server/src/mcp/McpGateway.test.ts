@@ -411,6 +411,7 @@ it.live("points every agent at the gateway while Labs is on", () =>
     const { route, upstream, gateway } = yield* setup;
     {
       const tools = yield* route();
+      assert.deepStrictEqual(tools.gateway, { docs: "available", logs: "routed" });
       const routed = tools.servers.find((server) => server.name === "logs");
       assert.deepStrictEqual(routed?.transport, {
         type: "http",

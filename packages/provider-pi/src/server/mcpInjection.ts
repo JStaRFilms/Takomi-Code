@@ -9,6 +9,7 @@ import {
   PI_T3_MCP_EXTENSION_SOURCE,
   T3_MCP_BEARER_ENV,
   T3_MCP_URL_ENV,
+  T3_PI_SHARED_MCP_ENV,
   T3_PI_RUNTIME_MODE_ENV,
   T3_PI_MCP_EXTENSION_PATH_ENV,
 } from "./mcpExtensionSource.ts";
@@ -254,6 +255,34 @@ export const materializePiT3McpExtension = Effect.fn("materializePiT3McpExtensio
   return dest;
 });
 
+function sharedPiServers(session: McpProviderSessionConfig) {
+  return session.tools?.servers.map(({ name, transport, expandedLaunch }) => {
+    const route = session.tools?.gateway?.[name];
+    if (route === "routed") return { name, kind: "gateway" };
+    if (expandedLaunch) return { name, kind: "unavailable" };
+    if (transport.type === "stdio") {
+      // Pi evaluates !commands and ${variables} in MCP env values. Never reinterpret or export
+      // the host's resolved environment in the Pi process.
+      return transport.env.length === 0
+        ? { name, kind: "stdio", command: transport.command, args: transport.args }
+        : { name, kind: "unavailable" };
+    }
+    if (!transport.oauth && transport.headers.length === 0 && URL.canParse(transport.url)) {
+      const url = new URL(transport.url);
+      if (
+        ["https:", "http:"].includes(url.protocol) &&
+        !url.username &&
+        !url.password &&
+        !url.search &&
+        !url.hash
+      ) {
+        return { name, kind: "http", url: url.href };
+      }
+    }
+    return { name, kind: transport.oauth && route === "available" ? "sign-in" : "unavailable" };
+  });
+}
+
 export function buildPiRpcLaunch(input: {
   readonly launchArgs: ReadonlyArray<string>;
   readonly environment: NodeJS.ProcessEnv;
@@ -308,6 +337,13 @@ export function buildPiRpcLaunch(input: {
   delete environment[VAULT_OWNERSHIP_NOTIFY_ENV];
   delete environment[VAULT_TRANSFER_UI_ENV];
   delete environment[T3_PI_MCP_EXTENSION_PATH_ENV];
+  delete environment[T3_PI_SHARED_MCP_ENV];
+  const sharedServers =
+    hasT3Mcp &&
+    input.mcpSession &&
+    !args.some((arg) => ["--no-mcp", "--no-tools", "-nt"].includes(arg))
+      ? sharedPiServers(input.mcpSession)
+      : undefined;
 
   return {
     args,
@@ -320,6 +356,7 @@ export function buildPiRpcLaunch(input: {
             [VAULT_TRANSFER_UI_ENV]: "1",
           }
         : {}),
+      ...(sharedServers?.length ? { [T3_PI_SHARED_MCP_ENV]: JSON.stringify(sharedServers) } : {}),
       ...(hasT3Extension && input.extensionPath !== undefined
         ? { [T3_PI_MCP_EXTENSION_PATH_ENV]: input.extensionPath }
         : {}),

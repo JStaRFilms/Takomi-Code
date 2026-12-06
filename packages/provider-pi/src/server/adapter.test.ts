@@ -1645,7 +1645,8 @@ describe("PiAdapterV2", () => {
 
   it.effect("injects the T3 MCP extension and bearer when a session exists", () =>
     Effect.gen(function* () {
-      yield* (yield* McpProviderSessions.McpProviderSessions).set({
+      const sessions = yield* McpProviderSessions.McpProviderSessions;
+      yield* sessions.set({
         environmentId: EnvironmentId.make("environment-pi-mcp"),
         threadId: THREAD_ID,
         providerSessionId: "mcp-session-pi",
@@ -1653,9 +1654,16 @@ describe("PiAdapterV2", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-pi-token",
         browserToolsAvailable: true,
+        tools: {
+          servers: [],
+          fingerprint: "fixture",
+          disabledSkills: [],
+          gateway: { mail: "routed", docs: "routed", calendar: "available" },
+        },
+        gatewaySignInRequired: (server) => Effect.succeed(server === "mail"),
       });
       const fake = yield* makeFakePi;
-      yield* openRuntime(fake);
+      const { runtime, takeEvent } = yield* openRuntime(fake);
       const spawn = fake.lastSpawn();
       assert.isTrue(spawn.args.includes("--extension"));
       const extensions = spawn.args.flatMap((arg, index) =>
@@ -1670,6 +1678,43 @@ describe("PiAdapterV2", () => {
       assert.equal(spawn.env.T3_MCP_BEARER_TOKEN, "secret-pi-token");
       assert.equal(spawn.env.T3_PI_RUNTIME_MODE, "full-access");
       assert.equal(spawn.env.T3CODE_THREAD_ID, THREAD_ID);
+      const providerThread = yield* runtime.ensureThread({
+        threadId: THREAD_ID,
+        modelSelection: modelSelection("default"),
+        runtimePolicy,
+      });
+      yield* startTurn(runtime, providerThread, "default");
+      yield* fake.takeRequest("prompt");
+      for (const name of ["mail", "docs", "calendar", "unconfigured"]) {
+        const message = `MCP server ${name} needs a sign-in.`;
+        yield* fake.emit({
+          type: "extension_ui_request",
+          method: "notify",
+          message,
+          notifyType: "warning",
+        });
+        const event = yield* takeEvent(
+          (e) =>
+            e.type === "turn_item.updated" &&
+            e.turnItem.type === "system_notice" &&
+            e.turnItem.message === message,
+        );
+        assert.isTrue(
+          event.type === "turn_item.updated" && event.turnItem.type === "system_notice",
+        );
+        if (event.type === "turn_item.updated" && event.turnItem.type === "system_notice") {
+          assert.equal(
+            event.turnItem.mcpSignIn?.server,
+            name === "mail" || name === "calendar" ? name : undefined,
+          );
+        }
+      }
+      const current = yield* sessions.read(THREAD_ID);
+      if (!current) return assert.fail("Missing prepared MCP session");
+      yield* sessions.set({ ...current, providerInstanceId: ProviderInstanceId.make("other-pi") });
+      const replacement = yield* makeFakePi;
+      yield* openRuntime(replacement);
+      assert.isUndefined(replacement.lastSpawn().env.T3_MCP_BEARER_TOKEN);
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 

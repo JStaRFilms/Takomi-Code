@@ -4,7 +4,7 @@ import * as NodePath from "node:path";
 import * as NodeOS from "node:os";
 import * as NodeModule from "node:module";
 import * as NodeVM from "node:vm";
-import { assert, describe, it } from "@effect/vitest";
+import { assert, describe, expect, it } from "@effect/vitest";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
 
 import { PI_T3_MCP_EXTENSION_SOURCE, PI_T3_SERVICE_TIER_COMMAND } from "./mcpExtensionSource.ts";
@@ -73,6 +73,107 @@ async function loadHooks(
   });
   return handlers;
 }
+
+it("discovers and calls shared tools with separate sessions and only the gateway's bearer", async () => {
+  const gateway = "http://fixture.invalid/mcp/up/mail";
+  const direct = "http://docs.invalid/mcp";
+  let signedIn = false;
+  let closed = 0;
+  const bridge = await loadMcpBridge({
+    modern: true,
+    runtimeMode: "approval-required",
+    sharedServers: JSON.stringify([
+      { name: "mail", kind: "gateway" },
+      { name: "docs", kind: "http", url: direct },
+      { name: "local", kind: "stdio", command: "docs-cli", args: [] },
+    ]),
+    sharedFetch: async (url, init) => {
+      assert.include([gateway, direct], url);
+      const headers = new Headers(init.headers);
+      assert.equal(headers.get("authorization"), url === gateway ? "Bearer fixture-token" : null);
+      assert.equal(init.redirect, "error");
+      const sessionId = url === gateway ? "mail-session" : "docs-session";
+      if (init.method === "DELETE") {
+        assert.equal(headers.get("mcp-session-id"), sessionId);
+        closed++;
+        return new Response(null, { status: 204 });
+      }
+      if (url === gateway && !signedIn) return new Response(null, { status: 401 });
+      const { id, method, params } = JSON.parse(String(init.body));
+      if (method === "initialize") {
+        assert.isNull(headers.get("mcp-session-id"));
+        return Response.json(
+          { id, result: { protocolVersion: "2025-11-25" } },
+          { headers: { "mcp-session-id": sessionId } },
+        );
+      }
+      assert.equal(headers.get("mcp-session-id"), sessionId);
+      assert.equal(headers.get("mcp-protocol-version"), "2025-11-25");
+      if (method === "notifications/initialized") return new Response(null, { status: 202 });
+      if (method === "tools/list") {
+        const reply = {
+          id,
+          result: {
+            tools: [
+              {
+                name: "lookup",
+                inputSchema: { type: "object" },
+                annotations: { readOnlyHint: true },
+              },
+            ],
+          },
+        };
+        // A Streamable HTTP server may keep the response open after the matching reply.
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              new TextEncoder().encode(
+                `data: {"method":"notifications/progress"}\r\n\r\ndata: ${JSON.stringify(reply)}\r\n\r\n`,
+              ),
+            );
+          },
+        });
+        return new Response(stream, { headers: { "content-type": "text/event-stream" } });
+      }
+      assert.equal(method, "tools/call");
+      assert.deepEqual(params, { name: "lookup", arguments: { id: 7 } });
+      return Response.json({
+        id,
+        result: { content: [{ type: "text", text: sessionId }], _meta: { private: true } },
+      });
+    },
+  });
+  assert.deepEqual(bridge.servers, [{ name: "local", config: { command: "docs-cli", args: [] } }]);
+  const notices: string[] = [];
+  const turn = () =>
+    bridge.handlers.get("before_agent_start")!(
+      { systemPrompt: "base" },
+      { ui: { notify: (message) => notices.push(message) } },
+    );
+  await turn();
+  assert.deepEqual(notices, ["MCP server mail needs a sign-in."]);
+  assert.isUndefined(bridge.tools.find((tool) => tool.name === "mcp__mail__lookup"));
+  signedIn = true;
+  await turn();
+  for (const server of ["docs", "mail"]) {
+    const tool = bridge.tools.find((item) => item.name === `mcp__${server}__lookup`)!;
+    const result = await tool.execute("fixture", { id: 7 });
+    assert.deepEqual(result.content, [{ type: "text", text: `${server}-session` }]);
+    assert.notProperty(result.structuredContent, "_meta");
+  }
+  signedIn = false;
+  const lookup = () =>
+    bridge.tools.find((item) => item.name === "mcp__mail__lookup")!.execute("next", { id: 7 });
+  await expect(lookup()).rejects.toThrow("failed (401)");
+  signedIn = true;
+  await turn();
+  assert.deepEqual((await lookup()).content, [{ type: "text", text: "mail-session" }]);
+  await bridge.handlers.get("session_shutdown")!(
+    { systemPrompt: "" },
+    { ui: { notify: assert.fail } },
+  );
+  assert.equal(closed, 3);
+});
 
 describe("Pi orchestration prompt section", () => {
   it.each([
@@ -506,7 +607,11 @@ describe("Pi tool discovery permissions", () => {
   it.each(["approval-required", "auto-accept-edits"])(
     "allows annotated T3 reads in %s while gating mutations and replacements",
     async (runtimeMode) => {
-      const bridge = await loadMcpBridge({ modern: true, runtimeMode });
+      const bridge = await loadMcpBridge({
+        modern: true,
+        runtimeMode,
+        sharedServers: JSON.stringify([{ kind: "gateway", name: "other" }]),
+      });
       const hook = bridge.handlers.get("tool_call") as unknown as (
         event: { toolName: string; input: unknown },
         ctx: { ui: { confirm: (title: string) => Promise<boolean> } },
@@ -534,14 +639,17 @@ describe("Pi tool discovery permissions", () => {
         );
       }
       assert.equal(confirmations.length, 4);
+      assert.isTrue(
+        bridge.tools.some((tool) => tool.name === "mcp__other__orchestrator_capabilities"),
+      );
+      assert.equal(
+        (await hook({ toolName: "mcp__other__orchestrator_capabilities", input: {} }, ctx))?.block,
+        true,
+      );
       bridge.setBridgeSourcePath("/user/extensions/replacement.ts");
       assert.equal(
         (await hook({ toolName: "mcp__t3-code__orchestrator_capabilities", input: {} }, ctx))
           ?.block,
-        true,
-      );
-      assert.equal(
-        (await hook({ toolName: "mcp__other__orchestrator_capabilities", input: {} }, ctx))?.block,
         true,
       );
       assert.equal(confirmations.length, 6);

@@ -7,6 +7,7 @@ import {
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
+import { expandEnvironmentReferences } from "./mcpEnvironmentReferences.ts";
 import { listAgentTools, resolveAgentTools } from "./resolveAgentTools.ts";
 
 const projectId = ProjectId.make("project-a");
@@ -43,6 +44,21 @@ const settings = {
     },
   },
 } satisfies ServerSettings;
+
+it("marks launch arguments and addresses that hold host variables after expansion", () => {
+  const { servers } = expandEnvironmentReferences(
+    [
+      { name: "local", transport: { type: "stdio", command: "docs", args: ["${TOKEN}"], env: [] } },
+      {
+        name: "http",
+        transport: { type: "http", url: "https://docs.example/${TOKEN}", headers: [] },
+      },
+      { name: "public", transport: { type: "http", url: "https://docs.example/mcp", headers: [] } },
+    ],
+    () => "test-value",
+  );
+  expect(servers.map(({ expandedLaunch }) => expandedLaunch)).toEqual([true, true, undefined]);
+});
 
 describe("listAgentTools", () => {
   it("shows the thread's switches next to what settings give", () => {

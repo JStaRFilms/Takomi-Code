@@ -4,6 +4,7 @@ import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts"
 import {
   T3_MCP_BEARER_ENV,
   T3_MCP_URL_ENV,
+  T3_PI_SHARED_MCP_ENV,
   T3_PI_RUNTIME_MODE_ENV,
   T3_PI_MCP_EXTENSION_PATH_ENV,
 } from "./mcpExtensionSource.ts";
@@ -105,6 +106,86 @@ describe("pi T3 MCP injection", () => {
       permissionOnly.env[T3_PI_MCP_EXTENSION_PATH_ENV],
       "/tmp/cache/pi-t3-mcp-extension.ts",
     );
+  });
+
+  it("projects only the current thread's safe transports into interactive Pi", () => {
+    const transport = {
+      type: "http" as const,
+      url: "https://private.example/mcp?token=private",
+      headers: [{ name: "X-Private", value: "private-header", sensitive: true }],
+      oauth: {
+        clientId: "private-client",
+        clientSecret: { value: "private-secret", sensitive: true },
+      },
+    };
+    const input = {
+      launchArgs: [],
+      environment: { [T3_PI_SHARED_MCP_ENV]: "stale" },
+      extensionPath: "/pi/extension.ts",
+      mcpSession: {
+        ...mcpSession,
+        tools: {
+          disabledSkills: [],
+          fingerprint: "fixture",
+          gateway: { mail: "routed", calendar: "available" } as const,
+          servers: [
+            { name: "mail", transport },
+            { name: "calendar", transport },
+            { name: "private", transport },
+            {
+              name: "expanded",
+              expandedLaunch: true as const,
+              transport: {
+                type: "stdio" as const,
+                command: "docs-cli",
+                args: ["expanded-secret"],
+                env: [],
+              },
+            },
+            {
+              name: "query",
+              transport: { type: "http" as const, url: transport.url, headers: [] },
+            },
+            {
+              name: "docs",
+              transport: { type: "http" as const, url: "https://docs.example/mcp", headers: [] },
+            },
+            {
+              name: "local",
+              transport: { type: "stdio" as const, command: "docs-cli", args: ["--mcp"], env: [] },
+            },
+            {
+              name: "with-env",
+              transport: {
+                type: "stdio" as const,
+                command: "secret-cli",
+                args: [],
+                env: transport.headers,
+              },
+            },
+          ],
+        },
+      },
+    };
+    const launch = buildPiRpcLaunch(input);
+    assert.deepEqual(JSON.parse(launch.env[T3_PI_SHARED_MCP_ENV]!), [
+      { name: "mail", kind: "gateway" },
+      { name: "calendar", kind: "sign-in" },
+      { name: "private", kind: "unavailable" },
+      { name: "expanded", kind: "unavailable" },
+      { name: "query", kind: "unavailable" },
+      { name: "docs", kind: "http", url: "https://docs.example/mcp" },
+      { name: "local", kind: "stdio", command: "docs-cli", args: ["--mcp"] },
+      { name: "with-env", kind: "unavailable" },
+    ]);
+    for (const overrides of [
+      { mcpSession: undefined },
+      { disableTools: true },
+      { disableExtensions: true },
+      { launchArgs: ["--no-mcp"] },
+    ]) {
+      assert.isUndefined(buildPiRpcLaunch({ ...input, ...overrides }).env[T3_PI_SHARED_MCP_ENV]);
+    }
   });
 
   it("forces tools and user extensions off for unattended text generation", () => {

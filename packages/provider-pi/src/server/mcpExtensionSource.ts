@@ -5,6 +5,7 @@ import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server
 export const PI_T3_MCP_EXTENSION_FILENAME = "pi-t3-mcp-extension.ts";
 
 export const T3_MCP_URL_ENV = "T3_MCP_URL";
+export const T3_PI_SHARED_MCP_ENV = "T3_PI_SHARED_MCP";
 export const T3_MCP_BEARER_ENV = "T3_MCP_BEARER_TOKEN";
 export const T3_PI_RUNTIME_MODE_ENV = "T3_PI_RUNTIME_MODE";
 export const T3_PI_MCP_EXTENSION_PATH_ENV = "T3_PI_MCP_EXTENSION_PATH";
@@ -144,19 +145,28 @@ function toolInputSummary(input: unknown): string {
     " more characters not shown (sha256 " + hash + ")";
 }
 
-function parseSseOrJson(body: string, contentType: string): JsonRpcResponse {
-  if (contentType.includes("text/event-stream")) {
-    for (const line of body.split("\\n")) {
-      const trimmed = line.startsWith("data:") ? line.slice(5).trim() : "";
-      if (trimmed.length === 0) continue;
-      const parsed = JSON.parse(trimmed) as JsonRpcResponse;
-      if (parsed.id !== undefined || parsed.result !== undefined || parsed.error !== undefined) {
-        return parsed;
+async function readReply(response: Response, id: number): Promise<JsonRpcResponse> {
+  if (!response.headers.get("content-type")?.includes("text/event-stream")) return response.json();
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) throw new Error("MCP stream ended without a reply.");
+      pending += part.value;
+      let separator;
+      while ((separator = /\\r?\\n\\r?\\n/.exec(pending))) {
+        const event = pending.slice(0, separator.index);
+        pending = pending.slice(separator.index + separator[0].length);
+        const data = event.split(/\\r?\\n/).filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trimStart()).join("\\n");
+        if (!data) continue;
+        const message = JSON.parse(data) as JsonRpcResponse;
+        if (message.id === id) return message;
       }
     }
-    throw new Error("MCP SSE response had no JSON-RPC payload.");
+  } finally {
+    await reader.cancel();
   }
-  return JSON.parse(body) as JsonRpcResponse;
 }
 
 function jsonSchemaToTypebox(schema: Record<string, unknown> | undefined) {
@@ -235,19 +245,38 @@ function isMcpToolError(result: unknown): boolean {
   );
 }
 
-function createMcpClient(endpoint: string, token: string) {
+function toolResult(server: string, name: string, result: JsonValue | undefined) {
+  const safe = mcpScriptResult(result);
+  const content = mcpModelContent(safe);
+  if (isMcpToolError(result) && !content.some((part) => part.type === "text" && part.text.length > 0)) {
+    content.push({ type: "text", text: "MCP tool " + server + "/" + name + " returned an error" });
+  }
+  return { content, structuredContent: safe, details: { server, tool: name },
+    ...(isMcpToolError(result) ? { isError: true } : {}) };
+}
+
+class McpHttpError extends Error {
+  readonly status: number;
+  constructor(status: number, method: string) {
+    super("MCP " + method + " failed (" + status + ")");
+    this.status = status;
+  }
+}
+
+function createMcpClient(endpoint: string, token?: string) {
   let nextId = 1;
   let sessionId: string | undefined;
+  let protocolVersion = PROTOCOL;
 
   const headers = (): Record<string, string> => {
     const next: Record<string, string> = {
       accept: "application/json, text/event-stream",
-      authorization: token.startsWith("Bearer ") ? token : \`Bearer \${token}\`,
+      ...(token === undefined ? {} : { authorization: token.startsWith("Bearer ") ? token : \`Bearer \${token}\` }),
       "content-type": "application/json",
       // Effect's HTTP MCP rejects post-initialize requests without this
       // (400). The worktree client in McpHttpServer tests sends the same
       // header; initialize itself does not require it.
-      "mcp-protocol-version": PROTOCOL,
+      "mcp-protocol-version": protocolVersion,
     };
     if (sessionId !== undefined) next["mcp-session-id"] = sessionId;
     return next;
@@ -258,17 +287,17 @@ function createMcpClient(endpoint: string, token: string) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: headers(),
+      redirect: "error",
       body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
       signal,
     });
     const nextSession = response.headers.get("mcp-session-id");
     if (nextSession) sessionId = nextSession;
-    const body = await response.text();
     if (!response.ok) {
-      throw new Error(\`MCP \${method} failed (\${response.status}): \${body.slice(0, 400)}\`);
+      await response.body?.cancel();
+      throw new McpHttpError(response.status, method);
     }
-    if (body.length === 0) return undefined;
-    const parsed = parseSseOrJson(body, response.headers.get("content-type") ?? "");
+    const parsed = await readReply(response, id);
     if (parsed.error) {
       throw new Error(parsed.error.message ?? \`MCP \${method} returned an error\`);
     }
@@ -279,6 +308,7 @@ function createMcpClient(endpoint: string, token: string) {
     await fetch(endpoint, {
       method: "POST",
       headers: headers(),
+      redirect: "error",
       body: JSON.stringify({ jsonrpc: "2.0", method, params }),
       signal,
     });
@@ -286,7 +316,7 @@ function createMcpClient(endpoint: string, token: string) {
 
   return {
     async connect(signal?: AbortSignal) {
-      await request(
+      const initialized = await request(
         "initialize",
         {
           protocolVersion: PROTOCOL,
@@ -295,7 +325,15 @@ function createMcpClient(endpoint: string, token: string) {
         },
         signal,
       );
+      if (initialized && typeof initialized === "object" && !Array.isArray(initialized) && typeof initialized.protocolVersion === "string") {
+        protocolVersion = initialized.protocolVersion;
+      }
       await notify("notifications/initialized", {}, signal).catch(() => undefined);
+    },
+    async close() {
+      if (sessionId === undefined) return;
+      const response = await fetch(endpoint, { method: "DELETE", headers: headers(), redirect: "error", signal: AbortSignal.timeout(2_000) });
+      await response.body?.cancel();
     },
     async listTools(signal?: AbortSignal) {
       const tools: McpTool[] = [];
@@ -501,6 +539,83 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
   const supportsExposure = "registerMcpServer" in pi && typeof pi.registerMcpServer === "function";
   const directTools = new Set(["orchestrator_capabilities", "delegate_task", "task_status"]);
   const ALIAS_PREFIX = "mcp__t3_code__";
+  type SharedServer =
+    | { kind: "stdio"; name: string; command: string; args: string[] }
+    | { kind: "http"; name: string; url: string }
+    | { kind: "gateway" | "sign-in" | "unavailable"; name: string };
+  const shared: SharedServer[] = JSON.parse(env(${JSON.stringify(T3_PI_SHARED_MCP_ENV)}) ?? "[]");
+  const sharedNotices = new Map<string, string>();
+  const retrySignIn = new Set<SharedServer>();
+  const sharedClients = new Set<ReturnType<typeof createMcpClient>>();
+  const startShared = async (server: SharedServer) => {
+    const { name } = server;
+    try {
+      // A server name may not consume the separator or Pi's normalized T3 namespace.
+      if (name.includes("__") || ["t3_code", "t3_code_direct"].includes(name.replaceAll("-", "_"))) {
+        throw new Error("reserved namespace");
+      }
+      if (server.kind === "sign-in") {
+        sharedNotices.set(name, "needs a sign-in");
+      } else if (server.kind === "stdio" && supportsExposure) {
+        pi.registerMcpServer(name, { command: server.command, args: server.args });
+      } else if (server.kind === "gateway" || server.kind === "http") {
+        const client = server.kind === "gateway"
+          ? createMcpClient(endpoint + "/up/" + name, token)
+          : createMcpClient(server.url);
+        const signal = AbortSignal.timeout(10_000);
+        await client.connect(signal);
+        sharedClients.add(client);
+        let catalog: McpTool[];
+        try {
+          catalog = await client.listTools(signal);
+        } catch (error) {
+          sharedClients.delete(client);
+          await client.close().catch(() => undefined);
+          throw error;
+        }
+        for (const tool of catalog) {
+          pi.registerTool({
+            name: "mcp__" + name + "__" + tool.name,
+            label: name + "/" + tool.name,
+            description: tool.description ?? tool.name,
+            parameters: jsonSchemaToTypebox(tool.inputSchema),
+            // External servers cannot declare themselves exempt from Pi's approval hook.
+            async execute(_id, args, callSignal) {
+              try {
+                const result = await client.callTool(tool.name, args, callSignal);
+                return toolResult(name, tool.name, result);
+              } catch (error) {
+                callSignal?.throwIfAborted();
+                if (server.kind === "gateway" && error instanceof McpHttpError && [401, 404].includes(error.status)) {
+                  // Reconnect on a later turn, never replay the user's call.
+                  retrySignIn.add(server);
+                  sharedClients.delete(client);
+                  await client.close().catch(() => undefined);
+                }
+                // A foreign JSON-RPC error can quote its private URL or headers.
+                throw new Error("MCP tool " + name + "/" + tool.name + " failed" +
+                  (error instanceof McpHttpError ? " (" + error.status + ")" : "") + ".");
+              }
+            },
+          });
+        }
+      } else {
+        sharedNotices.set(name, "has a configuration this Pi session cannot use");
+      }
+    } catch (error) {
+      const signIn = error instanceof McpHttpError && error.status === 401;
+      if (!retrySignIn.has(server)) sharedNotices.set(name, signIn ? "needs a sign-in" : "could not start");
+      if (signIn && server.kind === "gateway") retrySignIn.add(server);
+      else retrySignIn.delete(server);
+      return;
+    }
+    retrySignIn.delete(server);
+  };
+  if (shared.length > 0) {
+    pi.on("session_shutdown", () => Promise.allSettled([...sharedClients].map((client) => client.close())).then(() => undefined));
+  }
+  let firstTurn = true;
+  const sharedStarted = Promise.all(shared.map(startShared));
   let deferOptionalTools = supportsExposure;
   const isDeferred = (name: string) => deferOptionalTools && !directTools.has(name);
   // An alias follows its public tool: gone when --exclude-tools removed it,
@@ -554,16 +669,7 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
               (params ?? {}) as Record<string, unknown>,
               signal,
             );
-            const content = mcpModelContent(result);
-            if (isMcpToolError(result) && !content.some((part) => part.type === "text" && part.text.length > 0)) {
-              content.push({ type: "text", text: "MCP tool t3-code/" + name + " returned an error" });
-            }
-            return {
-              content,
-              structuredContent: mcpScriptResult(result),
-              details: { server: "t3-code", tool: name },
-              ...(isMcpToolError(result) ? { isError: true } : {}),
-            };
+            return toolResult("t3-code", name, result);
           },
         });
       }
@@ -588,7 +694,7 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
   // CLI extensions load before builtins, and Pi keeps the first registration
   // of a tool name. Register now so the bridge owns the T3 namespace even when
   // mcp.json configures it; retry a failed connection at session_start.
-  await ensureStarted().catch(() => undefined);
+  await Promise.all([ensureStarted().catch(() => undefined), sharedStarted]);
 
   const reconcileDiscovery = (ctx: Pick<ExtensionContext, "model">) => {
     if (!supportsExposure) return;
@@ -657,8 +763,12 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
   });
 
   // Keep guidance in the system prompt so leading slash commands still expand.
-  pi.on("before_agent_start", (event, ctx) => {
+  pi.on("before_agent_start", async (event, ctx) => {
+    if (!firstTurn && retrySignIn.size > 0) await Promise.all([...retrySignIn].map(startShared));
+    firstTurn = false;
     reconcileDiscovery(ctx);
+    for (const [name, reason] of sharedNotices) ctx.ui.notify("MCP server " + name + " " + reason + ".", "warning");
+    sharedNotices.clear();
     const instructions = ORCHESTRATION_INSTRUCTIONS + "\\n\\n" + PULL_REQUEST_LINKING_INSTRUCTIONS;
     const sections = event.systemPromptOptions?.sections;
     if (sections && typeof sections === "object" && event.systemPromptOptions?.forceSystemPrompt === undefined) {
