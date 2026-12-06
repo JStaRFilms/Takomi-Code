@@ -221,7 +221,7 @@ export const piUsageReader = {
   }),
 } satisfies ProviderUsageReader<PiSettings, Path.Path | FileSystem.FileSystem>;
 
-function piLaunchSessionDir(launchArgs: string): string | undefined {
+export function piLaunchSessionDir(launchArgs: string): string | undefined {
   const resolved = resolvePiLaunchArgs(launchArgs);
   if (!resolved.ok) return undefined;
   let sessionDir: string | undefined;

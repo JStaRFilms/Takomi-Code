@@ -16,11 +16,6 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
-  "0785574dbc5d3f16": [["organization"], " manages updates."],
-  "8311bf7716ee3ca1": [
-    ["organization"],
-    " manages updates. Only stable releases can be installed."
-  ],
   "78f24f0bffc911e5": [["organization"], " limits threads to Supervised."],
   "3d01047596ba4f86": [["organization"], " limits threads to Auto-accept edits."],
   "82c17aed007413e9": [["organization"], " limits threads to Auto."],
@@ -48,7 +43,6 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
-  "da5c6e849093995b": "Give Takomi Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -280,6 +274,9 @@
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " On"],
   "c3ebf54d06929c29": [["label"], " Off"],
+  "b6bcd5a674924f68": "Pull requests",
+  "b1b6544a2908aef6": "Issues",
+  "883cb1fd1467ce6f": "Usage",
   "a4656c0da1840e7b": [
     "Using ",
     ["names"],
@@ -390,6 +387,16 @@
   "3b19d691f2c79ea8": [["names"], " reacted with rocket emoji"],
   "b54f5b24c2e54e66": [["names"], " reacted with eyes emoji"],
   "282ea8ade30077e7": "You",
+  "f9365a94ba556723": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["label"], ", ", ["count"], " stack layer through #", ["number"]],
+        "other": [["label"], ", ", ["count"], " stack layers through #", ["number"]]
+      }
+    ]
+  ],
   "fdd298e5952bda51": "Answer the question to edit queued messages",
   "84207cfdd492fd97": "Context, no code",
   "79ffc779b271fe0b": [
@@ -428,6 +435,19 @@
   "a5d0450a81e31cfa": "Paste the secret",
   "5b9acf8a434c232e": "Saved securely and kept private",
   "383ec0d25615ca90": ["Use a 1Password reference like ", ["example"], "."],
+  "6e0ac92f285866e9": ["Not available on this server: ", ["hint"]],
+  "a033a865a7861bfe": ["Authenticated as ", ["account"], " · ", ["detail"]],
+  "c0012a8eed24d513": ["Authenticated as ", ["account"]],
+  "2dd1b3ac133792fd": ["Authenticated · ", ["detail"]],
+  "ba513bd51a61d626": "Authenticated",
+  "c00323370f90cbca": ["Available. ", ["hint"]],
+  "42ea98e35c9634c1": ["Every ", ["provider"], " host is turned off."],
+  "b614bcadc63db44f": [
+    "Not authenticated on this server. Sign in with the ",
+    ["tool"],
+    " tool on the server host, or save a token here."
+  ],
+  "98ab3de98919a4ea": ["Could not verify ", ["provider"], ". ", ["detail"]],
   "449bdf8b5897d197": [
     [
       "count",
@@ -2523,6 +2543,14 @@
   "bbb06b41a032f146": "Running subagents",
   "62d0b7045746d0a3": "Time and status",
   "064952735a6b1186": "Spacer",
+  "671bbeb40c37e051": "Add dynamic workflows to mobile",
+  "2e109cbe2e177777": "Quick question about the sidebar",
+  "a8c4fb20a2f35c12": "Fix the flaky deploy check",
+  "d55514f06c3526dd": "Rename the settings sections",
+  "5a71c832489d5820": "Speed up the build cache",
+  "b069ded57ef01684": "Review the onboarding copy",
+  "01f591cca48d38b4": "Upgrade the editor to the new API",
+  "10205cfa484b5416": "Find out why the sidebar jumps when the window is resized in split view",
   "df4fdf30955a7955": "Compacting before the cache expires…",
   "01072a167f10eb08": "Compacting…",
   "cd7b04b6cf312a8e": "Auto-compacted before cache expiry",
@@ -2576,23 +2604,15 @@
     ["host"],
     "."
   ],
-  "4de409d91b9258a2": [
-    "This client requires a newer server. Update the server on ",
-    ["host"],
-    " to connect."
-  ],
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
-  "7133f4f1019dd6f8": [["host"], " runs an older server"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
   "a74cb03733de05dd": "T3 Connect returned an error",
   "9cb566bb725d2984": [["host"], "'s tunnel is still being set up"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], "'s tunnel is offline"],
-  "41672e9bb2217b43": ["Tunnel works, but the server on ", ["host"], " did not answer"],
-  "c132d6924be1d249": ["The server on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], "'s tunnel address did not resolve"],
   "e10f24b8aaffb6cc": ["Secure connection to ", ["host"], "'s tunnel failed"],
   "89afd6fd3f7e1da0": [["host"], "'s tunnel refused the connection"],
@@ -2602,16 +2622,11 @@
   "c987a6d0235cc6c4": "This device can't reach T3 Connect",
   "8f820ec6dbabefd2": ["This device can't reach ", ["host"], "'s tunnel"],
   "5ec39810fe974f5c": ["T3 Connect could not reach ", ["host"], "'s tunnel"],
-  "dcbbd777215648cd": ["The server on ", ["host"], " did not accept this device"],
-  "130774803ca815ca": ["The server on ", ["host"], " did not answer"],
   "bb54c41bcdcd711b": [
     "On ",
     ["host"],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
-  "60fcb81cce2f9969": "Connect this device to the internet. Takomi Code reconnects on its own.",
-  "ec9eb919089b3fa6": "Wait a moment. Takomi Code retries on its own.",
-  "b47509c99396e7e6": "If it keeps waiting, reload or restart Takomi Code on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     ["host"],
@@ -2625,7 +2640,6 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
-  "621f106afd0d9f74": ["Update the server on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
     ["host"],
@@ -2637,18 +2651,13 @@
     ["host"],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
-  "c7f231e437a939ad": "Wait a minute. Takomi Code retries on its own.",
-  "47d4330a301152d9": "Wait a few minutes. Takomi Code retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
-  "9d4e943b141a8874": ["Make sure ", ["host"], " is awake and the server is running on it."],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
     ["host"],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
-  "aea7a1840d738cd1": ["Open or restart the server on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
-  "0de1f97f07275c64": "Restart Takomi Code on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     ["host"],
@@ -2666,11 +2675,9 @@
     ["host"],
     "."
   ],
-  "87362d77c438eedb": ["Make sure the server is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "d794ec1b0592d85a": "This device",
   "febd60fc49e52e52": [["host"], " tunnel"],
-  "f460428654072287": ["Server on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "HTTP status",
   "5097e97ca9105f0b": "Attempts",
@@ -2684,13 +2691,6 @@
   "1a0b465bc6ae14a6": [["host"], " did not answer on any saved route."],
   "f5ab5f07f6647836": ["Connection profile ", ["connectionId"], " is unavailable."],
   "1b71a62f4551088c": ["Connection credential ", ["connectionId"], " is unavailable."],
-  "3c1754e828db41fa": [
-    "This address now runs a different server install (",
-    ["actual"],
-    ", not ",
-    ["expected"],
-    "). Remove this connection and add it again."
-  ],
   "6a7eefcdebd51956": "The environment credential is invalid.",
   "0a923bdf389555ac": "The environment credential does not grant the required access.",
   "b554ce38015db36b": "The environment rejected the authentication request.",
@@ -2712,7 +2712,6 @@
     ],
     ")."
   ],
-  "c675cddcc494e55f": ["The server on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "The pairing details are invalid.",
   "f0d1a3ad1f6a872f": [
     "That address reaches ",
@@ -2723,8 +2722,6 @@
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
   "91944040850cf263": "Environment label cannot be empty.",
-  "bb200c27c23af4cf": ["Update the server on ", ["host"], " manually; it cannot update itself."],
-  "0f5224c28b939fa4": [["host"], " did not come back on a compatible server version."],
   "967e098b5f1cd486": "Available",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Connecting...",
@@ -2850,7 +2847,6 @@
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
-  "553a119155f5a10e": "Offline for a while, so its T3 Connect tunnel was removed. Start the server on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -3223,12 +3219,9 @@
   "94e485621988ab44": ["Path: ", ["path"]],
   "ff56417bdb195448": ["Environment: ", ["environment"]],
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
-  "a89ef7932800275b": "Those threads and any archived threads are deleted from Takomi Code. Provider sessions are kept.",
-  "8a202e1b63a51270": "Any archived threads are deleted from Takomi Code. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
-  "3c77fc969c11b4cf": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Takomi Code.",
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
@@ -3448,6 +3441,18 @@
   "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "An error occurred.",
+  "7c3356f5c9b20257": "<1m",
+  "be0b1613de92e6ea": [["count"], "m"],
+  "2623428ac6566efa": [["count"], "h"],
+  "0494da6b334ce1dc": [["count"], "d"],
+  "99176868269d7231": "More",
+  "d45dc451f6f567a2": "Arrange",
+  "768276567a03861e": "Settle",
+  "9d8419ae066f8832": "Reorder",
+  "a0e3354bdf2fe7d5": "Pin",
+  "08a29ac62ed7b44d": "Unpin",
+  "912fa18b4e5bb780": "Unsettle",
+  "1fd83569bffef27c": "Unsnooze",
   "0311ad49db915a1c": "Repositories",
   "ffb70d35dc17a8fa": "Choose repositories",
   "3b547051bce84063": "No repositories",
@@ -3638,6 +3643,34 @@
   "db435cff553147fd": "Running source control action",
   "958ec4f90d68fdc9": "Source control action failed.",
   "826ca2fdfddfd546": ["Running ", ["hook"], "..."],
+  "710b4429b8e77959": "You are offline",
+  "73ae933280f91012": "Syncing threads...",
+  "4b1d10bc052bf149": "Loading threads...",
+  "b657e8b493467eb8": ["Reconnecting to ", ["environment"]],
+  "d4efac8239be04b7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Reconnecting ", ["count"], " environment"],
+        "other": ["Reconnecting ", ["count"], " environments"]
+      }
+    ]
+  ],
+  "db330a304b3c7a17": "Not connected",
+  "5bd53cc3c8ecec50": "Loading environments",
+  "06a6837ef2355d03": "Checking saved environments on this device.",
+  "476fd625ccf17b09": "No environments connected",
+  "e5739bec88e46560": "Add an environment to load projects and start coding sessions.",
+  "b0a2aea74890dbd9": "Environment unavailable",
+  "a1b1ad7638c27b05": "The saved environment is offline. Check the URL or start the environment, then retry.",
+  "4232ec1946495fe2": "Loading threads",
+  "45309e4e87cd56db": "Connecting to environment",
+  "552e6bb504844616": "Loading projects and threads from the saved environment.",
+  "78ae0b1006dcefe8": "No projects found",
+  "f5fc4bc69775b43d": "The connected environment did not report any projects.",
+  "2451a27fb2dd15e8": "No threads yet",
+  "7c2012f984145017": "Create a task to start a new coding runtime in one of your connected projects.",
   "693b52d94887fcc3": "Microphone access is required for voice input. Allow access in your browser or system settings and try again.",
   "32797e6594b78e39": "Voice transcription is still finishing. Try again shortly.",
   "e0296e22375fb2af": "Voice transcription is not available for this language.",
@@ -5319,6 +5352,60 @@
       }
     ]
   ],
+  "946012c2d263ccd3": "Thinking",
+  "e9425ec49c42b470": "Thought",
+  "547f96861c267f10": "Read file",
+  "7e2c9d593ebbeb07": [["path"], " +", ["count"], " more"],
+  "571efb12978c1c17": ["Context compacted after ", ["age"], " idle"],
+  "c2c58c0234355f79": "Subagent",
+  "812f4df4864ba0f4": "Command",
+  "2f7cc468e7ae06d8": ["Changed ", ["fileName"]],
+  "d4471bc42477dbff": "Searched the web",
+  "9e804a6f336ca577": "Approval requested",
+  "07f0df035a3cea89": "Input requested",
+  "8ddb4a77c3d05bb4": "Checkpoint captured",
+  "e2927f34730718d0": "Interrupt requested",
+  "bd4f319919f61b8c": "Run interrupted",
+  "499d4cb718be8538": "Usage limit reached",
+  "257edec5a125ff6e": "Provider error",
+  "dd4c9171aa1932db": "Context handed off",
+  "93518930036bf744": "Thread forked",
+  "680804065f42e3a9": "Thread created",
+  "40a7e6fe2f6fce24": "Feedback for the T3 team",
+  "fd895c390f33d87d": "Move this thread",
+  "804788512db53b4b": ["Link ", ["target"]],
+  "3731506899160dae": "Tool call",
+  "16f96e4020f1904a": "Proposed plan",
+  "91fd96002f12aebc": "Plan updated",
+  "dcd6d2153897f9d9": "User message",
+  "f43267cdde770d6a": "Assistant message",
+  "9e04b82c3fc2dbe5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " changed file"],
+        "other": [["count"], " changed files"]
+      }
+    ]
+  ],
+  "1b8bff3c6b607a41": [["completed"], "/", ["total"], " completed"],
+  "765df8cc0e8f9ddd": "File change",
+  "91c3bfc16eff1f65": "File search",
+  "eb3d2650a8b6632a": "Web search",
+  "1f04bb13e0cc55da": "Tool",
+  "58f82f7100dc158f": ["You stopped after ", ["duration"]],
+  "78c7ab410041fdc3": "You stopped this response",
+  "5adf4a9b90f2f182": ["Worked for ", ["duration"]],
+  "29b81a372276b911": "Worked",
+  "dcfb78b72269e855": ["Continued for ", ["duration"]],
+  "01d648b9b0fedad7": "Continued",
+  "5ede12d8455e7071": "Earlier work",
+  "01a5a4203bb508e0": ["Running ", ["program"]],
+  "d0afd5296ea5b685": ["Failed ", ["program"]],
+  "fa8fc2599c4baea4": ["Declined ", ["program"]],
+  "9381c8db61c7b0d4": ["Stopped ", ["program"]],
+  "2916e741be39d31d": ["Ran ", ["program"]],
   "49b406b255637447": "Preview limited to files under 50 MB.",
   "ad271893f311ae30": "This archive contains more than 2,048 entries.",
   "81cddad25a0e45f4": "An archive path is too long to preview.",
@@ -5389,15 +5476,7 @@
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
-  "2f41d4174a24fee9": [
-    "This prompt is longer than ",
-    ["maxLength"],
-    " characters, so Takomi Code did not open it."
-  ],
-  "be93367a0bffafef": "This prompt had only hidden characters, so it may be malicious. Takomi Code did not open it.",
-  "6f22fa46657dce70": "This link names a pull request Takomi Code cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
-  "7dbf2208d55eeb27": "This link names a repository Takomi Code cannot read.",
   "f6dd82054d2c8b75": [
     "After you stop, ",
     ["environment"],
@@ -5547,7 +5626,6 @@
   "2decd7b55c7e3ff2": ["Searched ", ["query"]],
   "e5019e8ccbb2fe6d": ["Searched in ", ["target"]],
   "68a6002c522ab033": ["Read file +", ["count"], " more"],
-  "547f96861c267f10": "Read file",
   "27b24e3e8eaada60": ["Read ", ["path"], " +", ["count"], " more"],
   "1eda8f0046341481": ["Read ", ["path"]],
   "730cbd27813906fc": [
@@ -5750,8 +5828,6 @@
   "6e4e458bf87aab2f": "Return to the provider and try again.",
   "6201064c845571c1": "Reconnect to the environment and try again.",
   "973ddef4f49f2163": "Device",
-  "499d4cb718be8538": "Usage limit reached",
-  "257edec5a125ff6e": "Provider error",
   "8d7d4c2cb1e435e6": ["Retrying provider (", ["progress"], ")"],
   "bbcaa620cee86923": [
     [
@@ -5789,19 +5865,14 @@
   "47f95f4de9ad6ad4": "Created thread",
   "087a8b438583ce99": "Thinking",
   "506b8c7398c3eba8": "Command",
-  "2f7cc468e7ae06d8": ["Changed ", ["fileName"]],
   "3e46100a6e6ab6cf": "File change",
   "6e56a289346003a5": "File search",
-  "d4471bc42477dbff": "Searched the web",
   "c88c197f21703ff3": "Web search",
-  "8ddb4a77c3d05bb4": "Checkpoint captured",
   "35856b73c20c09cc": "Tool call",
   "2f0365a92862cf13": "Tool",
   "9d13b8d79d337e93": ["Tasks ", ["done"], "/", ["total"], " · ", ["current"]],
   "3eea9d71e49b0c3f": ["Tasks ", ["done"], "/", ["total"]],
-  "9e804a6f336ca577": "Approval requested",
   "2f4fd2c1c3dd6a80": "Answered questions",
-  "07f0df035a3cea89": "Input requested",
   "e3da1d6d6694b748": "Group by repository",
   "36831bc0db6942ef": "Group by repository path",
   "8d8e2265dc1a2795": "Keep separate",
@@ -5862,7 +5933,6 @@
   "6d29eb163aa86dc7": ["Expires in ", ["duration"]],
   "33097b99f6ffff3b": "The file is unavailable on this computer.",
   "5e082ee6394012c0": "Unable to drag file",
-  "54140f104e81e966": "Version mismatch. Try syncing the client and server to the same version.",
   "5a9071da109c45cb": "That theme file is not valid JSON.",
   "891e0ec4c7b45484": "VS Code theme",
   "a7bcc4ed3e4e3383": "That VS Code theme has no \"editor.background\" color, so there is nothing to build a palette from.",
@@ -6294,7 +6364,6 @@
   "65c0e1f3e7dcdb5e": ["Clone ", ["source"], " ", ["hint"]],
   "7de91e99c8908488": "Open Settings -> Source control & issues to configure this provider.",
   "98192642bb3e48bc": "Sources",
-  "b0a2aea74890dbd9": "Environment unavailable",
   "caa7eab3d2b45bf3": [["environment"], " is not connected."],
   "8f9283941fb0dbdb": "The selected environment is not connected.",
   "5fc39e81d8249875": "Environments",
@@ -6322,7 +6391,6 @@
   "5e80a98bcdfca4b7": "Open WSL folder",
   "62b66356b58cb841": "Open pull requests",
   "6e63446be265174c": "Open issues",
-  "8ac6496a83fa3a5e": "Use Takomi Code in another app (MCP)",
   "c4a57796810f295b": "Open workflows",
   "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
@@ -6444,6 +6512,17 @@
   "ba27d9c3929e12cb": "This action requires your confirmation.",
   "e74139c17fab1fa1": "Confirm",
   "4e1e3ca19a39d805": ["New device signed in to ", ["environmentLabel"]],
+  "eafabd7f251f7a5b": [
+    "New device signed in to ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " environment"],
+        "other": [["count"], " environments"]
+      }
+    ]
+  ],
   "2e884d1919abbaa9": [["device"], " connected through ", ["product"], ". Not you? Review it."],
   "90cc5d5cf1ea1132": [
     [
@@ -6511,7 +6590,6 @@
   "dd2bf8db8f44ab76": "Uncommitted",
   "bdad1a43dd00bd8f": "Changes",
   "47e42af053fd291e": ["Turn ", ["count"]],
-  "3731506899160dae": "Tool call",
   "08ee131f304c3cfa": "Commit",
   "7a5d1c9379d91c1d": "Latest turn",
   "44ef16f15cee8fc2": "Project folder",
@@ -7418,48 +7496,20 @@
   "ec8df24926ead85a": [["serverLabel"], " update failed"],
   "29a18fcd5f9d57b0": [["serverLabel"], " updated"],
   "4b827101f8a6eebf": ["Desktop app relaunched on ", ["version"], "."],
-  "f75facf504d773d3": ["Reconnected on server ", ["version"], "."],
   "90d7f42565532a9d": "Clipboard API is unavailable while copying update command.",
   "a44c52a5872e5f6a": "Failed to copy update command to the clipboard.",
   "d301890d58e8e79d": "Clipboard API is unavailable while copying relaunch command.",
   "2bf4d5fc40e2f0fa": "Failed to copy relaunch command to the clipboard.",
-  "bb4fbfc6229e3226": [
-    "Update the desktop apps on ",
-    ["servers"],
-    "? They will close and relaunch on those machines."
-  ],
   "4b615738deb70c94": "Update all",
   "fcd997c4fbc229c5": "Update command copied",
   "8b21f11b7c0996f8": "Relaunch command copied",
-  "7c74c824ee5e7990": [
-    "Run `",
-    ["command"],
-    "` on ",
-    ["serverLabel"],
-    ", then restart the server with your usual options."
-  ],
-  "f45856dd8cd784c5": [
-    "Stop the server on ",
-    ["serverLabel"],
-    ", then relaunch with `",
-    ["command"],
-    "` using the same subcommand and options. This does not update an installed server command."
-  ],
   "bb3c0629dd10fa7b": "Could not copy update command",
-  "f8b4c67e9440f290": [
-    "Update the desktop app that runs the ",
-    ["serverLabel"],
-    "? It will close and relaunch on that machine."
-  ],
   "791034d8f578b489": "Copy update command",
   "e57d9acafee56822": "Copy relaunch command",
   "bbcecf4812943489": "Update",
   "0f653542ff9c0cae": [["action"], " for ", ["serverLabel"]],
   "f8725d62bc72896d": "Switch tracks in About → Update track",
   "048a22fa4de22f96": "Update the desktop app on that machine to update this server.",
-  "4812981f4cdfba2f": "Unknown server distribution. Update it manually on that machine.",
-  "09077c4f2ef44c29": "Update this server manually using its own distribution and release channel.",
-  "5f92c3ba76c21c2e": "Update the server manually on that machine.",
   "8df5e79b235d946a": ["Regenerating… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Regenerate titles (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Unpin (", ["count"], ")"],
@@ -7516,9 +7566,6 @@
   "fda0450ccea561e4": "This permanently clears conversation history for these threads.",
   "2f1902bea5d4da3c": "Failed to delete threads",
   "d8110806b37e275e": "Could not create thread",
-  "6f9a3f82b21f99e5": "Failed to release Pi session",
-  "769ecdb330b0d8b8": "Pi session released",
-  "c6593d5094e4fadf": "Safe to continue in a terminal. Your next message here re-attaches and picks up CLI changes.",
   "d83ad0e030e11756": "Project created",
   "34a59f5a86403a52": "Could not turn thread into a project",
   "47ceb9578c6420dc": "Failed to update auto-settle",
@@ -8212,7 +8259,6 @@
   "ab5f392a477e78d2": "Discard draft",
   "4764ea56fa675e1b": "Find in thread",
   "b0ee53f27b5d15c8": ["New thread on ", ["branch"]],
-  "51afbf28b7ff760b": "Release Pi session to CLI",
   "b57c98da94af259e": "Unpin thread",
   "2d8ddf92810b7fc5": "Pin thread",
   "f3d6329e49155a25": "Un-settle thread",
@@ -8268,18 +8314,6 @@
     "That host reaches ",
     ["label"],
     ", a different machine. Add it as its own environment instead."
-  ],
-  "babe8f33d090be87": [
-    ["label"],
-    " runs server ",
-    ["serverVersion"],
-    ", but this desktop is ",
-    ["appVersion"],
-    ", and that server could not accept its pairing. Restart the server on ",
-    ["label"],
-    " so it runs ",
-    ["appVersion"],
-    ", then retry."
   ],
   "c491de1edb2de01a": "Sign in to T3 Connect to connect this environment.",
   "1ffd2114f5398807": "The T3 Connect session is unavailable.",
@@ -8451,7 +8485,6 @@
   "d13cfe60eca8e859": ["Created ", ["name"], " without a first commit"],
   "9415847bb6dca558": [["error"], " The project is in ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " It will appear in the sidebar once this client catches up."],
-  "e317ba695df45608": "Takomi Code could not add the project.",
   "fb68ae7ea4686b5e": "Connect the selected environment and try again.",
   "12c17fc60b42a941": ["Connect ", ["environment"], " and try again."],
   "03a98c96b3759e56": [["title"], " on the current environment"],
@@ -8490,7 +8523,6 @@
     ["command"],
     " in a terminal on that machine instead."
   ],
-  "ead1403d9c0ed6f7": "Takomi Code could not open a new thread.",
   "6e01e12de3f3f856": "This machine cannot start threads without a project.",
   "2154e532c4f5d9e7": "Starting triage…",
   "73a5d7d37a9886ae": "Thread actions unavailable",
@@ -8545,7 +8577,6 @@
   "a00152beb1dfb9b0": "Unsupported image type",
   "945fc37af717d8d2": "Original file is no longer available",
   "9b2c37550a7641c3": "Upload could not start",
-  "db330a304b3c7a17": "Not connected",
   "387850e113c7c8fc": [["reason"]],
   "aa7388bbde62cd14": "Uploaded attachment could not be verified. Attach the file again.",
   "62fa1bcd43970758": "Uploaded attachment expired. Remove it and attach it again.",
@@ -8719,7 +8750,6 @@
     " to change its settings."
   ],
   "886648d451e3a22e": "Preview is desktop-only",
-  "1b1006838c6db74f": "Open Takomi Code in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8890,16 +8920,6 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "e6dc8f6b14f57d3c": [
-    "Get one from Use Takomi Code in another app (MCP), Settings → Sharing & access, or",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " on this machine."
-  ],
   "49e3cf16b3ac3e5f": "Access",
   "9699d255b374e215": "What it may do",
   "86f5769278f5fa4d": "Beyond read only, it can start, message and stop threads, and none of them can run with more than the mode you pick.",
@@ -9001,6 +9021,7 @@
   "2188eee8f81b0f51": "Open subagent",
   "b90e87f4b7125237": "Details",
   "16dc67f5429d8bae": "Background work",
+  "cd4d7b3556bc9fdf": "The pasted image has not finished copying. Paste again in a moment.",
   "3a630343c380cc91": "Terminal output can't be added to a question answer.",
   "f18898795b277134": "Answer or dismiss the question first, then add it to chat.",
   "8178a60ae9696668": "Update this server to send files with question answers",
@@ -9050,7 +9071,6 @@
   "3cb31c997484d8aa": "Message",
   "84f4cf2931251360": "Send feedback to decline this request",
   "071b8c1c6ac06f60": "Send a message to decline and redirect the agent",
-  "9d1fcc14b3eb9f34": "Enter the credential above",
   "a3bbbf319e38df99": "Choose an option above",
   "f0974c4ebb196184": "Type your answer",
   "5ab6871c01dee1db": "Type your own answer, or leave this blank to use the selected option",
@@ -9171,7 +9191,6 @@
   "62e73a0258ffec13": "Search languages",
   "71d8b593668d2106": "No matching languages.",
   "f7801b67d901b54d": "Files and folders",
-  "b6bcd5a674924f68": "Pull requests",
   "a1959ad320a84f28": "Commands",
   "3625049ca3119da9": "Skills",
   "8f8e68974908693e": "App",
@@ -9229,7 +9248,6 @@
   "bf587ec07350b1ba": "Always allow this session",
   "a33947f17a81a235": "Approve",
   "a8175464e9a87042": "More approval options",
-  "7bae8ad099c8ab34": "More",
   "6c11f1262e9345cf": "Show the question and its options",
   "8d81f55316b149aa": "Hide the question and its options",
   "2b5e43938bc6c7cf": "Dismiss question without answering",
@@ -9391,7 +9409,6 @@
   "2b36dc7c5be8ad4e": "Next media",
   "49e543f73bb88d18": "Reconnect to this environment and open the media again.",
   "d6b607cda6d4b09c": "The environment returned an invalid media URL.",
-  "40a7e6fe2f6fce24": "Feedback for the T3 team",
   "4e0710d19dfc2e7e": "Send this report to the T3 team?",
   "87d0ae0723ba75d1": "This is everything that leaves your machine. Nothing is sent unless you press Send.",
   "bf19826f81484328": "Include the conversation",
@@ -9437,7 +9454,6 @@
   "abd89e9eefedf11b": "Done",
   "18d166056c1ab6ff": "Stop sharing",
   "7a2d510eac9e4587": "Guest link expired",
-  "fd895c390f33d87d": "Move this thread",
   "a43197fc01c3931b": "The thread could not be moved.",
   "f8aff030f772cdeb": "Machine to continue on",
   "95aa1ee493ef0d9d": "Asking linked machines…",
@@ -9648,8 +9664,6 @@
   ],
   "9bbecec926c3b695": "Retry",
   "de5331276861cb54": "Copy message",
-  "e9425ec49c42b470": "Thought",
-  "eb3d2650a8b6632a": "Web search",
   "4e61e6a74e395adc": [
     [
       "count",
@@ -9660,19 +9674,6 @@
       }
     ]
   ],
-  "946012c2d263ccd3": "Thinking",
-  "01a5a4203bb508e0": ["Running ", ["program"]],
-  "d0afd5296ea5b685": ["Failed ", ["program"]],
-  "fa8fc2599c4baea4": ["Declined ", ["program"]],
-  "9381c8db61c7b0d4": ["Stopped ", ["program"]],
-  "2916e741be39d31d": ["Ran ", ["program"]],
-  "58f82f7100dc158f": ["You stopped after ", ["duration"]],
-  "78c7ab410041fdc3": "You stopped this response",
-  "5adf4a9b90f2f182": ["Worked for ", ["duration"]],
-  "29b81a372276b911": "Worked",
-  "dcfb78b72269e855": ["Continued for ", ["duration"]],
-  "01d648b9b0fedad7": "Continued",
-  "571efb12978c1c17": ["Context compacted after ", ["age"], " idle"],
   "42b5d2e261922d73": "Superseded attempt",
   "c2cd1abeed1da46d": "Context compaction",
   "b155a9a21242207e": "Context from",
@@ -9764,7 +9765,6 @@
   "c4c0a9a5a182aa6b": [["label"], ": Not ready."],
   "c77fb2068a5a56ec": "Providers",
   "3b205a1c17c06fbd": "Favorites",
-  "c2c58c0234355f79": "Subagent",
   "d567966a45ff32be": "Subagent work",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
@@ -9809,7 +9809,6 @@
   "b2087513c8c98673": "Failed to copy plan to the clipboard.",
   "4ec45d8f95fdcfe2": "Could not copy plan",
   "80a67966e7dfb289": "An error occurred while copying.",
-  "16f96e4020f1904a": "Proposed plan",
   "6daa4fed550a9d8e": "Workspace path is unavailable",
   "59b1319c8aabaa79": "This thread does not have a workspace path to save into.",
   "6000c9d9d237a5f1": "Enter a workspace path",
@@ -9928,13 +9927,11 @@
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
   "49414ffb9aed57ab": "Remove from queue",
-  "0e480b17336c62c6": "Sent by Takomi Code",
   "ded43a280aed9f20": "Open thread",
   "7635dd64bbbe10ec": "Open automation",
   "6f0e108a57a89d78": "Pull requests unavailable",
-  "d92169b17cfce557": "Update this environment's server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
-  "d8fefc90120d5a3d": "Update this environment's server to browse issues.",
+  "c9036646186708d6": "Update this environment's T3 Code server to browse issues.",
   "d11234c744676a1e": ["Show ", ["label"]],
   "993dcd04611f9571": "Save securely",
   "c4e024a0269050de": ["Delete side chat \"", ["title"], "\"?"],
@@ -10472,7 +10469,6 @@
   "f6958f38dc87c712": "Fork from this response",
   "72f8e14b1246d224": "Reply to this response",
   "b4d65967585aebbc": ["Jump to message: ", ["text"]],
-  "dcd6d2153897f9d9": "User message",
   "2e428efbedf8ca48": "Previous turn",
   "97997b64983b4f64": "Next turn",
   "570979af44ad1b2d": "User message",
@@ -10481,7 +10477,6 @@
   "c9abb1f1d73b02f5": "Command approval",
   "7b3d8a0f4282aa0f": "Command",
   "477d148a74f0ac47": "File change approval",
-  "765df8cc0e8f9ddd": "File change",
   "869abeccaab20e89": "File read approval",
   "4c02201b4a55b4e9": "File to read",
   "aeb4576691e3b4e5": "App permission approval",
@@ -10537,7 +10532,6 @@
   "1879b8ed43369156": "Usage limit reached.",
   "f6d3932712b66fe8": [["label"], ", tool call failed"],
   "e294915783acc627": "Tool call failed",
-  "67145479ea2a5fd8": "Inspect Takomi activity",
   "8ecb601325fea12b": ["Open ", ["title"]],
   "bbe34284050132a0": "Open created thread",
   "8fb2556815ae2a75": "Open subagent thread",
@@ -10622,7 +10616,6 @@
     }
   ],
   "91aadfc843c600de": "Verify Google account",
-  "5f6f945bcbdb9943": "Inspect",
   "a2aaca7ff8310186": "Open chat",
   "3a02a2fef4bc8115": "Activity",
   "2e3883e61e916493": "image",
@@ -10664,7 +10657,6 @@
   "75cdbffdefbbae3a": "Ultrafast mode on",
   "79c3a186139f8c86": "Fast mode on",
   "a772b49a38a3db40": "What went wrong?",
-  "1cceda3b3798291d": "The agent reads Takomi Code's logs and source here, and asks before it applies a fix or posts anything.",
   "b29e1856c4aab31f": "This machine",
   "275a97b4af3c6482": "Copy command, for a terminal",
   "e7588632064e0364": "Copied",
@@ -10722,7 +10714,6 @@
   "3bbfb30862ee6508": "Failed",
   "d4eb1f779523e500": "Stopped",
   "d7df88d3f5e7494c": "Updated",
-  "bd4f319919f61b8c": "Run interrupted",
   "cceac3a5f47e5ff0": "Forked from conversation",
   "8a30892cbcdde512": "Conversation fork",
   "d62145682f19ece0": "Open source conversation",
@@ -12368,7 +12359,6 @@
   "29d8b88c443dab1f": "Recently updated",
   "b09ad1ea73a1d76c": "Newest",
   "ee07a37a7d4fa36f": "The next page failed.",
-  "c9036646186708d6": "Update this environment's T3 Code server to browse issues.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12426,7 +12416,6 @@
     " that address. Each app still needs your approval."
   ],
   "0433d09e488ada99": ["Connect to ", ["environment"], " first."],
-  "c3953d82adf45ad1": ["Update the server on ", ["environment"]],
   "77270e69fabec88c": ["This device needs the View relay permission on ", ["environment"], "."],
   "a9698336bd4db2c3": ["Fix: ", ["fix"]],
   "36416b5a3acb3ea3": ["Turn on T3 Connect for ", ["environment"]],
@@ -12461,14 +12450,6 @@
   "9ec433045537acfc": "Check again",
   "88f60e3d23ebcdd8": "Checking T3 Connect…",
   "5492129175e04f8d": "Your T3 Connect account is out of tunnels.",
-  "5c76ca74e2b58bab": [
-    "Restart the server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
   "82b53d699f86a160": "Which app?",
   "9df5ffc1581d2291": "Something else…",
   "075d29f5f2849178": "Apps that require their own client ID cannot connect.",
@@ -12556,7 +12537,6 @@
   "4c55f95d7bf70897": "Could not read settings",
   "a88b5d1676f9a308": "Still connecting",
   "a57764994115b134": "Your saved settings could not be loaded.",
-  "abd52abcd2cceded": "Takomi Code could not confirm this workspace.",
   "cc423ba542c74378": "Reload",
   "d3552539c76d387a": "Scan limit reached. Some projects or conversations may be missing.",
   "27e2c59b9e59f246": "This connection cannot import projects or thread history.",
@@ -12639,7 +12619,6 @@
   ],
   "7f07dbeb56cf7789": ["Could not check projects again. ", ["error"]],
   "37594e7aadec2c39": "Phone",
-  "05403cb64c05d915": "Takomi Code Android release",
   "d555ef79e7e50037": "Check T3 Connect",
   "13cf23e550bff7c3": "T3 Connect is on, but the app cannot reach this computer.",
   "2a87380f9cfca8b4": "Signed in. Share this computer so the app can reach it.",
@@ -12690,7 +12669,6 @@
     ]
   ],
   "e91952ce5869d80c": "now",
-  "35f738ce72dbdcb2": "Welcome to Takomi Code",
   "85e54785ad23f0a9": [
     "Setting up",
     " ",
@@ -12706,16 +12684,6 @@
   ],
   "216ab7514aea1d61": "Start without an agent",
   "501ce2d99da8bfd1": "Set up one agent to start.",
-  "38b9bbc9b678e11f": [
-    "For details on upstream T3 Code usage data and how to opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "b33f35083757b42c": [
     "See the",
     " ",
@@ -12765,8 +12733,6 @@
     },
     " history"
   ],
-  "68d337e30a6b5acb": "Use Takomi Code on Android",
-  "142739716d9e1475": "Scan with your phone and download the Android APK from the release.",
   "1b4364ef89b07f35": "Could not check T3 Connect.",
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
   "8330812e7b81f020": "T3 Connect is on for this computer. Sign in to the app with the same account.",
@@ -12970,34 +12936,14 @@
   "38227f5b6b4c543f": "Open this prompt",
   "167cf684e9d85641": "It opens as a draft. Nothing runs until you press Send.",
   "7c0f0bd5e505a698": "Open this thread",
-  "c3df1134cfdf9979": "It opens in Takomi Code if you're connected to the machine it runs on.",
   "cbc73ea0c2e9b6cb": "Opens one of your threads.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repository ", ["repository"]],
   "cd186c9e57ca07aa": ["Model ", ["model"]],
-  "9eac64099db20afa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Takomi Code removed ",
-          ["count"],
-          " hidden character. Read the prompt before you send it."
-        ],
-        "other": [
-          "Takomi Code removed ",
-          ["count"],
-          " hidden characters. Read the prompt before you send it."
-        ]
-      }
-    ]
-  ],
   "0dbc4480080a386e": "Open in app",
   "60abb7032bfcfda5": "Open in desktop app",
   "74da45ffb53c3ab1": "This prompt had hidden characters, it may be malicious",
   "2053d7c11214c657": "Continue here",
-  "1eadcf927eb10e5e": "Get Takomi Code",
   "d2e48075c05360e5": "Remember my choice",
   "f3498c9e655a4498": [
     "The link asked for ",
@@ -13012,7 +12958,6 @@
     " does not offer here, so its default model is used."
   ],
   "4b20f4873b1cf837": "None of your machines can start a thread without a project right now.",
-  "1b33fa79abda8423": "This machine cannot clone from a link. Update the server on it, or clone the repository from the command palette.",
   "d15324f768b3e25e": "The clone started, but its project did not appear.",
   "59be9c259fa76f57": ["Cloning ", ["repository"]],
   "1fe57bd1a1dcff23": "Open this link again when the clone finishes.",
@@ -15483,8 +15428,6 @@
   "cd5e05a529847cb4": "Could not open System Settings. Try Allow again.",
   "47fc369e9a4a7dd4": "Full Disk Access",
   "a7d90441942c4c42": ["Read ", ["browser"], "'s cookies for this import."],
-  "1719e0fe9d37c15f": "Access is still required. Quit and reopen Takomi Code if you just allowed it, then retry the import.",
-  "bef5b47b7d8e0b63": "If access doesn't update after you allow it, quit and reopen Takomi Code, then retry the import.",
   "e4955b221bd7c8ed": "You've reached the profile limit. Choose an existing profile to import into.",
   "85ad4f28189b521f": "From",
   "d61bde17529b8cf1": "Into",
@@ -15561,22 +15504,6 @@
     " is open, so its cookies can’t be read yet. Quit it, then continue."
   ],
   "33e46d95a6e43975": "I’ve quit it",
-  "53263a44169bcd77": [
-    "Let Takomi Code read ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "’s cookies"
-  ],
-  "de2e7d4692edcf58": [
-    "To import cookies from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", Takomi Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
-  ],
   "defcbc970d66a405": [
     "Import from ",
     {
@@ -15626,7 +15553,6 @@
   "23c1cb8450787fa4": "Preparing changes…",
   "e5303c69b96c06dc": "Review changes",
   "c2ab637b0bf64772": "Connecting to your desktop…",
-  "ee60a05e405c6620": "Restart Takomi Code to finish connecting your shortcut.",
   "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
   "b62fb1454a000d47": "Use your desktop's shortcut settings file. On Omarchy, use your own bindings file, not its defaults.",
   "1fea9b88e86bfcea": ["Backup: ", ["path"]],
@@ -15640,10 +15566,8 @@
   "256a718904049152": "Shortcut",
   "8e69f303e7e62311": "Press your shortcut. Esc cancels.",
   "8ab8ef3dc5c9ccbe": "Only these changes will be saved. We'll keep a backup.",
-  "8010b7b6d04866dd": "Allow Takomi Code to read your desktop settings. You'll review any changes here before saving.",
   "0f3ce8b38a3b806f": "Troubleshooting",
   "b472a7b2482b54bf": "Settings file",
-  "8ae4ec4e1d597aa1": "Takomi Code also reads any files included by this file.",
   "527020f2ae8b43af": [
     "Linked to ",
     {
@@ -15656,15 +15580,6 @@
   "e1fcc4b74faaae02": "Remove shortcut…",
   "efa55bbb1d3aa45e": "Review changes",
   "3e02b74615e20d82": "Manual setup",
-  "0cf64a222dd6eca4": [
-    "Turn capture off in Takomi Code to stop it. Remove the shortcut from",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to free up the keys."
-  ],
   "4bf700ad94c0c486": "I've added the shortcut",
   "cfbbe439fd61d6dd": "ChatGPT account to connect",
   "b0f535667fb1e651": "Reconnect ChatGPT",
@@ -15673,7 +15588,6 @@
   "647aa17e2ff223b1": "Remove connection",
   "182883a609f139c2": "Continue with ChatGPT",
   "6b9b6ebc5d641bc1": "Your ChatGPT plan is connected",
-  "758e29db58a21b0b": "Eligible usage in Takomi Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15688,12 +15602,6 @@
   "e2965944edd98775": "Could not install t3",
   "53d25c6a8148e181": "Could not remove t3",
   "c5e4d388ae5d901d": "Could not add t3 to PATH",
-  "9d3a30bdf0e7c80b": [
-    "Another t3 at ",
-    ["path"],
-    " runs first in a new terminal. Remove it to use the bundled CLI."
-  ],
-  "e432b88aa2d85b1c": "Run the bundled CLI as `t3` from any terminal.",
   "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
   "08a21c563e58a6e1": [
     "Installed at ",
@@ -15811,10 +15719,7 @@
   "73e395d4cb08ad28": "Installing Codex.",
   "2d911c334e9f2a0d": "Checking Codex.",
   "cbbe7293960a5d6f": ["Using your installed Codex · v", ["version"], "."],
-  "f0f8e6142094b838": ["Managed by Takomi Code · v", ["version"], "."],
   "ce84e0c74d921247": "Using your installed Codex.",
-  "46ce930ffa1f4a1a": "Managed by Takomi Code.",
-  "7aef803153f97da8": "Takomi Code downloads and manages Codex for you.",
   "66f98835467ce801": "Finishing sign-in...",
   "222f13f4adfb81ed": ["Continue as ", ["email"], " on OpenAI."],
   "ba40572040ee5f0f": "Finish signing in in your browser.",
@@ -15834,7 +15739,6 @@
   "9556324c52e143d4": "Codex setup",
   "564d9e9e3de4ea8d": "Could not read Codex setup status. Reconnect and try again.",
   "9a12ec418f919ea5": "Binary path",
-  "4de36ebaa9b56a13": "Selected by Takomi Code.",
   "5154ad8f04662671": "Codex binary path",
   "3dade534f028d632": "Could not read runtime path",
   "9fe8ab688d5a67b8": "CODEX_HOME path",
@@ -15860,7 +15764,6 @@
   "71adc93e24141120": "Checking...",
   "adb02e7b08c65a4a": "Continue with ChatGPT",
   "ad6392ce4488c5dc": "Use existing CLI",
-  "43cb154d10c058b2": "If sign-in doesn't return to Takomi Code, paste the URL from the final localhost page.",
   "90f46dbf8782cfde": "Connect",
   "2c2103f711ffceb5": "Try sign-in in your browser",
   "f2400365e53495c3": "Other ways to connect",
@@ -16003,7 +15906,6 @@
   "4b3ae2362abf9fda": "WSL backend",
   "40054beb65cb31c5": "(default)",
   "d239ed7c6e542da6": "WSL only",
-  "e1f127bf064e8f27": "Run only the WSL backend. Takomi Code restarts when this changes.",
   "ba3bf51fa2a6ae22": "Run WSL only",
   "6a8d63ab52d247dd": "Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.",
   "98d6a6eacdf5ff2b": "Enable Tailscale HTTPS",
@@ -16026,8 +15928,6 @@
   "a353886ba6693ab7": "Authorized clients",
   "320abbac2c297ca3": "Enable network access?",
   "e3f8e8aa11137a18": "Disable network access?",
-  "78458688cf043425": "Let your other devices connect to Takomi Code over the network. Pair devices to give them access. Takomi Code will restart.",
-  "00e21e2c14aebcd2": "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. Takomi Code will restart.",
   "cbe80eca0e698d0a": "Restart and enable",
   "2628614d596fcd69": "Restart and disable",
   "a2d5eb6f5a1d67ea": "Turn off WSL and switch back to Windows?",
@@ -16036,12 +15936,7 @@
   "25514bc3306419ab": "Start the WSL backend",
   "05274816cd0b8669": "Run only the WSL backend?",
   "c3e67c8230a47a12": "Re-enable the Windows backend?",
-  "6e7dcced3124f8bc": "Takomi Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
-  "edd204b720383ef4": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Takomi Code until you re-enable WSL.",
-  "6a82fffd28095662": "Takomi Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
   "bf5ef5a44a36a059": "Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.",
-  "df4c00c445fc8923": "Takomi Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
-  "0fd72e0d6d60af43": "Takomi Code will restart and bring the Windows backend back up alongside WSL.",
   "033c5775e5fb5b00": "Use only WSL",
   "c920939b5c6dd8af": "Run both backends",
   "81c78109f4ae0e38": "Switch to Windows",
@@ -16070,10 +15965,8 @@
   "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
   "40335d08877bc746": "Applying…",
   "84fc63fcbcce915e": "Disable Tailscale HTTPS?",
-  "983747efd021d529": "Takomi Code will restart the local backend without Tailscale Serve.",
   "336b538d6e55ed78": "Restarting…",
   "cd7ad8d91a063d09": "Set up Tailscale HTTPS?",
-  "6b90d613d36345fd": "Takomi Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
   "2a0148ea9068a814": "HTTPS port",
   "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
   "82af9c66caf2f40c": "HTTPS endpoint",
@@ -16105,13 +15998,7 @@
   "60edca873aeab5aa": "These databases still hold space freed by history cleanup. Run the command on each machine to reclaim it. It restarts the background service. Quit the desktop app first if it hosts the environment.",
   "63e94f9165c2d8be": [["amount"], " on ", ["environment"]],
   "5e566004b35a229c": ["Reclaiming ", ["amount"], " on ", ["environment"]],
-  "99f5613aa7c84708": ["The server there restarts and is back in about ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Could not reclaim space on ", ["environment"]],
-  "632b2e995ab9c833": [
-    "Restarts the server there. It will be offline for about ",
-    ["minutes"],
-    " min."
-  ],
   "127d03b4d22e1c7e": ["The last attempt failed: ", ["reason"]],
   "2b083cdcf213ce2f": "Reclaim",
   "32441d85d8403ba4": "Copy command",
@@ -16127,19 +16014,6 @@
       "v": "v"
     },
     "?"
-  ],
-  "3ef93b8d03e5c94d": [
-    "The server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " stops, rebuilds its database, and starts again. It will be offline for about ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Running agents stop when it restarts."
   ],
   "c56b618d212bf018": "Restart and reclaim",
   "2f712bd044f73b7d": "Checking environments…",
@@ -16222,6 +16096,7 @@
   "72a07b3f7c9cb16d": "Subprocess",
   "a87be252d4ce5239": "Agent",
   "ac786bcaa3edca41": "Process",
+  "a12ba629b93d7100": [["label"], " details"],
   "a8f05727e4d69325": "Copied trace ID",
   "2cf70b56d2730517": "Copy full trace ID",
   "9af1bc483925f286": ["Collapse ", ["name"]],
@@ -16726,9 +16601,6 @@
   "82af8a0e0d14fc69": "Custom search URL",
   "31d7676b713825e4": "Use %s where the search terms go.",
   "a34a786b38317a5a": "Enter an http or https URL containing %s. Searches use DuckDuckGo until then.",
-  "be8163b32894c218": "Clicking a pull request link opens it in Takomi Code. Turn off to open pull request links like any other link, on your git host.",
-  "d2ea618442700887": "Reset open pull requests in Takomi Code to default",
-  "7acc6c1908385018": "Open pull requests in Takomi Code",
   "62017ef7b25bf4cd": "Device settings not saved on all environments",
   "1fa14cc049b3d8bc": ["Could not update ", ["environments"], "."],
   "b54d5742ca89d371": "Update",
@@ -16949,7 +16821,6 @@
   "0d1271defa812dae": "Open keybindings.json",
   "ba861fd9cbf4595e": "Connect an environment to change keybindings.",
   "d2579ef5c9a5da83": "This connection can view keybindings but cannot change them.",
-  "7dc6d65800bcbb49": "Takomi Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
   "be1f3ea0fa490562": "The most recent matching binding wins when both conditions can apply.",
   "bc73d7a0c9ccc021": "Fix the expression above to continue editing visually.",
   "7189314b73d9fe61": "Unassigned",
@@ -17003,24 +16874,6 @@
       "c": "Connections"
     },
     ". While off, nothing new starts over a link; running tasks finish."
-  ],
-  "44daffe30e0978d5": [
-    "Let the Device panel lease simulators and emulators from your own",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "pool, added in",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Devices"
-    },
-    ". An alpha that may change or break. Takomi Code never installs Simlock."
   ],
   "3836976622328d61": "What agents here may do there",
   "b20c269e7ad96f42": "An agent never gets more access there than its own mode here. Below full access, it can change only threads this link started, not that machine's own threads, projects or settings.",
@@ -17108,7 +16961,6 @@
   "03860d65c4052ab5": "Checking which machines are already linked…",
   "6ae265d3fb660da8": "Could not load linked environments",
   "0b6c86f601844b68": "No linked environments",
-  "ba270405d0a32b07": "Link another machine, such as a VPS, so agents here can launch and drive threads there.",
   "193ef0f7d070bed2": [["via"], " could not get a pairing code from ", ["target"]],
   "bd3cdefd7c725f7f": "Enter its address and a pairing code from it instead.",
   "0e731b3862330fb5": "Could not link the environment",
@@ -17133,11 +16985,6 @@
     " ends too if it answers."
   ],
   "0c2beb684fd0c722": [["label"], " did not answer"],
-  "5c259dd951c4a279": [
-    "Revoke \"Takomi Code · …\" (or \"T3 Code · …\") in ",
-    ["label"],
-    "'s Sharing & access to end the session there too."
-  ],
   "135dc50eb50cd920": "Could not forget the link",
   "130e51beb6cf5aad": "Link an environment",
   "122c3e355699e69d": "Agents here can then launch, message and wait on threads there. It appears under Authorized clients in that environment's Sharing & access, where it can be revoked.",
@@ -17154,13 +17001,10 @@
   "0437f14dc850d81d": [["environment"], " load preference"],
   "a49a651079f9664d": "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.",
   "eee9cceb562f819c": "Couldn't change this setting.",
-  "1cbc3f7d23e2684c": "Run agents on this computer. Turn off to use Takomi Code only with remote environments.",
   "6dae9abc78e31699": "Turned off. Agents only run in remote environments.",
   "c876a52d35e9bda6": "Local environment",
   "98f22d2462790e6b": "Turn off local environment?",
   "b0923967c1b81c03": "Turn on local environment?",
-  "5d7c9d3b17d21365": "Takomi Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
-  "e72d4b3aa64de478": "Takomi Code will restart and start running a server on this computer again.",
   "ad4c0dc7cb149010": "Restart and turn off",
   "6cf55bab5d92fa90": "Restart and turn on",
   "cf6dd5eb5d624b4b": "Microphones, preferred first",
@@ -17190,21 +17034,6 @@
   "9c44d877725e13a7": "Connect to your server from your phone or tablet.",
   "a70037f5ab490816": [["store"], " link"],
   "cdcdc54a444a3636": "Scan with your phone camera.",
-  "f058bcf864cca0a3": [
-    "We do not recommend managing multiple ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " accounts in Takomi Code.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
-  ],
-  "7b34328112441c49": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Takomi Code is open.",
   "8f3543ce0f2efc8f": "Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.",
   "ef17f1556922239b": "Notifications are unavailable in this browser. Sound only is still available.",
   "9ee6f063bf6f5ed6": "Allow notifications in your browser or system settings, then choose this option again. Sound only is still available.",
@@ -17651,11 +17480,9 @@
   "99fa02dff9a66a37": "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
   "1bcc50cc8d8214f3": "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
   "cea6169a06d7fac8": "Path to the fx binary. All fx instances on this machine share its fx login.",
-  "402ea76cc48ce536": "Path to the Grok CLI binary.",
   "49c842ce00271970": "Path to the Kiro CLI binary.",
   "8c50f508a32ef536": "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
   "55c5e772a15a272b": "Path to the OpenCode binary.",
-  "98e3094c05b7a9f4": "Leave blank to let Takomi Code spawn the server when needed.",
   "85ed7d87f9d82e97": "Stored separately on the host.",
   "05100e67460b0231": "Path to the Pi coding agent binary.",
   "0cd1d572e8d4d0de": "Additional CLI arguments passed to pi --mode rpc on session start.",
@@ -18025,7 +17852,6 @@
   "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
   "fecead165d17a845": "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
   "96c9afd98d0a44c0": "This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.",
-  "5fb34ed54df725b0": "Run `t3 connect link` on the host, then restart the server there.",
   "6e2e0ba1e1976ebf": "Sign in to send activity to mobile notifications and Live Activities.",
   "ca17332d83eb1bd3": "Send activity to mobile notifications and Live Activities without T3 Connect.",
   "d7034d415686736e": "Publish agent activity to mobile clients",
@@ -18135,7 +17961,6 @@
   "4f24fa4f183c947d": "Invalid interval",
   "20ff7cde5d7004c3": "Enter an interval of at least one minute.",
   "5e234c337a1af33b": "Once is not available here",
-  "c12f2421a0f6fbe0": "This environment runs an older server. Update it to schedule a one-time task, or pick another schedule.",
   "99799e968e7056d2": "Checkout path is required",
   "cab08d42617e77cc": "Enter the path of the checkout to run in.",
   "e9cb2528597b7ea5": "Could not save scheduled task",
@@ -18279,14 +18104,6 @@
   "64f4418aeb64d5dc": "Add a 1Password account, then pick it as the source of a provider variable.",
   "89f807b5e63060fe": "Toggle account visibility",
   "c65abbd37077ac5b": ["Unsupported provider (", ["kind"], ")"],
-  "112b1382f7f075a2": [
-    "Update the server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to manage its secret providers."
-  ],
   "13d4f258e93f1dc1": "Connect an environment to manage the secret providers its provider variables read from.",
   "88466f5a03be2419": "Environment-wide setting. Select an environment to change it.",
   "086f5a6d6476d383": [
@@ -18416,9 +18233,9 @@
   "93a0de7f3ff8287b": "Check for Updates",
   "68898ceffcc969e0": "Update available.",
   "074d225fd9ccdd66": "Current version of the application.",
-  "86e5897e963e1b01": "Takomi desktop updates use stable releases only.",
-  "8e331bd08e2e005e": "Switches the hosted app release channel.",
   "22ebda96e6e5d30b": "Update track",
+  "8e331bd08e2e005e": "Switches the hosted app release channel.",
+  "36c7621ada1896ee": "Navigation entries",
   "660d62a2c17be79f": "Theme",
   "0acdabe0cc54abe7": "Follow system",
   "a0e2f0f6d62630a3": "Theme mix",
@@ -18598,12 +18415,10 @@
   ],
   "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
   "4caaafb5bd6e5556": "Legal",
-  "1661620a9921d2e3": "Read the upstream T3 Code privacy policy for usage data and opt-out information.",
   "839480a750be0623": ["How we handle your data. ", ["telemetryOff"]],
-  "b4d1148a4a144018": "Notices for dependencies, assets, and optional tools used by Takomi Code.",
   "7c0512387c3a42ea": "Stable",
-  "0dde92a0e2d0258a": "Latest",
   "3476687eaa175b32": "Nightly",
+  "0dde92a0e2d0258a": "Latest",
   "cbf6a6bbc17e75e1": "Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.",
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "609da998ca13521e": "Order of projects in the sidebar project picker and command palette.",
@@ -18805,6 +18620,8 @@
   "9576ed9e37ba8a78": "Clear settings search",
   "df39fd80b3b9e7e7": "Settings search results",
   "be82bbfef472ab44": "No settings found",
+  "6dc60d2bf74253b3": "Show all navigation entries",
+  "e164e8883d084536": "Choose which links appear in the sidebar. Settings always stays visible. Saved on this device.",
   "f9f538bd9cc68303": "Choose what sidebar thread cards show, and where.",
   "333f3ccf5decfe2b": "Reset sidebar thread rows to default",
   "5493cf82a84deb83": ["Removed ", ["item"], "."],
@@ -18947,7 +18764,6 @@
   "7c4ba57761477cff": "Couldn't allow app text capture",
   "f39eb68f8fe1edc6": "Could not check this shortcut.",
   "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
-  "6a4e8f8680de011b": ["Takomi Code already uses this for \"", ["command"], "\"."],
   "eb34ce091b425e55": "Checking shortcut…",
   "8babdbdd84de9c84": "Ready to save.",
   "3f6cbae9912730a2": "Try a shortcut such as Ctrl+Shift+2.",
@@ -18986,7 +18802,6 @@
   "2d192f49e02b8859": "Access",
   "17c269657b2c23a1": "Shortcut",
   "1815b62081d354ef": "Install the extension",
-  "75de9c05945d10b8": "The Takomi Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
   "08a52827eb121ee5": "Extension installed",
   "82803d4b15897dd5": "Save your work, then sign out and back in. Your setup will be waiting here.",
   "7fa9827113b721e0": "Update the extension",
@@ -19009,7 +18824,6 @@
   "0cc7fef8947a1735": "Try reinstalling the capture helper, then check again.",
   "09b4a36d585552d2": "Update the capture helper",
   "b360e6afc4560223": "Allow snapshots",
-  "5d42515474ba6d94": "Takomi Code's capture helper lets you capture other apps and return to your draft. It's included with Takomi Code.",
   "1c17416799e52ded": "Choose a window each time",
   "83c414f0c86928ae": "Your desktop doesn't support automatic capture. You'll choose the window to capture instead.",
   "f23678ed61f02362": "Your desktop may ask for permission when you first capture.",
@@ -19040,7 +18854,6 @@
   "065d4e8c98bf7fd1": "Reinstall helper",
   "96f626130ea0ccc5": "Capture needs attention. Go back to check access.",
   "435b1ca4e061c17d": "Couldn't finish this step. Try again or check Advanced for help.",
-  "bbf18b629e184a6e": "Included with Takomi Code. No download needed.",
   "e67452f247cc5272": "Disable extension",
   "199401965e68b97b": "Remove capture helper",
   "1da20f6040c60f86": [
@@ -19235,7 +19048,6 @@
   "795283fe03fcfac4": "Reaches repositories in accounts and organizations that installed the app.",
   "834dced9a4651f60": "Install on an organization",
   "d15cc7522e8d9637": "Manage on GitHub",
-  "ba513bd51a61d626": "Authenticated",
   "70a1cf200c5e035f": "Not authenticated",
   "4a9aafccd5a90045": "Status unknown",
   "00d2c8feec6306fc": ["Toggle ", ["label"], " details"],
@@ -19836,7 +19648,6 @@
   "2d5c2ae988aab0e2": "That theme file is invalid.",
   "e0dba26c06830eb7": "Choose files",
   "7a0519cb192a9918": "Reading…",
-  "adbed6b7e65815bc": "Drop Takomi Code, T3 Code, or VS Code .json files",
   "d9b33fc9ec6e71e5": "Add a theme",
   "bd980445dcea2bc1": "or import a file",
   "00980f2deaad3a4c": "Theme JSON",
@@ -20019,7 +19830,6 @@
   "f33eefd0ed491c5f": ["This app downloaded ", ["downloaded"], ", not ", ["version"], " or newer."],
   "203b0c7de6b8a59b": ["Switch to ", ["label"], "?"],
   "b12bea69716ccd10": "This app's updates are off here, so reinstall it yourself to switch.",
-  "9098163f7ae06b9c": "If Takomi Code does not reopen after it restarts, open it again.",
   "af1ffbe630449b72": ["Switch to ", ["label"]],
   "3f2a49a89d19f97d": [
     "Switch to ",
@@ -20266,7 +20076,6 @@
   "d0e96f3fe761fab8": "Custom API endpoint",
   "8666717172688da8": "Checking provider status",
   "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
-  "c206d5fdb697bc81": "This provider is installed but disabled for new sessions in Takomi Code.",
   "0e32cc7d63961210": "Not found",
   "f07b905ec4f8c3cb": "CLI not detected on PATH.",
   "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
@@ -20319,7 +20128,6 @@
   "12036a935185b94f": "Connect an environment to save this setting.",
   "a13bf104e9658b64": "Connect the selected checkouts, or update their environments, to reset this override.",
   "ccbf9b85953438d9": "Connect the environments to reset these overrides.",
-  "66c277f4c144ab05": "This environment does not support this setting. Update the server on it.",
   "bb07d11abf370eed": "Background policy details",
   "0a8e9faa011e7f80": ["Reset ", ["title"], " to default"],
   "c0b6755ebd063022": "Reset override to default",
@@ -20396,6 +20204,7 @@
   "a21b972592cbd8b3": "typography text grayscale anti aliasing macos thin",
   "11d55d2e33a6a8b3": "long lines code blocks diffs file previews",
   "c545435b9a68df44": "combine matching repositories environments sidebar",
+  "39194bef4bf64ce3": "hide show sidebar tabs pull requests issues usage",
   "097214df6550b5b2": "sort projects sidebar manual created recent",
   "f1057208d1899124": "snooze presets times later tonight tomorrow next week remind",
   "79cc709a153be9b7": "usage quota rate limit reset wake recover continue",
@@ -20559,14 +20368,6 @@
   "f1d6eafab620f7a8": "new 1password vault op cli account",
   "3ef2f40a87c9dfca": "Archived threads",
   "bdf0ae3b21ae39bf": "restore reopen deleted history projects",
-  "671bbeb40c37e051": "Add dynamic workflows to mobile",
-  "2e109cbe2e177777": "Quick question about the sidebar",
-  "a8c4fb20a2f35c12": "Fix the flaky deploy check",
-  "d55514f06c3526dd": "Rename the settings sections",
-  "5a71c832489d5820": "Speed up the build cache",
-  "b069ded57ef01684": "Review the onboarding copy",
-  "01f591cca48d38b4": "Upgrade the editor to the new API",
-  "10205cfa484b5416": "Find out why the sidebar jumps when the window is resized in split view",
   "848e3a957d60d93d": "Give the host a label.",
   "86b5603ea9b67297": "Enter the gateway's origin, such as https://gateway.example.ts.net:4700.",
   "95cd621651262be3": "Keep the limits within the ranges shown.",
@@ -20625,9 +20426,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "e9b823e3c34240bf": "Takomi Code home",
-  "b1b6544a2908aef6": "Issues",
-  "883cb1fd1467ce6f": "Usage",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20645,18 +20443,17 @@
   "559c03ba240f117f": "This computer's server is not connected yet",
   "4f9941ad8ed5c541": "Try again when it connects.",
   "9a31dcf7a4717ebd": ["Could not add \"", ["name"], "\""],
-  "2105841f0f308942": "Takomi Code could not read the folder's path.",
   "975137f883225ea8": "Only folders can be added as projects",
   "b1334089f58d4000": "Drop files on a thread to attach them.",
   "ba96aa0a018ba351": "Drop folders to add projects",
   "48fd5559566d388a": "Dismiss notice",
   "8331636ba4228be0": [["agent"], " (shared)"],
   "c153f5c952ec25fd": [["count"], " machines need attention"],
-  "3525064e6cf55976": ["Memory is slowing agents on ", ["count"], " machines"],
+  "dbf65348c52b51c2": [["count"], " machines are low on memory"],
   "a7bebb258ce00a08": [["count"], " machines are almost out of disk space"],
   "363c45212a7c270b": [["count"], " machines are overloaded"],
-  "847ec2ad5b53f900": "Memory is slowing agents down",
-  "4da3405f90f44f9a": ["Memory is slowing agents on ", ["name"]],
+  "a5f1381358ff85c4": "Low on memory",
+  "17cd422cc04c96ad": [["name"], " is low on memory"],
   "73c1c19ec2b2398d": "Almost out of disk space",
   "ac73cf5a2fe2e009": [["name"], " is almost out of disk space"],
   "d931ea4a823c5243": "Machine overloaded",
@@ -20690,13 +20487,15 @@
   "e2d530b6975f1016": "Dismiss provider update notice",
   "3cef7762c22f5fb1": "Dismiss until provider status changes",
   "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
+  "ec7b0cdfbad3781b": "Recent searches",
+  "864ca44018ff0359": "Clear search history",
   "fb3e47fd490abb12": "Clear thread search",
   "dc86c8aff6df73a3": ["New thread in current project: Shift+click (", ["shortcut"], ")"],
   "632c589328065f7f": "New thread in current project: Shift+click",
-  "d2332b6459392f0d": [
+  "0470729a34dd357e": [
     "Using ",
     ["usage"],
-    " while memory is slowing agents down. Stopping it helps the rest."
+    " while this machine is low on memory. Stopping it helps the rest."
   ],
   "1b5ae1eb8c0df5a5": [
     "Using ",
@@ -20949,11 +20748,9 @@
       }
     }
   ],
-  "7fa9d8492ef6e137": "App",
   "3d9a2f6b9c114039": "Providers",
   "f4baf8deafbb227d": "Skipped",
   "f938bb483eb3d189": "restarts last",
-  "50d8f5416c3257c6": "update the server on that machine",
   "4a537961b4c9ed6d": "not connected",
   "b65827a0bb2842d9": "needs a manual update",
   "034c3b83bc55849a": ["on the ", ["channel"], " channel"],
@@ -21200,13 +20997,6 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["Not back after ", ["minutes"], " minutes"],
   "2d7f09fb99b5c4a9": "Update did not apply",
-  "97438b6b9e188077": [
-    "Takomi Code is still on ",
-    ["current"],
-    ". Install ",
-    ["version"],
-    " again from the update button."
-  ],
   "9e415f0ae5ad30e1": "Provider update interrupted",
   "aed147971ae54e39": "Failed to copy",
   "6f1987ad33d55517": [["label"], " saturation and brightness"],
@@ -21345,7 +21135,6 @@
     }
   ],
   "982fab1ffc4881b4": [["label"], " (", ["shortcut"], ")"],
-  "c64781104746dcae": "All available history",
   "8b0f4fd2fc72dc41": [["start"], " to ", ["end"]],
   "40093c0b46900f0d": "Usage breadcrumb",
   "5adbe01453656c71": "Usage period",
@@ -21427,9 +21216,8 @@
     ]
   ],
   "19ace67a44293eba": "Usage",
-  "5fce5b793c892c28": [
-    "API estimate excludes",
-    " ",
+  "735721dc1728e03f": [
+    "API estimate excludes ",
     {
       "i": 1,
       "v": "v"
@@ -21521,7 +21309,6 @@
   "31d67745f32ff01e": "7 days",
   "034099202926ab1d": "30 days",
   "c641e18bae73f231": "90 days",
-  "3ab4f889a53e08cf": "All time",
   "ce090394867122c2": "Leave without saving? Your changes to this file are lost.",
   "b2b0196ed100a298": "Unsaved changes",
   "e2c568e32501dd8e": "Saved and running",
@@ -21654,6 +21441,7 @@
       "c": "Back to the runs"
     }
   ],
+  "7934a79b6cf5cf3e": "Back to the list",
   "783e616cb0476c17": [
     "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
     " ",
@@ -21675,7 +21463,6 @@
   "3b0f1659172107e4": "All kinds",
   "33f61ceb98a7f91d": "Oldest first",
   "fafb84c35e1cd95d": "Newest first",
-  "7934a79b6cf5cf3e": "Back to the list",
   "5609160185fd6322": [
     "asked",
     " ",
@@ -22135,5 +21922,523 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
+  "889c35cc22f62748": "MCP gateway",
+  "68cb5aca87d53d1d": "beta mcp server gateway sign in oauth token claude codex connector proxy",
+  "f0636125267e255b": ["Couldn't sign out of ", ["server"]],
+  "7f29049c25857579": ["Signed out of ", ["server"]],
+  "3945df5ce3096fc9": ["Sign out of ", ["server"]],
+  "d7bf7c4fdd617190": "Checking your MCP servers…",
+  "0b5843cf39b250c2": "Couldn't check your MCP servers",
+  "91024f68f8908901": "No MCP servers",
+  "ce3e67b64d87bb9c": "Signing out…",
+  "17362e8085667426": "Runs on this machine; agents start it themselves.",
+  "03e5beb5c9f04c32": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
+  "473f599abfbde3ca": "Signed in. Turn on Labs → MCP gateway for agents to use it.",
+  "541922f7002fad01": "Turn on Labs → MCP gateway to sign in here.",
+  "6d094f19f872ffda": "Tools",
+  "e9527838e38b52d1": "Turned off in settings. T3 Code still holds its sign-in.",
+  "3c68f10b11e4853c": "Turned off in settings.",
+  "46d479d1b152442f": ["Saved ", ["server"]],
+  "d4a54e392cc7b9aa": ["Added ", ["server"]],
+  "f59c4eab59b5c8dd": "Add an MCP server",
+  "d3262164682ff1f5": ["Edit ", ["server"]],
+  "66436082d2f0231b": ["Add ", ["server"], " to T3 Code"],
+  "8c7e8e15a62e2dea": "How T3 Code reaches it",
+  "a09e9567c6f08d66": ["T3 Code doesn't keep these settings: ", ["settings"], "."],
+  "be21b2f58d2e4c60": "Header name",
+  "1894118c5ac15892": "Variable name",
+  "e97d4e7821636f8b": "Saved. Type to replace it.",
+  "3bcdb4aa83c99ebf": "Value",
+  "427ae6ae4b00ea39": ["Value of header ", ["name"]],
+  "9d81377ebcc1ad8c": ["Value of ", ["name"]],
+  "305dbd9eab931373": "Remove header",
+  "a8f1086a51ee475d": "Remove variable",
+  "6c0859dc1af3b156": "Every agent gets it from T3 Code. The agent's own config stays as it is.",
+  "c6441dec648218e1": "Every agent in this environment gets it.",
+  "dc634d8a4725cea7": "URL",
+  "4b38d6d240fa28ea": "Arguments, one per line",
+  "6447d18e36447191": "Headers",
+  "9cdd790f59a62a8e": "Environment variables",
+  "c9ecf66bcd100d79": "Add header",
+  "51084dc8b78ed141": [
+    "Write ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "${NAME}"
+    },
+    " to read a value from the environment's variables instead of saving it here."
+  ],
+  "27b44316eab62b46": "Add server",
+  "47ad995f980033f7": "T3 Code already has a server with this name.",
+  "d5ae1220fef464ca": "Use lowercase letters, digits, - and _, starting with a letter.",
+  "b8f689eb90bde889": "Enter the command that starts the server.",
+  "5997d8db800cf069": "Enter the server's URL.",
+  "eed34bc76fe74838": "Enter an http:// or https:// URL.",
+  "c2ac0eee8da337ef": "Give it a name without spaces.",
+  "25a4a012dd886310": "This name is already used above.",
+  "00d8e3b4b0df9b81": "Enter a value, or remove it.",
+  "5528dc2da8d80128": "Secret",
+  "66029954dc3532cb": "MCP servers",
+  "ed16b7112186fcee": "Found in your agents",
+  "50c4ca8304c74866": ["Couldn't remove ", ["server"]],
+  "e63d54d19bfab6c5": ["Removed ", ["server"]],
+  "4f9386d0bebc066a": ["More for ", ["server"]],
+  "68175de4e6df4d1d": ["Remove ", ["server"], "?"],
+  "7146ffd6532f52e0": ["Already in T3 Code. From ", ["agents"], "."],
+  "2df577e0378886e8": ["Uses SSE, which T3 Code doesn't support. From ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["From ", ["agents"], "."],
+  "cdbde8a55afbeccc": "Add one here, or from the servers your agents use below.",
+  "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
+  "e1c877654d08f0ac": "Agents stop getting it from T3 Code.",
+  "7d15dc75ec276b91": "Reading your agents' configs…",
+  "14f96c8b70800339": "Couldn't read your agents' configs",
+  "afa0931235ed3081": "No MCP servers found",
+  "4002187b09b9de57": "None of Claude, Codex, Grok Build, Kiro, Antigravity or fx names one in its config.",
+  "11d647aba8edc375": "Add to T3 Code",
+  "d0a704131bf21945": "tools mcp server add edit remove sign in sign out oauth gateway connector token revoke",
+  "152ac21fae301582": "import mcp servers claude codex grok cursor kiro antigravity config",
+  "ca1bdac0c5379462": ["Check ", ["server"], " again"],
+  "3813b5c58b2276b0": "Signed in. Every agent reaches it through T3 Code.",
+  "b693502ec1a40dde": "Signs in with OAuth. Sign in once and every agent can use it.",
+  "42c76af5160f47ba": "Couldn't reach it to check for a sign-in.",
+  "eda816c2b93ad4bc": "Uses the headers set here. Every agent gets it.",
+  "881e38e7ede78c94": "Needs no sign-in. Every agent gets it.",
+  "29dd981bf838aad1": "Only if the client has one",
+  "43c1f0f9ff920a00": "Client ID",
+  "c684ff9c409fc8c0": "Client secret",
+  "2645be659a9140fb": "Issuer, if not the server's own",
+  "7cdd2d273988c65d": "Token endpoint, if not on the issuer's address",
+  "7c9b0b2119661b39": "Enter the client ID you registered.",
+  "b9c4c7d3dfe7987e": "Client registration",
+  "8bc4b2121710b2ea": "Client registration",
+  "5f35cdb6701a255d": "Automatic",
+  "503855211a14e0ae": "Manual",
+  "f119b08bc6441449": "Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.",
+  "86e96d05466345ab": "T3 Code registers a client itself when the server signs in with OAuth and allows it.",
+  "ac0e43322ffe0fa7": "Show servers from",
+  "a50daba49bf3deeb": "Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent's own config stays as it is.",
+  "3a47c1420ef44a91": "All agents",
+  "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
+  "f52e87345a345e4a": [["server"], " needs a sign-in in T3 Code"],
+  "8c543c73a3b7c3f5": "Remove an MCP server",
+  "97c5edf5963a188d": "List MCP servers",
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked MCP servers ", ["count"], " time"],
+        "other": ["Checked MCP servers ", ["count"], " times"]
+      }
+    ]
+  ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listed MCP servers",
+        "declined": "Declined to list MCP servers",
+        "failed": "Failed to list MCP servers",
+        "inProgress": "Listing MCP servers",
+        "other": "Listing MCP servers",
+        "stopped": "Stopped listing MCP servers"
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Removed ", ["count"], " MCP server"],
+        "other": ["Removed ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "eb9a5eca00ab1289": "Set up an MCP server",
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Set up an MCP server",
+        "declined": "Declined to set up an MCP server",
+        "failed": "Failed to set up an MCP server",
+        "inProgress": "Setting up an MCP server",
+        "other": "Setting up an MCP server",
+        "stopped": "Stopped setting up an MCP server"
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Set up ", ["count"], " MCP server"],
+        "other": ["Set up ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Removed an MCP server",
+        "declined": "Declined to remove an MCP server",
+        "failed": "Failed to remove an MCP server",
+        "inProgress": "Removing an MCP server",
+        "other": "Removing an MCP server",
+        "stopped": "Stopped removing an MCP server"
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to set up ", ["count"], " MCP server"],
+        "other": ["Tried to set up ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to remove ", ["count"], " MCP server"],
+        "other": ["Tried to remove ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check MCP servers ", ["count"], " time"],
+        "other": ["Tried to check MCP servers ", ["count"], " times"]
+      }
+    ]
+  ],
+  "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
+  "0785574dbc5d3f16": [["organization"], " manages updates."],
+  "8311bf7716ee3ca1": [
+    ["organization"],
+    " manages updates. Only stable releases can be installed."
+  ],
+  "da5c6e849093995b": "Give Takomi Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "4de409d91b9258a2": [
+    "This client requires a newer server. Update the server on ",
+    ["host"],
+    " to connect."
+  ],
+  "7133f4f1019dd6f8": [["host"], " runs an older server"],
+  "41672e9bb2217b43": ["Tunnel works, but the server on ", ["host"], " did not answer"],
+  "c132d6924be1d249": ["The server on ", ["host"], " sent an unexpected answer"],
+  "dcbbd777215648cd": ["The server on ", ["host"], " did not accept this device"],
+  "130774803ca815ca": ["The server on ", ["host"], " did not answer"],
+  "60fcb81cce2f9969": "Connect this device to the internet. Takomi Code reconnects on its own.",
+  "ec9eb919089b3fa6": "Wait a moment. Takomi Code retries on its own.",
+  "b47509c99396e7e6": "If it keeps waiting, reload or restart Takomi Code on this device.",
+  "621f106afd0d9f74": ["Update the server on ", ["host"], "."],
+  "c7f231e437a939ad": "Wait a minute. Takomi Code retries on its own.",
+  "47d4330a301152d9": "Wait a few minutes. Takomi Code retries on its own.",
+  "9d4e943b141a8874": ["Make sure ", ["host"], " is awake and the server is running on it."],
+  "aea7a1840d738cd1": ["Open or restart the server on ", ["host"], "."],
+  "0de1f97f07275c64": "Restart Takomi Code on this device.",
+  "87362d77c438eedb": ["Make sure the server is running on ", ["host"], "."],
+  "f460428654072287": ["Server on ", ["host"]],
+  "3c1754e828db41fa": [
+    "This address now runs a different server install (",
+    ["actual"],
+    ", not ",
+    ["expected"],
+    "). Remove this connection and add it again."
+  ],
+  "c675cddcc494e55f": ["The server on ", ["host"], " was too busy to answer."],
+  "bb200c27c23af4cf": ["Update the server on ", ["host"], " manually; it cannot update itself."],
+  "0f5224c28b939fa4": [["host"], " did not come back on a compatible server version."],
+  "553a119155f5a10e": "Offline for a while, so its T3 Connect tunnel was removed. Start the server on that computer and update it to the latest version to reconnect.",
+  "a89ef7932800275b": "Those threads and any archived threads are deleted from Takomi Code. Provider sessions are kept.",
+  "8a202e1b63a51270": "Any archived threads are deleted from Takomi Code. Provider sessions are kept.",
+  "3c77fc969c11b4cf": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Takomi Code.",
+  "2f41d4174a24fee9": [
+    "This prompt is longer than ",
+    ["maxLength"],
+    " characters, so Takomi Code did not open it."
+  ],
+  "be93367a0bffafef": "This prompt had only hidden characters, so it may be malicious. Takomi Code did not open it.",
+  "6f22fa46657dce70": "This link names a pull request Takomi Code cannot read.",
+  "7dbf2208d55eeb27": "This link names a repository Takomi Code cannot read.",
+  "54140f104e81e966": "Version mismatch. Try syncing the client and server to the same version.",
+  "8ac6496a83fa3a5e": "Use Takomi Code in another app (MCP)",
+  "f75facf504d773d3": ["Reconnected on server ", ["version"], "."],
+  "bb4fbfc6229e3226": [
+    "Update the desktop apps on ",
+    ["servers"],
+    "? They will close and relaunch on those machines."
+  ],
+  "7c74c824ee5e7990": [
+    "Run `",
+    ["command"],
+    "` on ",
+    ["serverLabel"],
+    ", then restart the server with your usual options."
+  ],
+  "f45856dd8cd784c5": [
+    "Stop the server on ",
+    ["serverLabel"],
+    ", then relaunch with `",
+    ["command"],
+    "` using the same subcommand and options. This does not update an installed server command."
+  ],
+  "f8b4c67e9440f290": [
+    "Update the desktop app that runs the ",
+    ["serverLabel"],
+    "? It will close and relaunch on that machine."
+  ],
+  "4812981f4cdfba2f": "Unknown server distribution. Update it manually on that machine.",
+  "09077c4f2ef44c29": "Update this server manually using its own distribution and release channel.",
+  "5f92c3ba76c21c2e": "Update the server manually on that machine.",
+  "6f9a3f82b21f99e5": "Failed to release Pi session",
+  "769ecdb330b0d8b8": "Pi session released",
+  "c6593d5094e4fadf": "Safe to continue in a terminal. Your next message here re-attaches and picks up CLI changes.",
+  "51afbf28b7ff760b": "Release Pi session to CLI",
+  "babe8f33d090be87": [
+    ["label"],
+    " runs server ",
+    ["serverVersion"],
+    ", but this desktop is ",
+    ["appVersion"],
+    ", and that server could not accept its pairing. Restart the server on ",
+    ["label"],
+    " so it runs ",
+    ["appVersion"],
+    ", then retry."
+  ],
+  "e317ba695df45608": "Takomi Code could not add the project.",
+  "ead1403d9c0ed6f7": "Takomi Code could not open a new thread.",
+  "1b1006838c6db74f": "Open Takomi Code in the desktop app to use the in-app preview.",
+  "e6dc8f6b14f57d3c": [
+    "Get one from Use Takomi Code in another app (MCP), Settings → Sharing & access, or",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " on this machine."
+  ],
+  "9d1fcc14b3eb9f34": "Enter the credential above",
+  "0e480b17336c62c6": "Sent by Takomi Code",
+  "d92169b17cfce557": "Update this environment's server to browse pull requests.",
+  "d8fefc90120d5a3d": "Update this environment's server to browse issues.",
+  "67145479ea2a5fd8": "Inspect Takomi activity",
+  "5f6f945bcbdb9943": "Inspect",
+  "1cceda3b3798291d": "The agent reads Takomi Code's logs and source here, and asks before it applies a fix or posts anything.",
+  "c3953d82adf45ad1": ["Update the server on ", ["environment"]],
+  "5c76ca74e2b58bab": [
+    "Restart the server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "abd52abcd2cceded": "Takomi Code could not confirm this workspace.",
+  "05403cb64c05d915": "Takomi Code Android release",
+  "35f738ce72dbdcb2": "Welcome to Takomi Code",
+  "38b9bbc9b678e11f": [
+    "For details on upstream T3 Code usage data and how to opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "68d337e30a6b5acb": "Use Takomi Code on Android",
+  "142739716d9e1475": "Scan with your phone and download the Android APK from the release.",
+  "c3df1134cfdf9979": "It opens in Takomi Code if you're connected to the machine it runs on.",
+  "9eac64099db20afa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Takomi Code removed ",
+          ["count"],
+          " hidden character. Read the prompt before you send it."
+        ],
+        "other": [
+          "Takomi Code removed ",
+          ["count"],
+          " hidden characters. Read the prompt before you send it."
+        ]
+      }
+    ]
+  ],
+  "1eadcf927eb10e5e": "Get Takomi Code",
+  "1b33fa79abda8423": "This machine cannot clone from a link. Update the server on it, or clone the repository from the command palette.",
+  "1719e0fe9d37c15f": "Access is still required. Quit and reopen Takomi Code if you just allowed it, then retry the import.",
+  "bef5b47b7d8e0b63": "If access doesn't update after you allow it, quit and reopen Takomi Code, then retry the import.",
+  "53263a44169bcd77": [
+    "Let Takomi Code read ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "’s cookies"
+  ],
+  "de2e7d4692edcf58": [
+    "To import cookies from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", Takomi Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
+  "ee60a05e405c6620": "Restart Takomi Code to finish connecting your shortcut.",
+  "8010b7b6d04866dd": "Allow Takomi Code to read your desktop settings. You'll review any changes here before saving.",
+  "8ae4ec4e1d597aa1": "Takomi Code also reads any files included by this file.",
+  "0cf64a222dd6eca4": [
+    "Turn capture off in Takomi Code to stop it. Remove the shortcut from",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "758e29db58a21b0b": "Eligible usage in Takomi Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
+  "9d3a30bdf0e7c80b": [
+    "Another t3 at ",
+    ["path"],
+    " runs first in a new terminal. Remove it to use the bundled CLI."
+  ],
+  "e432b88aa2d85b1c": "Run the bundled CLI as `t3` from any terminal.",
+  "f0f8e6142094b838": ["Managed by Takomi Code · v", ["version"], "."],
+  "46ce930ffa1f4a1a": "Managed by Takomi Code.",
+  "7aef803153f97da8": "Takomi Code downloads and manages Codex for you.",
+  "4de36ebaa9b56a13": "Selected by Takomi Code.",
+  "43cb154d10c058b2": "If sign-in doesn't return to Takomi Code, paste the URL from the final localhost page.",
+  "e1f127bf064e8f27": "Run only the WSL backend. Takomi Code restarts when this changes.",
+  "78458688cf043425": "Let your other devices connect to Takomi Code over the network. Pair devices to give them access. Takomi Code will restart.",
+  "00e21e2c14aebcd2": "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. Takomi Code will restart.",
+  "6e7dcced3124f8bc": "Takomi Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
+  "edd204b720383ef4": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Takomi Code until you re-enable WSL.",
+  "6a82fffd28095662": "Takomi Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
+  "df4c00c445fc8923": "Takomi Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
+  "0fd72e0d6d60af43": "Takomi Code will restart and bring the Windows backend back up alongside WSL.",
+  "983747efd021d529": "Takomi Code will restart the local backend without Tailscale Serve.",
+  "6b90d613d36345fd": "Takomi Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
+  "99f5613aa7c84708": ["The server there restarts and is back in about ", ["minutes"], " min."],
+  "632b2e995ab9c833": [
+    "Restarts the server there. It will be offline for about ",
+    ["minutes"],
+    " min."
+  ],
+  "3ef93b8d03e5c94d": [
+    "The server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Running agents stop when it restarts."
+  ],
+  "be8163b32894c218": "Clicking a pull request link opens it in Takomi Code. Turn off to open pull request links like any other link, on your git host.",
+  "d2ea618442700887": "Reset open pull requests in Takomi Code to default",
+  "7acc6c1908385018": "Open pull requests in Takomi Code",
+  "7dc6d65800bcbb49": "Takomi Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
+  "44daffe30e0978d5": [
+    "Let the Device panel lease simulators and emulators from your own",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "pool, added in",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Devices"
+    },
+    ". An alpha that may change or break. Takomi Code never installs Simlock."
+  ],
+  "ba270405d0a32b07": "Link another machine, such as a VPS, so agents here can launch and drive threads there.",
+  "5c259dd951c4a279": [
+    "Revoke \"Takomi Code · …\" (or \"T3 Code · …\") in ",
+    ["label"],
+    "'s Sharing & access to end the session there too."
+  ],
+  "1cbc3f7d23e2684c": "Run agents on this computer. Turn off to use Takomi Code only with remote environments.",
+  "5d7c9d3b17d21365": "Takomi Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
+  "e72d4b3aa64de478": "Takomi Code will restart and start running a server on this computer again.",
+  "f058bcf864cca0a3": [
+    "We do not recommend managing multiple ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts in Takomi Code.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "More info"
+    }
+  ],
+  "7b34328112441c49": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Takomi Code is open.",
+  "98e3094c05b7a9f4": "Leave blank to let Takomi Code spawn the server when needed.",
+  "5fb34ed54df725b0": "Run `t3 connect link` on the host, then restart the server there.",
+  "c12f2421a0f6fbe0": "This environment runs an older server. Update it to schedule a one-time task, or pick another schedule.",
+  "112b1382f7f075a2": [
+    "Update the server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to manage its secret providers."
+  ],
+  "86e5897e963e1b01": "Takomi desktop updates use stable releases only.",
+  "1661620a9921d2e3": "Read the upstream T3 Code privacy policy for usage data and opt-out information.",
+  "b4d1148a4a144018": "Notices for dependencies, assets, and optional tools used by Takomi Code.",
+  "6a4e8f8680de011b": ["Takomi Code already uses this for \"", ["command"], "\"."],
+  "75de9c05945d10b8": "The Takomi Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
+  "5d42515474ba6d94": "Takomi Code's capture helper lets you capture other apps and return to your draft. It's included with Takomi Code.",
+  "bbf18b629e184a6e": "Included with Takomi Code. No download needed.",
+  "adbed6b7e65815bc": "Drop Takomi Code, T3 Code, or VS Code .json files",
+  "9098163f7ae06b9c": "If Takomi Code does not reopen after it restarts, open it again.",
+  "c206d5fdb697bc81": "This provider is installed but disabled for new sessions in Takomi Code.",
+  "66c277f4c144ab05": "This environment does not support this setting. Update the server on it.",
+  "e9b823e3c34240bf": "Takomi Code home",
+  "2105841f0f308942": "Takomi Code could not read the folder's path.",
+  "7fa9d8492ef6e137": "App",
+  "50d8f5416c3257c6": "update the server on that machine",
+  "97438b6b9e188077": [
+    "Takomi Code is still on ",
+    ["current"],
+    ". Install ",
+    ["version"],
+    " again from the update button."
+  ],
+  "c64781104746dcae": "All available history",
+  "3ab4f889a53e08cf": "All time"
 }

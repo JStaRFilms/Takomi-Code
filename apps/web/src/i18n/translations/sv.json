@@ -16,11 +16,6 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "0785574dbc5d3f16": [["organization"], " manages updates."],
-  "8311bf7716ee3ca1": [
-    ["organization"],
-    " manages updates. Only stable releases can be installed."
-  ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
   "82c17aed007413e9": [["organization"], " begränsar trådar till Auto."],
@@ -57,7 +52,6 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "da5c6e849093995b": "Ge Takomi Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -298,6 +292,9 @@
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " på"],
   "c3ebf54d06929c29": [["label"], " av"],
+  "b6bcd5a674924f68": "Pull requests",
+  "b1b6544a2908aef6": "Ärenden",
+  "883cb1fd1467ce6f": "Användning",
   "a4656c0da1840e7b": [
     ["names"],
     " kräver ",
@@ -411,6 +408,16 @@
   "3b19d691f2c79ea8": [["names"], " reagerade med raket-emoji"],
   "b54f5b24c2e54e66": [["names"], " reagerade med ögon-emoji"],
   "282ea8ade30077e7": "Du",
+  "f9365a94ba556723": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["label"], ", ", ["count"], " stacklager till och med #", ["number"]],
+        "other": [["label"], ", ", ["count"], " stacklager till och med #", ["number"]]
+      }
+    ]
+  ],
   "fdd298e5952bda51": "Svara på frågan för att redigera köade meddelanden",
   "84207cfdd492fd97": "Kontext, ingen kod",
   "79ffc779b271fe0b": [
@@ -453,6 +460,19 @@
   "a5d0450a81e31cfa": "Klistra in hemligheten",
   "5b9acf8a434c232e": "Sparad säkert och hålls privat",
   "383ec0d25615ca90": ["Använd en 1Password-referens som ", ["example"], "."],
+  "6e0ac92f285866e9": ["Inte tillgängligt på den här servern: ", ["hint"]],
+  "a033a865a7861bfe": ["Autentiserad som ", ["account"], " · ", ["detail"]],
+  "c0012a8eed24d513": ["Autentiserad som ", ["account"]],
+  "2dd1b3ac133792fd": ["Autentiserad · ", ["detail"]],
+  "ba513bd51a61d626": "Autentiserad",
+  "c00323370f90cbca": ["Tillgänglig. ", ["hint"]],
+  "42ea98e35c9634c1": ["Alla värdar för ", ["provider"], " är avstängda."],
+  "b614bcadc63db44f": [
+    "Inte autentiserad på den här servern. Logga in med verktyget ",
+    ["tool"],
+    " på servervärden eller spara en token här."
+  ],
+  "98ab3de98919a4ea": ["Kunde inte verifiera ", ["provider"], ". ", ["detail"]],
   "449bdf8b5897d197": [
     [
       "count",
@@ -2560,6 +2580,14 @@
   "bbb06b41a032f146": "Körande subagenter",
   "62d0b7045746d0a3": "Tid och status",
   "064952735a6b1186": "Mellanrum",
+  "671bbeb40c37e051": "Lägg till dynamiska arbetsflöden i mobilappen",
+  "2e109cbe2e177777": "Snabb fråga om sidofältet",
+  "a8c4fb20a2f35c12": "Fixa den instabila deploy-kontrollen",
+  "d55514f06c3526dd": "Byt namn på inställningsavsnitten",
+  "5a71c832489d5820": "Snabba upp byggcachen",
+  "b069ded57ef01684": "Granska introduktionstexterna",
+  "01f591cca48d38b4": "Uppgradera redigeraren till nya API:et",
+  "10205cfa484b5416": "Ta reda på varför sidofältet hoppar när fönstret ändrar storlek i delad vy",
   "df4fdf30955a7955": "Komprimerar innan cachen går ut…",
   "01072a167f10eb08": "Komprimerar…",
   "cd7b04b6cf312a8e": "Komprimerades automatiskt innan cachen gick ut",
@@ -2613,23 +2641,15 @@
     ["host"],
     "."
   ],
-  "4de409d91b9258a2": [
-    "This client requires a newer server. Update the server on ",
-    ["host"],
-    " to connect."
-  ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
-  "7133f4f1019dd6f8": [["host"], " runs an older server"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
   "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
-  "41672e9bb2217b43": ["Tunnel works, but the server on ", ["host"], " did not answer"],
-  "c132d6924be1d249": ["The server on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
@@ -2639,16 +2659,11 @@
   "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
-  "dcbbd777215648cd": ["The server on ", ["host"], " did not accept this device"],
-  "130774803ca815ca": ["The server on ", ["host"], " did not answer"],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
     " eller kör `t3 connect status`."
   ],
-  "60fcb81cce2f9969": "Anslut den här enheten till internet. Takomi Code återansluter av sig själv.",
-  "ec9eb919089b3fa6": "Vänta en stund. Takomi Code försöker igen av sig själv.",
-  "b47509c99396e7e6": "Om den fortsätter att vänta, läs in igen eller starta om Takomi Code på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -2668,7 +2683,6 @@
     ["host"],
     "."
   ],
-  "621f106afd0d9f74": ["Update the server on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
@@ -2680,18 +2694,13 @@
     ["host"],
     " och aktivera T3 Connect."
   ],
-  "c7f231e437a939ad": "Vänta en minut. Takomi Code försöker igen av sig själv.",
-  "47d4330a301152d9": "Vänta några minuter. Takomi Code försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "9d4e943b141a8874": ["Make sure ", ["host"], " is awake and the server is running on it."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "aea7a1840d738cd1": ["Open or restart the server on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
-  "0de1f97f07275c64": "Starta om Takomi Code på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
@@ -2709,11 +2718,9 @@
     ["host"],
     "."
   ],
-  "87362d77c438eedb": ["Make sure the server is running on ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
-  "f460428654072287": ["Server on ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -2730,13 +2737,6 @@
     "Autentiseringsuppgiften för anslutningen ",
     ["connectionId"],
     " är inte tillgänglig."
-  ],
-  "3c1754e828db41fa": [
-    "This address now runs a different server install (",
-    ["actual"],
-    ", not ",
-    ["expected"],
-    "). Remove this connection and add it again."
   ],
   "6a7eefcdebd51956": "Miljöns autentiseringsuppgift är ogiltig.",
   "0a923bdf389555ac": "Miljöns autentiseringsuppgift ger inte den åtkomst som krävs.",
@@ -2759,7 +2759,6 @@
     ],
     ")."
   ],
-  "c675cddcc494e55f": ["The server on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -2770,8 +2769,6 @@
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
   "91944040850cf263": "Miljöns etikett får inte vara tom.",
-  "bb200c27c23af4cf": ["Update the server on ", ["host"], " manually; it cannot update itself."],
-  "0f5224c28b939fa4": [["host"], " did not come back on a compatible server version."],
   "967e098b5f1cd486": "Tillgänglig",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Ansluter...",
@@ -2905,7 +2902,6 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
-  "553a119155f5a10e": "Var offline ett tag, så dess T3 Connect-tunnel togs bort. Starta servern på den datorn och uppdatera den till den senaste versionen för att ansluta igen.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -3275,12 +3271,9 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
-  "a89ef7932800275b": "De trådarna och eventuella arkiverade trådar tas bort från Takomi Code. Leverantörssessioner behålls.",
-  "8a202e1b63a51270": "Eventuella arkiverade trådar tas bort från Takomi Code. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "3c77fc969c11b4cf": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Takomi Code igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -3500,6 +3493,18 @@
   "b194c0c461e28712": ["Feedback skickad till OpenAI.\n\nTråd-ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Kunde inte skicka feedback till OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "Ett fel uppstod.",
+  "7c3356f5c9b20257": "<1 min",
+  "be0b1613de92e6ea": [["count"], " min"],
+  "2623428ac6566efa": [["count"], " h"],
+  "0494da6b334ce1dc": [["count"], " d"],
+  "99176868269d7231": "Mer",
+  "d45dc451f6f567a2": "Ordna",
+  "768276567a03861e": "Markera som klar",
+  "9d8419ae066f8832": "Ändra ordning",
+  "a0e3354bdf2fe7d5": "Fäst",
+  "08a29ac62ed7b44d": "Lossa",
+  "912fa18b4e5bb780": "Markera som ej klar",
+  "1fd83569bffef27c": "Avsluta snooze",
   "0311ad49db915a1c": "Repon",
   "ffb70d35dc17a8fa": "Välj repon",
   "3b547051bce84063": "Inga repon",
@@ -3704,6 +3709,34 @@
   "db435cff553147fd": "Kör versionshanteringsåtgärd",
   "958ec4f90d68fdc9": "Versionshanteringsåtgärden misslyckades.",
   "826ca2fdfddfd546": ["Kör ", ["hook"], "..."],
+  "710b4429b8e77959": "Du är offline",
+  "73ae933280f91012": "Synkroniserar trådar...",
+  "4b1d10bc052bf149": "Läser in trådar...",
+  "b657e8b493467eb8": ["Återansluter till ", ["environment"]],
+  "d4efac8239be04b7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Återansluter ", ["count"], " miljö"],
+        "other": ["Återansluter ", ["count"], " miljöer"]
+      }
+    ]
+  ],
+  "db330a304b3c7a17": "Inte ansluten",
+  "5bd53cc3c8ecec50": "Läser in miljöer",
+  "06a6837ef2355d03": "Kontrollerar sparade miljöer på den här enheten.",
+  "476fd625ccf17b09": "Inga miljöer anslutna",
+  "e5739bec88e46560": "Lägg till en miljö för att läsa in projekt och starta kodsessioner.",
+  "b0a2aea74890dbd9": "Miljön är inte tillgänglig",
+  "a1b1ad7638c27b05": "Den sparade miljön är offline. Kontrollera URL:en eller starta miljön och försök sedan igen.",
+  "4232ec1946495fe2": "Läser in trådar",
+  "45309e4e87cd56db": "Ansluter till miljön",
+  "552e6bb504844616": "Läser in projekt och trådar från den sparade miljön.",
+  "78ae0b1006dcefe8": "Inga projekt hittades",
+  "f5fc4bc69775b43d": "Den anslutna miljön rapporterade inga projekt.",
+  "2451a27fb2dd15e8": "Inga trådar än",
+  "7c2012f984145017": "Skapa en uppgift för att starta en ny kodkörning i ett av dina anslutna projekt.",
   "693b52d94887fcc3": "Mikrofonåtkomst krävs för röstinmatning. Tillåt åtkomst i webbläsarens eller systemets inställningar och försök igen.",
   "32797e6594b78e39": "Rösttranskriberingen håller fortfarande på att slutföras. Försök igen snart.",
   "e0296e22375fb2af": "Rösttranskribering är inte tillgänglig för det här språket.",
@@ -5385,6 +5418,60 @@
       }
     ]
   ],
+  "946012c2d263ccd3": "Tänker",
+  "e9425ec49c42b470": "Tanke",
+  "547f96861c267f10": "Läste fil",
+  "7e2c9d593ebbeb07": [["path"], " +", ["count"], " till"],
+  "571efb12978c1c17": ["Kontexten komprimerades efter ", ["age"], " inaktivitet"],
+  "c2c58c0234355f79": "Subagent",
+  "812f4df4864ba0f4": "Kommando",
+  "2f7cc468e7ae06d8": ["Ändrade ", ["fileName"]],
+  "d4471bc42477dbff": "Sökte på webben",
+  "9e804a6f336ca577": "Godkännande begärt",
+  "07f0df035a3cea89": "Input begärd",
+  "8ddb4a77c3d05bb4": "Kontrollpunkt sparad",
+  "e2927f34730718d0": "Avbrott begärt",
+  "bd4f319919f61b8c": "Körningen avbröts",
+  "499d4cb718be8538": "Användningsgränsen har nåtts",
+  "257edec5a125ff6e": "Leverantörsfel",
+  "dd4c9171aa1932db": "Kontext överlämnad",
+  "93518930036bf744": "Tråden forkades",
+  "680804065f42e3a9": "Tråden skapades",
+  "40a7e6fe2f6fce24": "Återkoppling till T3-teamet",
+  "fd895c390f33d87d": "Flytta den här tråden",
+  "804788512db53b4b": ["Länka ", ["target"]],
+  "3731506899160dae": "Verktygsanrop",
+  "16f96e4020f1904a": "Föreslagen plan",
+  "91fd96002f12aebc": "Planen uppdaterades",
+  "dcd6d2153897f9d9": "Användarmeddelande",
+  "f43267cdde770d6a": "Assistentmeddelande",
+  "9e04b82c3fc2dbe5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ändrad fil"],
+        "other": [["count"], " ändrade filer"]
+      }
+    ]
+  ],
+  "1b8bff3c6b607a41": [["completed"], "/", ["total"], " slutförda"],
+  "765df8cc0e8f9ddd": "Filändring",
+  "91c3bfc16eff1f65": "Filsökning",
+  "eb3d2650a8b6632a": "Webbsökning",
+  "1f04bb13e0cc55da": "Verktyg",
+  "58f82f7100dc158f": ["Du stoppade efter ", ["duration"]],
+  "78c7ab410041fdc3": "Du stoppade det här svaret",
+  "5adf4a9b90f2f182": ["Arbetade i ", ["duration"]],
+  "29b81a372276b911": "Arbetade",
+  "dcfb78b72269e855": ["Fortsatte i ", ["duration"]],
+  "01d648b9b0fedad7": "Fortsatte",
+  "5ede12d8455e7071": "Tidigare arbete",
+  "01a5a4203bb508e0": ["Kör ", ["program"]],
+  "d0afd5296ea5b685": ["Misslyckades: ", ["program"]],
+  "fa8fc2599c4baea4": ["Avböjde ", ["program"]],
+  "9381c8db61c7b0d4": ["Stoppade ", ["program"]],
+  "2916e741be39d31d": ["Körde ", ["program"]],
   "49b406b255637447": "Förhandsvisning är begränsad till filer under 50 MB.",
   "ad271893f311ae30": "Det här arkivet innehåller fler än 2 048 poster.",
   "81cddad25a0e45f4": "En sökväg i arkivet är för lång för att förhandsvisas.",
@@ -5455,15 +5542,7 @@
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
-  "2f41d4174a24fee9": [
-    "This prompt is longer than ",
-    ["maxLength"],
-    " characters, so Takomi Code did not open it."
-  ],
-  "be93367a0bffafef": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Takomi Code öppnade den inte.",
-  "6f22fa46657dce70": "Den här länken pekar på en pull request som Takomi Code inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "7dbf2208d55eeb27": "Den här länken pekar på ett repo som Takomi Code inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     ["environment"],
@@ -5616,7 +5695,6 @@
   "2decd7b55c7e3ff2": ["Sökte efter ", ["query"]],
   "e5019e8ccbb2fe6d": ["Sökte i ", ["target"]],
   "68a6002c522ab033": ["Läste fil +", ["count"], " till"],
-  "547f96861c267f10": "Läste fil",
   "27b24e3e8eaada60": ["Läste ", ["path"], " +", ["count"], " till"],
   "1eda8f0046341481": ["Läste ", ["path"]],
   "730cbd27813906fc": [
@@ -5819,8 +5897,6 @@
   "6e4e458bf87aab2f": "Gå tillbaka till leverantören och försök igen.",
   "6201064c845571c1": "Återanslut till miljön och försök igen.",
   "973ddef4f49f2163": "Enhet",
-  "499d4cb718be8538": "Användningsgränsen har nåtts",
-  "257edec5a125ff6e": "Leverantörsfel",
   "8d7d4c2cb1e435e6": ["Försöker igen med leverantören (", ["progress"], ")"],
   "bbcaa620cee86923": [
     [
@@ -5858,19 +5934,14 @@
   "47f95f4de9ad6ad4": "Skapade tråd",
   "087a8b438583ce99": "Tänker",
   "506b8c7398c3eba8": "Kommando",
-  "2f7cc468e7ae06d8": ["Ändrade ", ["fileName"]],
   "3e46100a6e6ab6cf": "Filändring",
   "6e56a289346003a5": "Filsökning",
-  "d4471bc42477dbff": "Sökte på webben",
   "c88c197f21703ff3": "Webbsökning",
-  "8ddb4a77c3d05bb4": "Kontrollpunkt sparad",
   "35856b73c20c09cc": "Verktygsanrop",
   "2f0365a92862cf13": "Verktyg",
   "9d13b8d79d337e93": ["Uppgifter ", ["done"], "/", ["total"], " · ", ["current"]],
   "3eea9d71e49b0c3f": ["Uppgifter ", ["done"], "/", ["total"]],
-  "9e804a6f336ca577": "Godkännande begärt",
   "2f4fd2c1c3dd6a80": "Besvarade frågor",
-  "07f0df035a3cea89": "Input begärd",
   "e3da1d6d6694b748": "Gruppera efter repo",
   "36831bc0db6942ef": "Gruppera efter sökväg till repo",
   "8d8e2265dc1a2795": "Håll isär",
@@ -5931,7 +6002,6 @@
   "6d29eb163aa86dc7": ["Går ut om ", ["duration"]],
   "33097b99f6ffff3b": "Filen är inte tillgänglig på den här datorn.",
   "5e082ee6394012c0": "Det gick inte att dra filen",
-  "54140f104e81e966": "Versionskonflikt. Prova att synkronisera klienten och servern till samma version.",
   "5a9071da109c45cb": "Temafilen är inte giltig JSON.",
   "891e0ec4c7b45484": "VS Code-tema",
   "a7bcc4ed3e4e3383": "VS Code-temat har ingen ”editor.background”-färg, så det finns inget att bygga en palett från.",
@@ -6363,7 +6433,6 @@
   "65c0e1f3e7dcdb5e": ["Klona ", ["source"], " ", ["hint"]],
   "7de91e99c8908488": "Öppna Inställningar -> Versionshantering och ärenden för att konfigurera den här leverantören.",
   "98192642bb3e48bc": "Källor",
-  "b0a2aea74890dbd9": "Miljön är inte tillgänglig",
   "caa7eab3d2b45bf3": [["environment"], " är inte ansluten."],
   "8f9283941fb0dbdb": "Den valda miljön är inte ansluten.",
   "5fc39e81d8249875": "Miljöer",
@@ -6391,7 +6460,6 @@
   "5e80a98bcdfca4b7": "Öppna WSL-mapp",
   "62b66356b58cb841": "Öppna pull requests",
   "6e63446be265174c": "Öppna ärenden",
-  "8ac6496a83fa3a5e": "Använd Takomi Code i en annan app (MCP)",
   "c4a57796810f295b": "Öppna arbetsflöden",
   "cb786d50180baabf": "Öppna användning",
   "43bf8f748f083289": "Fokusera nästa område i arbetsytan",
@@ -6513,6 +6581,17 @@
   "ba27d9c3929e12cb": "Den här åtgärden kräver din bekräftelse.",
   "e74139c17fab1fa1": "Bekräfta",
   "4e1e3ca19a39d805": ["Ny enhet inloggad på ", ["environmentLabel"]],
+  "eafabd7f251f7a5b": [
+    "Ny enhet inloggad på ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " miljö"],
+        "other": [["count"], " miljöer"]
+      }
+    ]
+  ],
   "2e884d1919abbaa9": [["device"], " anslöt via ", ["product"], ". Inte du? Granska den."],
   "90cc5d5cf1ea1132": [
     [
@@ -6580,7 +6659,6 @@
   "dd2bf8db8f44ab76": "Ej committat",
   "bdad1a43dd00bd8f": "Ändringar",
   "47e42af053fd291e": ["Omgång ", ["count"]],
-  "3731506899160dae": "Verktygsanrop",
   "08ee131f304c3cfa": "Commit",
   "7a5d1c9379d91c1d": "Senaste omgången",
   "44ef16f15cee8fc2": "Projektmapp",
@@ -7491,48 +7569,20 @@
   "ec8df24926ead85a": ["Uppdateringen av ", ["serverLabel"], " misslyckades"],
   "29a18fcd5f9d57b0": [["serverLabel"], " uppdaterad"],
   "4b827101f8a6eebf": ["Skrivbordsappen startades om med ", ["version"], "."],
-  "f75facf504d773d3": ["Reconnected on server ", ["version"], "."],
   "90d7f42565532a9d": "Urklipps-API:t är inte tillgängligt vid kopiering av uppdateringskommandot.",
   "a44c52a5872e5f6a": "Kunde inte kopiera uppdateringskommandot till urklipp.",
   "d301890d58e8e79d": "Urklipps-API:t är inte tillgängligt vid kopiering av omstartskommandot.",
   "2bf4d5fc40e2f0fa": "Kunde inte kopiera omstartskommandot till urklipp.",
-  "bb4fbfc6229e3226": [
-    "Update the desktop apps on ",
-    ["servers"],
-    "? They will close and relaunch on those machines."
-  ],
   "4b615738deb70c94": "Uppdatera alla",
   "fcd997c4fbc229c5": "Uppdateringskommandot kopierades",
   "8b21f11b7c0996f8": "Omstartskommandot kopierades",
-  "7c74c824ee5e7990": [
-    "Run `",
-    ["command"],
-    "` on ",
-    ["serverLabel"],
-    ", then restart the server with your usual options."
-  ],
-  "f45856dd8cd784c5": [
-    "Stop the server on ",
-    ["serverLabel"],
-    ", then relaunch with `",
-    ["command"],
-    "` using the same subcommand and options. This does not update an installed server command."
-  ],
   "bb3c0629dd10fa7b": "Kunde inte kopiera uppdateringskommandot",
-  "f8b4c67e9440f290": [
-    "Update the desktop app that runs the ",
-    ["serverLabel"],
-    "? It will close and relaunch on that machine."
-  ],
   "791034d8f578b489": "Kopiera uppdateringskommando",
   "e57d9acafee56822": "Kopiera omstartskommando",
   "bbcecf4812943489": "Uppdatera",
   "0f653542ff9c0cae": [["action"], " för ", ["serverLabel"]],
   "f8725d62bc72896d": "Byt spår under Om → Uppdateringsspår",
   "048a22fa4de22f96": "Uppdatera skrivbordsappen på den datorn för att uppdatera den här servern.",
-  "4812981f4cdfba2f": "Okänd serverdistribution. Uppdatera servern manuellt på den datorn.",
-  "09077c4f2ef44c29": "Uppdatera servern manuellt via dess distribution och versionskanal.",
-  "5f92c3ba76c21c2e": "Uppdatera servern manuellt på den datorn.",
   "8df5e79b235d946a": ["Genererar om… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Generera om titlar (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Lossa (", ["count"], ")"],
@@ -7589,9 +7639,6 @@
   "fda0450ccea561e4": "Det här rensar konversationshistoriken för de här trådarna permanent.",
   "2f1902bea5d4da3c": "Det gick inte att ta bort trådarna",
   "d8110806b37e275e": "Kunde inte skapa tråd",
-  "6f9a3f82b21f99e5": "Det gick inte att frigöra Pi-sessionen",
-  "769ecdb330b0d8b8": "Pi-sessionen frigjordes",
-  "c6593d5094e4fadf": "Du kan fortsätta i en terminal. Ditt nästa meddelande här återansluter till sessionen och hämtar ändringarna från CLI.",
   "d83ad0e030e11756": "Projektet skapades",
   "34a59f5a86403a52": "Kunde inte göra om tråden till ett projekt",
   "47ceb9578c6420dc": "Det gick inte att uppdatera automatisk markering som klar",
@@ -8304,7 +8351,6 @@
   "ab5f392a477e78d2": "Kasta utkast",
   "4764ea56fa675e1b": "Sök i tråden",
   "b0ee53f27b5d15c8": ["Ny tråd på ", ["branch"]],
-  "51afbf28b7ff760b": "Frigör Pi-sessionen för CLI",
   "b57c98da94af259e": "Lossa tråd",
   "2d8ddf92810b7fc5": "Fäst tråd",
   "f3d6329e49155a25": "Markera tråden som ej klar",
@@ -8360,18 +8406,6 @@
     "Den värden når ",
     ["label"],
     ", en annan dator. Lägg till den som en egen miljö i stället."
-  ],
-  "babe8f33d090be87": [
-    ["label"],
-    " runs server ",
-    ["serverVersion"],
-    ", but this desktop is ",
-    ["appVersion"],
-    ", and that server could not accept its pairing. Restart the server on ",
-    ["label"],
-    " so it runs ",
-    ["appVersion"],
-    ", then retry."
   ],
   "c491de1edb2de01a": "Logga in på T3 Connect för att ansluta den här miljön.",
   "1ffd2114f5398807": "T3 Connect-sessionen är inte tillgänglig.",
@@ -8546,7 +8580,6 @@
   "d13cfe60eca8e859": ["Skapade ", ["name"], " utan en första commit"],
   "9415847bb6dca558": [["error"], " Projektet finns i ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " Det visas i sidofältet när den här klienten har kommit ikapp."],
-  "e317ba695df45608": "Takomi Code kunde inte lägga till projektet.",
   "fb68ae7ea4686b5e": "Anslut den valda miljön och försök igen.",
   "12c17fc60b42a941": ["Anslut ", ["environment"], " och försök igen."],
   "03a98c96b3759e56": [["title"], " i den aktuella miljön"],
@@ -8585,7 +8618,6 @@
     ["command"],
     " i en terminal på den datorn i stället."
   ],
-  "ead1403d9c0ed6f7": "Takomi Code kunde inte öppna en ny tråd.",
   "6e01e12de3f3f856": "Den här datorn kan inte starta trådar utan ett projekt.",
   "2154e532c4f5d9e7": "Startar felsökning…",
   "73a5d7d37a9886ae": "Trådåtgärder är inte tillgängliga",
@@ -8640,7 +8672,6 @@
   "a00152beb1dfb9b0": "Bildtypen stöds inte",
   "945fc37af717d8d2": "Originalfilen är inte längre tillgänglig",
   "9b2c37550a7641c3": "Uppladdningen kunde inte starta",
-  "db330a304b3c7a17": "Inte ansluten",
   "387850e113c7c8fc": [["reason"]],
   "aa7388bbde62cd14": "Den uppladdade bilagan kunde inte verifieras. Bifoga filen igen.",
   "62fa1bcd43970758": "Den uppladdade bilagan har gått ut. Ta bort den och bifoga den igen.",
@@ -8814,7 +8845,6 @@
     " för att ändra dess inställningar."
   ],
   "886648d451e3a22e": "Förhandsvisning finns bara i skrivbordsappen",
-  "1b1006838c6db74f": "Öppna Takomi Code i skrivbordsappen för att använda förhandsvisningen i appen.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8985,16 +9015,6 @@
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
   "e9f4b93c4ec30453": "Inloggningskod",
-  "e6dc8f6b14f57d3c": [
-    "Hämta en från Använd Takomi Code i en annan app (MCP), Inställningar → Delning och åtkomst eller",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " på den här datorn."
-  ],
   "49e3cf16b3ac3e5f": "Åtkomst",
   "9699d255b374e215": "Vad den får göra",
   "86f5769278f5fa4d": "Utöver endast läsning kan den starta, skicka meddelanden till och stoppa trådar, och ingen av dem kan köras med mer än det läge du väljer.",
@@ -9096,6 +9116,7 @@
   "2188eee8f81b0f51": "Öppna subagent",
   "b90e87f4b7125237": "Detaljer",
   "16dc67f5429d8bae": "Bakgrundsarbete",
+  "cd4d7b3556bc9fdf": "Den inklistrade bilden har inte kopierats klart. Klistra in igen om en stund.",
   "3a630343c380cc91": "Terminalutdata kan inte läggas till i ett svar på en fråga.",
   "f18898795b277134": "Svara på eller stäng frågan först och lägg sedan till det i chatten.",
   "8178a60ae9696668": "Uppdatera servern för att skicka filer med svar på frågor",
@@ -9145,7 +9166,6 @@
   "3cb31c997484d8aa": "Meddelande",
   "84f4cf2931251360": "Skicka feedback för att avböja den här begäran",
   "071b8c1c6ac06f60": "Skicka ett meddelande för att avböja och styra om agenten",
-  "9d1fcc14b3eb9f34": "Ange inloggningsuppgiften ovan",
   "a3bbbf319e38df99": "Välj ett alternativ ovan",
   "f0974c4ebb196184": "Skriv ditt svar",
   "5ab6871c01dee1db": "Skriv ditt eget svar eller lämna tomt för att använda det valda alternativet",
@@ -9266,7 +9286,6 @@
   "62e73a0258ffec13": "Sök språk",
   "71d8b593668d2106": "Inga matchande språk.",
   "f7801b67d901b54d": "Filer och mappar",
-  "b6bcd5a674924f68": "Pull requests",
   "a1959ad320a84f28": "Kommandon",
   "3625049ca3119da9": "Färdigheter",
   "8f8e68974908693e": "App",
@@ -9324,7 +9343,6 @@
   "bf587ec07350b1ba": "Tillåt alltid under den här sessionen",
   "a33947f17a81a235": "Godkänn",
   "a8175464e9a87042": "Fler godkännandealternativ",
-  "7bae8ad099c8ab34": "Mer",
   "6c11f1262e9345cf": "Visa frågan och dess alternativ",
   "8d81f55316b149aa": "Dölj frågan och dess alternativ",
   "2b5e43938bc6c7cf": "Stäng frågan utan att svara",
@@ -9498,7 +9516,6 @@
   "2b36dc7c5be8ad4e": "Nästa media",
   "49e543f73bb88d18": "Återanslut till den här miljön och öppna mediet igen.",
   "d6b607cda6d4b09c": "Miljön returnerade en ogiltig media-URL.",
-  "40a7e6fe2f6fce24": "Återkoppling till T3-teamet",
   "4e0710d19dfc2e7e": "Skicka den här rapporten till T3-teamet?",
   "87d0ae0723ba75d1": "Det här är allt som lämnar din dator. Inget skickas förrän du trycker på Skicka.",
   "bf19826f81484328": "Ta med konversationen",
@@ -9544,7 +9561,6 @@
   "abd89e9eefedf11b": "Klar",
   "18d166056c1ab6ff": "Sluta dela",
   "7a2d510eac9e4587": "Gästlänken har gått ut",
-  "fd895c390f33d87d": "Flytta den här tråden",
   "a43197fc01c3931b": "Tråden kunde inte flyttas.",
   "f8aff030f772cdeb": "Dator att fortsätta på",
   "95aa1ee493ef0d9d": "Frågar länkade maskiner…",
@@ -9758,8 +9774,6 @@
   ],
   "9bbecec926c3b695": "Försök igen",
   "de5331276861cb54": "Kopiera meddelande",
-  "e9425ec49c42b470": "Tanke",
-  "eb3d2650a8b6632a": "Webbsökning",
   "4e61e6a74e395adc": [
     [
       "count",
@@ -9770,19 +9784,6 @@
       }
     ]
   ],
-  "946012c2d263ccd3": "Tänker",
-  "01a5a4203bb508e0": ["Kör ", ["program"]],
-  "d0afd5296ea5b685": ["Misslyckades: ", ["program"]],
-  "fa8fc2599c4baea4": ["Avböjde ", ["program"]],
-  "9381c8db61c7b0d4": ["Stoppade ", ["program"]],
-  "2916e741be39d31d": ["Körde ", ["program"]],
-  "58f82f7100dc158f": ["Du stoppade efter ", ["duration"]],
-  "78c7ab410041fdc3": "Du stoppade det här svaret",
-  "5adf4a9b90f2f182": ["Arbetade i ", ["duration"]],
-  "29b81a372276b911": "Arbetade",
-  "dcfb78b72269e855": ["Fortsatte i ", ["duration"]],
-  "01d648b9b0fedad7": "Fortsatte",
-  "571efb12978c1c17": ["Kontexten komprimerades efter ", ["age"], " inaktivitet"],
   "42b5d2e261922d73": "Ersatt försök",
   "c2cd1abeed1da46d": "Kontextkomprimering",
   "b155a9a21242207e": "Kontext från",
@@ -9874,7 +9875,6 @@
   "c4c0a9a5a182aa6b": [["label"], ": Inte redo."],
   "c77fb2068a5a56ec": "Leverantörer",
   "3b205a1c17c06fbd": "Favoriter",
-  "c2c58c0234355f79": "Subagent",
   "d567966a45ff32be": "Subagentarbete",
   "4740c38b2edd194d": "Endast läsning. De här subagenterna kan inte ta emot meddelanden.",
   "5a0125dd9241cdec": "Läser in…",
@@ -9919,7 +9919,6 @@
   "b2087513c8c98673": "Kunde inte kopiera planen till urklipp.",
   "4ec45d8f95fdcfe2": "Kunde inte kopiera planen",
   "80a67966e7dfb289": "Ett fel uppstod vid kopieringen.",
-  "16f96e4020f1904a": "Föreslagen plan",
   "6daa4fed550a9d8e": "Arbetsytans sökväg är inte tillgänglig",
   "59b1319c8aabaa79": "Den här tråden har ingen sökväg till arbetsytan att spara i.",
   "6000c9d9d237a5f1": "Ange en sökväg i arbetsytan",
@@ -10046,13 +10045,11 @@
   "0a390286be34ef82": "Sparar",
   "aa48b4d278b7fae5": "Redigeras i inmatningsfältet",
   "49414ffb9aed57ab": "Ta bort från kön",
-  "0e480b17336c62c6": "Skickat av Takomi Code",
   "ded43a280aed9f20": "Öppna tråd",
   "7635dd64bbbe10ec": "Öppna automatisering",
   "6f0e108a57a89d78": "Pull requests är inte tillgängliga",
-  "d92169b17cfce557": "Uppdatera servern i den här miljön för att bläddra bland pull requests.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
-  "d8fefc90120d5a3d": "Uppdatera servern i den här miljön för att bläddra bland ärenden.",
+  "c9036646186708d6": "Uppdatera T3 Code-servern i den här miljön för att bläddra bland ärenden.",
   "d11234c744676a1e": ["Visa ", ["label"]],
   "993dcd04611f9571": "Spara säkert",
   "c4e024a0269050de": ["Ta bort sidochatten ”", ["title"], "”?"],
@@ -10594,7 +10591,6 @@
   "f6958f38dc87c712": "Forka från det här svaret",
   "72f8e14b1246d224": "Svara på det här svaret",
   "b4d65967585aebbc": ["Hoppa till meddelande: ", ["text"]],
-  "dcd6d2153897f9d9": "Användarmeddelande",
   "2e428efbedf8ca48": "Föregående omgång",
   "97997b64983b4f64": "Nästa omgång",
   "570979af44ad1b2d": "Användarmeddelande",
@@ -10603,7 +10599,6 @@
   "c9abb1f1d73b02f5": "Godkännande av kommando",
   "7b3d8a0f4282aa0f": "Kommando",
   "477d148a74f0ac47": "Godkännande av filändring",
-  "765df8cc0e8f9ddd": "Filändring",
   "869abeccaab20e89": "Godkännande av filläsning",
   "4c02201b4a55b4e9": "Fil att läsa",
   "aeb4576691e3b4e5": "Godkännande av appbehörighet",
@@ -10659,7 +10654,6 @@
   "1879b8ed43369156": "Användningsgränsen har nåtts.",
   "f6d3932712b66fe8": [["label"], ", verktygsanropet misslyckades"],
   "e294915783acc627": "Verktygsanropet misslyckades",
-  "67145479ea2a5fd8": "Granska Takomi-aktivitet",
   "8ecb601325fea12b": ["Öppna ", ["title"]],
   "bbe34284050132a0": "Öppna skapad tråd",
   "8fb2556815ae2a75": "Öppna subagenttråd",
@@ -10744,7 +10738,6 @@
     }
   ],
   "91aadfc843c600de": "Verifiera Google-konto",
-  "5f6f945bcbdb9943": "Granska",
   "a2aaca7ff8310186": "Öppna chatt",
   "3a02a2fef4bc8115": "Aktivitet",
   "2e3883e61e916493": "bild",
@@ -10786,7 +10779,6 @@
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
   "79c3a186139f8c86": "Snabbläge på",
   "a772b49a38a3db40": "Vad gick fel?",
-  "1cceda3b3798291d": "Agenten läser Takomi Codes loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "275a97b4af3c6482": "Kopiera kommando, för en terminal",
   "e7588632064e0364": "Kopierat",
@@ -10844,7 +10836,6 @@
   "3bbfb30862ee6508": "Misslyckades",
   "d4eb1f779523e500": "Stoppad",
   "d7df88d3f5e7494c": "Uppdaterad",
-  "bd4f319919f61b8c": "Körningen avbröts",
   "cceac3a5f47e5ff0": "Forkad från konversation",
   "8a30892cbcdde512": "Konversationsfork",
   "d62145682f19ece0": "Öppna källkonversation",
@@ -12511,7 +12502,6 @@
   "29d8b88c443dab1f": "Nyligen uppdaterade",
   "b09ad1ea73a1d76c": "Nyaste",
   "ee07a37a7d4fa36f": "Nästa sida misslyckades.",
-  "c9036646186708d6": "Uppdatera T3 Code-servern i den här miljön för att bläddra bland ärenden.",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12573,7 +12563,6 @@
     " den adressen. Varje app behöver fortfarande ditt godkännande."
   ],
   "0433d09e488ada99": ["Anslut till ", ["environment"], " först."],
-  "c3953d82adf45ad1": ["Update the server on ", ["environment"]],
   "77270e69fabec88c": ["Den här enheten behöver behörigheten Visa relä på ", ["environment"], "."],
   "a9698336bd4db2c3": ["Åtgärd: ", ["fix"]],
   "36416b5a3acb3ea3": ["Aktivera T3 Connect för ", ["environment"]],
@@ -12608,14 +12597,6 @@
   "9ec433045537acfc": "Kontrollera igen",
   "88f60e3d23ebcdd8": "Kontrollerar T3 Connect…",
   "5492129175e04f8d": "Ditt T3 Connect-konto har slut på tunnlar.",
-  "5c76ca74e2b58bab": [
-    "Restart the server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
   "82b53d699f86a160": "Vilken app?",
   "9df5ffc1581d2291": "Något annat…",
   "075d29f5f2849178": "Appar som kräver ett eget klient-ID kan inte ansluta.",
@@ -12703,7 +12684,6 @@
   "4c55f95d7bf70897": "Kunde inte läsa inställningarna",
   "a88b5d1676f9a308": "Ansluter fortfarande",
   "a57764994115b134": "Dina sparade inställningar kunde inte läsas in.",
-  "abd52abcd2cceded": "Takomi Code kunde inte bekräfta den här arbetsytan.",
   "cc423ba542c74378": "Läs in igen",
   "d3552539c76d387a": "Sökgränsen nåddes. Vissa projekt eller konversationer kan saknas.",
   "27e2c59b9e59f246": "Den här anslutningen kan inte importera projekt eller trådhistorik.",
@@ -12786,7 +12766,6 @@
   ],
   "7f07dbeb56cf7789": ["Kunde inte kontrollera projekten igen. ", ["error"]],
   "37594e7aadec2c39": "Telefon",
-  "05403cb64c05d915": "Takomi Code Android-utgåva",
   "d555ef79e7e50037": "Kontrollera T3 Connect",
   "13cf23e550bff7c3": "T3 Connect är på, men appen kan inte nå den här datorn.",
   "2a87380f9cfca8b4": "Inloggad. Dela den här datorn så att appen kan nå den.",
@@ -12837,7 +12816,6 @@
     ]
   ],
   "e91952ce5869d80c": "nu",
-  "35f738ce72dbdcb2": "Välkommen till Takomi Code",
   "85e54785ad23f0a9": [
     "Konfigurerar",
     " ",
@@ -12853,16 +12831,6 @@
   ],
   "216ab7514aea1d61": "Starta utan agent",
   "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
-  "38b9bbc9b678e11f": [
-    "For details on upstream T3 Code usage data and how to opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "b33f35083757b42c": [
     "Se",
     " ",
@@ -12912,8 +12880,6 @@
     },
     "-historik"
   ],
-  "68d337e30a6b5acb": "Använd Takomi Code på Android",
-  "142739716d9e1475": "Skanna med mobilen och ladda ned Android-APK:n från utgåvan.",
   "1b4364ef89b07f35": "Kunde inte kontrollera T3 Connect.",
   "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
   "8330812e7b81f020": "T3 Connect är på för den här datorn. Logga in i appen med samma konto.",
@@ -13117,34 +13083,14 @@
   "38227f5b6b4c543f": "Öppna den här prompten",
   "167cf684e9d85641": "Den öppnas som ett utkast. Ingenting körs förrän du trycker på Skicka.",
   "7c0f0bd5e505a698": "Öppna den här tråden",
-  "c3df1134cfdf9979": "Den öppnas i Takomi Code om du är ansluten till datorn den körs på.",
   "cbc73ea0c2e9b6cb": "Öppnar en av dina trådar.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repo ", ["repository"]],
   "cd186c9e57ca07aa": ["Modell ", ["model"]],
-  "9eac64099db20afa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Takomi Code removed ",
-          ["count"],
-          " hidden character. Read the prompt before you send it."
-        ],
-        "other": [
-          "Takomi Code removed ",
-          ["count"],
-          " hidden characters. Read the prompt before you send it."
-        ]
-      }
-    ]
-  ],
   "0dbc4480080a386e": "Öppna i appen",
   "60abb7032bfcfda5": "Öppna i skrivbordsappen",
   "74da45ffb53c3ab1": "Den här prompten hade dolda tecken och kan vara skadlig",
   "2053d7c11214c657": "Fortsätt här",
-  "1eadcf927eb10e5e": "Skaffa Takomi Code",
   "d2e48075c05360e5": "Kom ihåg mitt val",
   "f3498c9e655a4498": [
     "Länken bad om ",
@@ -13159,7 +13105,6 @@
     " inte erbjuder här, så dess standardmodell används."
   ],
   "4b20f4873b1cf837": "Ingen av dina datorer kan starta en tråd utan projekt just nu.",
-  "1b33fa79abda8423": "Den här datorn kan inte klona från en länk. Uppdatera servern på den eller klona arkivet från kommandopaletten.",
   "d15324f768b3e25e": "Kloningen startade, men projektet dök inte upp.",
   "59be9c259fa76f57": ["Klonar ", ["repository"]],
   "1fe57bd1a1dcff23": "Öppna länken igen när kloningen är klar.",
@@ -15600,8 +15545,6 @@
   "cd5e05a529847cb4": "Kunde inte öppna Systeminställningar. Försök med Tillåt igen.",
   "47fc369e9a4a7dd4": "Full skivåtkomst",
   "a7d90441942c4c42": ["Läs cookies från ", ["browser"], " för den här importen."],
-  "1719e0fe9d37c15f": "Åtkomst krävs fortfarande. Avsluta och öppna Takomi Code igen om du precis tillät det, och försök sedan importera igen.",
-  "bef5b47b7d8e0b63": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna Takomi Code igen och försök sedan importera igen.",
   "e4955b221bd7c8ed": "Du har nått gränsen för profiler. Välj en befintlig profil att importera till.",
   "85ad4f28189b521f": "Från",
   "d61bde17529b8cf1": "Till",
@@ -15678,22 +15621,6 @@
     " är öppen, så dess cookies kan inte läsas än. Avsluta den och fortsätt sedan."
   ],
   "33e46d95a6e43975": "Jag har avslutat den",
-  "53263a44169bcd77": [
-    "Let Takomi Code read ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "’s cookies"
-  ],
-  "de2e7d4692edcf58": [
-    "To import cookies from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", Takomi Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
-  ],
   "defcbc970d66a405": [
     "Importera från ",
     {
@@ -15743,7 +15670,6 @@
   "23c1cb8450787fa4": "Förbereder ändringar…",
   "e5303c69b96c06dc": "Granska ändringar",
   "c2ab637b0bf64772": "Ansluter till ditt skrivbord…",
-  "ee60a05e405c6620": "Starta om Takomi Code för att slutföra anslutningen av ditt kortkommando.",
   "85474a0da7454f91": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. En anpassad --config eller NIRI_CONFIG kan ändra dess plats.",
   "b62fb1454a000d47": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. På Omarchy använder du din egen bindningsfil, inte dess standardfil.",
   "1fea9b88e86bfcea": ["Säkerhetskopia: ", ["path"]],
@@ -15757,10 +15683,8 @@
   "256a718904049152": "Kortkommando",
   "8e69f303e7e62311": "Tryck på ditt kortkommando. Esc avbryter.",
   "8ab8ef3dc5c9ccbe": "Bara de här ändringarna sparas. Vi behåller en säkerhetskopia.",
-  "8010b7b6d04866dd": "Låt Takomi Code läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
   "0f3ce8b38a3b806f": "Felsökning",
   "b472a7b2482b54bf": "Inställningsfil",
-  "8ae4ec4e1d597aa1": "Takomi Code läser också alla filer som den här filen inkluderar.",
   "527020f2ae8b43af": [
     "Länkad till ",
     {
@@ -15773,15 +15697,6 @@
   "e1fcc4b74faaae02": "Ta bort kortkommando…",
   "efa55bbb1d3aa45e": "Granska ändringar",
   "3e02b74615e20d82": "Manuell konfiguration",
-  "0cf64a222dd6eca4": [
-    "Turn capture off in Takomi Code to stop it. Remove the shortcut from",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to free up the keys."
-  ],
   "4bf700ad94c0c486": "Jag har lagt till kortkommandot",
   "cfbbe439fd61d6dd": "ChatGPT-konto att ansluta",
   "b0f535667fb1e651": "Återanslut ChatGPT",
@@ -15790,7 +15705,6 @@
   "647aa17e2ff223b1": "Ta bort anslutning",
   "182883a609f139c2": "Fortsätt med ChatGPT",
   "6b9b6ebc5d641bc1": "Ditt ChatGPT-abonnemang är anslutet",
-  "758e29db58a21b0b": "Kvalificerad användning i Takomi Code använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15805,12 +15719,6 @@
   "e2965944edd98775": "Kunde inte installera t3",
   "53d25c6a8148e181": "Kunde inte ta bort t3",
   "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
-  "9d3a30bdf0e7c80b": [
-    "Another t3 at ",
-    ["path"],
-    " runs first in a new terminal. Remove it to use the bundled CLI."
-  ],
-  "e432b88aa2d85b1c": "Kör det medföljande CLI:t som `t3` från valfri terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -15932,10 +15840,7 @@
   "73e395d4cb08ad28": "Installerar Codex.",
   "2d911c334e9f2a0d": "Kontrollerar Codex.",
   "cbbe7293960a5d6f": ["Använder ditt installerade Codex · v", ["version"], "."],
-  "f0f8e6142094b838": ["Managed by Takomi Code · v", ["version"], "."],
   "ce84e0c74d921247": "Använder ditt installerade Codex.",
-  "46ce930ffa1f4a1a": "Hanteras av Takomi Code.",
-  "7aef803153f97da8": "Takomi Code laddar ned och hanterar Codex åt dig.",
   "66f98835467ce801": "Slutför inloggningen...",
   "222f13f4adfb81ed": ["Fortsätt som ", ["email"], " hos OpenAI."],
   "ba40572040ee5f0f": "Slutför inloggningen i webbläsaren.",
@@ -15955,7 +15860,6 @@
   "9556324c52e143d4": "Codex-konfiguration",
   "564d9e9e3de4ea8d": "Kunde inte läsa konfigurationsstatusen för Codex. Återanslut och försök igen.",
   "9a12ec418f919ea5": "Sökväg till binärfil",
-  "4de36ebaa9b56a13": "Vald av Takomi Code.",
   "5154ad8f04662671": "Sökväg till Codex-binärfilen",
   "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
   "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
@@ -15981,7 +15885,6 @@
   "71adc93e24141120": "Kontrollerar...",
   "adb02e7b08c65a4a": "Fortsätt med ChatGPT",
   "ad6392ce4488c5dc": "Använd befintligt CLI",
-  "43cb154d10c058b2": "Om inloggningen inte återvänder till Takomi Code, klistra in URL:en från den sista localhost-sidan.",
   "90f46dbf8782cfde": "Anslut",
   "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
   "f2400365e53495c3": "Andra sätt att ansluta",
@@ -16125,7 +16028,6 @@
   "4b3ae2362abf9fda": "WSL-backend",
   "40054beb65cb31c5": "(standard)",
   "d239ed7c6e542da6": "Endast WSL",
-  "e1f127bf064e8f27": "Kör bara WSL-backenden. Takomi Code startar om när detta ändras.",
   "ba3bf51fa2a6ae22": "Kör endast WSL",
   "6a8d63ab52d247dd": "Använd Tailscale Serve för att exponera den här backenden via en HTTPS-URL i MagicDNS.",
   "98d6a6eacdf5ff2b": "Aktivera Tailscale HTTPS",
@@ -16148,8 +16050,6 @@
   "a353886ba6693ab7": "Auktoriserade klienter",
   "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
   "e3f8e8aa11137a18": "Inaktivera nätverksåtkomst?",
-  "78458688cf043425": "Låt dina andra enheter ansluta till Takomi Code via nätverket. Parkoppla enheter för att ge dem åtkomst. Takomi Code startas om.",
-  "00e21e2c14aebcd2": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. Takomi Code startas om.",
   "cbe80eca0e698d0a": "Starta om och aktivera",
   "2628614d596fcd69": "Starta om och inaktivera",
   "a2d5eb6f5a1d67ea": "Stänga av WSL och byta tillbaka till Windows?",
@@ -16158,12 +16058,7 @@
   "25514bc3306419ab": "Starta WSL-backenden",
   "05274816cd0b8669": "Köra bara WSL-backenden?",
   "c3e67c8230a47a12": "Aktivera Windows-backenden igen?",
-  "6e7dcced3124f8bc": "Takomi Code startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
-  "edd204b720383ef4": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i Takomi Code förrän du aktiverar WSL igen.",
-  "6a82fffd28095662": "Takomi Code startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
   "bf5ef5a44a36a059": "Köra WSL-backenden parallellt med Windows-backenden, eller stoppa Windows-backenden och bara använda WSL? Du kan ändra det senare i Inställningar.",
-  "df4c00c445fc8923": "Takomi Code startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
-  "0fd72e0d6d60af43": "Takomi Code startar om och startar Windows-backenden igen parallellt med WSL.",
   "033c5775e5fb5b00": "Använd endast WSL",
   "c920939b5c6dd8af": "Kör båda backendarna",
   "81c78109f4ae0e38": "Byt till Windows",
@@ -16192,10 +16087,8 @@
   "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
   "40335d08877bc746": "Tillämpar…",
   "84fc63fcbcce915e": "Inaktivera Tailscale HTTPS?",
-  "983747efd021d529": "Takomi Code startar om den lokala backenden utan Tailscale Serve.",
   "336b538d6e55ed78": "Startar om…",
   "cd7ad8d91a063d09": "Konfigurera Tailscale HTTPS?",
-  "6b90d613d36345fd": "Takomi Code startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
   "2a0148ea9068a814": "HTTPS-port",
   "7f4f2ba57d3d1c76": "Ange en port mellan 1 och 65535.",
   "82af9c66caf2f40c": "HTTPS-slutpunkt",
@@ -16227,13 +16120,7 @@
   "60edca873aeab5aa": "Databaserna håller fortfarande utrymme som frigjorts av historikrensning. Kör kommandot på varje dator för att återta det. Det startar om bakgrundstjänsten. Avsluta skrivbordsappen först om den är värd för miljön.",
   "63e94f9165c2d8be": [["amount"], " på ", ["environment"]],
   "5e566004b35a229c": ["Återtar ", ["amount"], " på ", ["environment"]],
-  "99f5613aa7c84708": ["The server there restarts and is back in about ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Kunde inte återta utrymme på ", ["environment"]],
-  "632b2e995ab9c833": [
-    "Restarts the server there. It will be offline for about ",
-    ["minutes"],
-    " min."
-  ],
   "127d03b4d22e1c7e": ["Senaste försöket misslyckades: ", ["reason"]],
   "2b083cdcf213ce2f": "Återta",
   "32441d85d8403ba4": "Kopiera kommando",
@@ -16249,19 +16136,6 @@
       "v": "v"
     },
     "?"
-  ],
-  "3ef93b8d03e5c94d": [
-    "The server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " stops, rebuilds its database, and starts again. It will be offline for about ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Running agents stop when it restarts."
   ],
   "c56b618d212bf018": "Starta om och återta",
   "2f712bd044f73b7d": "Kontrollerar miljöer…",
@@ -16349,6 +16223,7 @@
   "72a07b3f7c9cb16d": "Underprocess",
   "a87be252d4ce5239": "Agent",
   "ac786bcaa3edca41": "Process",
+  "a12ba629b93d7100": ["Detaljer för ", ["label"]],
   "a8f05727e4d69325": "Spårnings-id kopierat",
   "2cf70b56d2730517": "Kopiera hela spårnings-id:t",
   "9af1bc483925f286": ["Fäll ihop ", ["name"]],
@@ -16847,9 +16722,6 @@
   "82af8a0e0d14fc69": "Anpassad sök-URL",
   "31d7676b713825e4": "Använd %s där söktermerna ska stå.",
   "a34a786b38317a5a": "Ange en http- eller https-URL som innehåller %s. Sökningar använder DuckDuckGo tills dess.",
-  "be8163b32894c218": "När du klickar på en länk till en pull request öppnas den i Takomi Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
-  "d2ea618442700887": "Återställ Öppna pull requests i Takomi Code till standard",
-  "7acc6c1908385018": "Öppna pull requests i Takomi Code",
   "62017ef7b25bf4cd": "Enhetsinställningarna sparades inte i alla miljöer",
   "1fa14cc049b3d8bc": ["Kunde inte uppdatera ", ["environments"], "."],
   "b54d5742ca89d371": "Uppdatera",
@@ -17070,7 +16942,6 @@
   "0d1271defa812dae": "Öppna keybindings.json",
   "ba861fd9cbf4595e": "Anslut en miljö för att ändra kortkommandon.",
   "d2579ef5c9a5da83": "Den här anslutningen kan visa kortkommandon men inte ändra dem.",
-  "7dc6d65800bcbb49": "Takomi Code känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
   "be1f3ea0fa490562": "Den senaste matchande bindningen vinner när båda villkoren kan gälla.",
   "bc73d7a0c9ccc021": "Rätta uttrycket ovan för att fortsätta redigera visuellt.",
   "7189314b73d9fe61": "Ej tilldelat",
@@ -17124,24 +16995,6 @@
       "c": "Anslutningar"
     },
     ". När det är av startar inget nytt via en länk; pågående uppgifter slutförs."
-  ],
-  "44daffe30e0978d5": [
-    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    "-",
-    "pool, tillagd under",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Enheter"
-    },
-    ". En alfaversion som kan ändras eller sluta fungera. Takomi Code installerar aldrig Simlock."
   ],
   "3836976622328d61": "Vad agenter här får göra där",
   "b20c269e7ad96f42": "En agent får aldrig mer åtkomst där än sitt eget läge här. Utan full åtkomst kan den bara ändra trådar som den här länken startade, inte den datorns egna trådar, projekt eller inställningar.",
@@ -17229,7 +17082,6 @@
   "03860d65c4052ab5": "Kontrollerar vilka datorer som redan är länkade…",
   "6ae265d3fb660da8": "Kunde inte läsa in länkade miljöer",
   "0b6c86f601844b68": "Inga länkade miljöer",
-  "ba270405d0a32b07": "Länka en annan dator, till exempel en VPS, så att agenter här kan starta och driva trådar där.",
   "193ef0f7d070bed2": [["via"], " kunde inte hämta en parkopplingskod från ", ["target"]],
   "bd3cdefd7c725f7f": "Ange dess adress och en parkopplingskod därifrån i stället.",
   "0e731b3862330fb5": "Kunde inte länka miljön",
@@ -17254,11 +17106,6 @@
     " avslutas också om den svarar."
   ],
   "0c2beb684fd0c722": [["label"], " svarade inte"],
-  "5c259dd951c4a279": [
-    "Revoke \"Takomi Code · …\" (or \"T3 Code · …\") in ",
-    ["label"],
-    "'s Sharing & access to end the session there too."
-  ],
   "135dc50eb50cd920": "Kunde inte glömma länken",
   "130e51beb6cf5aad": "Länka en miljö",
   "122c3e355699e69d": "Agenter här kan sedan starta, skicka meddelanden till och vänta på trådar där. Den visas under Auktoriserade klienter i miljöns Delning och åtkomst, där den kan återkallas.",
@@ -17275,13 +17122,10 @@
   "0437f14dc850d81d": ["Belastningsinställning för ", ["environment"]],
   "a49a651079f9664d": "Nya trådar i delade projekt startar på den dator som har mest ledig CPU och minne, viktat efter varje dators inställning.",
   "eee9cceb562f819c": "Det gick inte att ändra inställningen.",
-  "1cbc3f7d23e2684c": "Kör agenter på den här datorn. Stäng av för att bara använda Takomi Code med fjärrmiljöer.",
   "6dae9abc78e31699": "Avstängd. Agenter körs bara i fjärrmiljöer.",
   "c876a52d35e9bda6": "Lokal miljö",
   "98f22d2462790e6b": "Stänga av den lokala miljön?",
   "b0923967c1b81c03": "Aktivera den lokala miljön?",
-  "5d7c9d3b17d21365": "Takomi Code startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
-  "e72d4b3aa64de478": "Takomi Code startar om och börjar köra en server på den här datorn igen.",
   "ad4c0dc7cb149010": "Starta om och stäng av",
   "6cf55bab5d92fa90": "Starta om och aktivera",
   "cf6dd5eb5d624b4b": "Mikrofoner, föredragen först",
@@ -17311,21 +17155,6 @@
   "9c44d877725e13a7": "Anslut till din server från din telefon eller surfplatta.",
   "a70037f5ab490816": ["Länk till ", ["store"]],
   "cdcdc54a444a3636": "Skanna med telefonens kamera.",
-  "f058bcf864cca0a3": [
-    "We do not recommend managing multiple ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " accounts in Takomi Code.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
-  ],
-  "7b34328112441c49": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan Takomi Code är öppen.",
   "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
   "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
@@ -17778,11 +17607,9 @@
   "99fa02dff9a66a37": "Körbar fil i den här miljön. För agenter från registret åsidosätter den distributionens körbara fil men behåller dess argument och miljö.",
   "1bcc50cc8d8214f3": "Valfritt ID för ACP-autentiseringsmetod. Som standard väljs den första metoden som agenten hanterar.",
   "cea6169a06d7fac8": "Sökväg till fx-binären. Alla fx-instanser på den här datorn delar dess fx-inloggning.",
-  "402ea76cc48ce536": "Sökväg till Grok CLI-binären.",
   "49c842ce00271970": "Sökväg till Kiro CLI-binären.",
   "8c50f508a32ef536": "Sökväg till Muse Code-binären i den här miljön. Logga in med muse login på den värden.",
   "55c5e772a15a272b": "Sökväg till OpenCode-binären.",
-  "98e3094c05b7a9f4": "Lämna tomt för att låta Takomi Code starta servern vid behov.",
   "85ed7d87f9d82e97": "Lagras separat på värden.",
   "05100e67460b0231": "Sökväg till binären för kodagenten Pi.",
   "0cd1d572e8d4d0de": "Extra CLI-argument som skickas till pi --mode rpc när sessionen startar.",
@@ -18149,7 +17976,6 @@
   "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
   "fecead165d17a845": "T3 Connect är inte synkroniserat. Miljön är bara länkad för att publicera agentaktivitet, så andra enheter kan inte ansluta. Slå på T3 Connect för att reparera det.",
   "96c9afd98d0a44c0": "Miljön togs bort från T3 Connect. Kör `t3 connect link` på värden för att länka den igen.",
-  "5fb34ed54df725b0": "Kör `t3 connect link` på värden och starta sedan om servern där.",
   "6e2e0ba1e1976ebf": "Logga in för att skicka aktivitet till mobilaviseringar och liveaktiviteter.",
   "ca17332d83eb1bd3": "Skicka aktivitet till mobilaviseringar och liveaktiviteter utan T3 Connect.",
   "d7034d415686736e": "Publicera agentaktivitet till mobilklienter",
@@ -18259,7 +18085,6 @@
   "4f24fa4f183c947d": "Ogiltigt intervall",
   "20ff7cde5d7004c3": "Ange ett intervall på minst en minut.",
   "5e234c337a1af33b": "En gång är inte tillgängligt här",
-  "c12f2421a0f6fbe0": "Den här miljön kör en äldre server. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
   "99799e968e7056d2": "Sökväg till utcheckningen krävs",
   "cab08d42617e77cc": "Ange sökvägen till utcheckningen som ska köras i.",
   "e9cb2528597b7ea5": "Kunde inte spara den schemalagda uppgiften",
@@ -18403,14 +18228,6 @@
   "64f4418aeb64d5dc": "Lägg till ett 1Password-konto och välj det sedan som källa för en leverantörsvariabel.",
   "89f807b5e63060fe": "Växla kontots synlighet",
   "c65abbd37077ac5b": ["Leverantör som inte stöds (", ["kind"], ")"],
-  "112b1382f7f075a2": [
-    "Update the server on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to manage its secret providers."
-  ],
   "13d4f258e93f1dc1": "Anslut en miljö för att hantera de hemlighetsleverantörer som dess leverantörsvariabler läser från.",
   "88466f5a03be2419": "Inställning för hela miljön. Välj en miljö för att ändra den.",
   "086f5a6d6476d383": [
@@ -18540,9 +18357,9 @@
   "93a0de7f3ff8287b": "Sök efter uppdateringar",
   "68898ceffcc969e0": "Uppdatering tillgänglig.",
   "074d225fd9ccdd66": "Programmets aktuella version.",
-  "86e5897e963e1b01": "Takomi-skrivbordsuppdateringar använder endast stabila utgåvor.",
-  "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "22ebda96e6e5d30b": "Uppdateringsspår",
+  "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
+  "36c7621ada1896ee": "Navigeringsposter",
   "660d62a2c17be79f": "Tema",
   "0acdabe0cc54abe7": "Följ systemet",
   "a0e2f0f6d62630a3": "Temablandning",
@@ -18722,12 +18539,10 @@
   ],
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "1661620a9921d2e3": "Läs uppströmsprojektet T3 Codes integritetspolicy för information om användningsdata och hur du väljer bort den.",
   "839480a750be0623": ["Hur vi hanterar dina data. ", ["telemetryOff"]],
-  "b4d1148a4a144018": "Meddelanden för beroenden, resurser och valfria verktyg som Takomi Code använder.",
   "7c0512387c3a42ea": "Stable",
-  "0dde92a0e2d0258a": "Senaste",
   "3476687eaa175b32": "Nightly",
+  "0dde92a0e2d0258a": "Senaste",
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
@@ -18929,6 +18744,8 @@
   "9576ed9e37ba8a78": "Rensa sökningen i inställningar",
   "df39fd80b3b9e7e7": "Sökresultat i inställningar",
   "be82bbfef472ab44": "Inga inställningar hittades",
+  "6dc60d2bf74253b3": "Visa alla navigeringsposter",
+  "e164e8883d084536": "Välj länkarna i sidofältet. Inställningar visas alltid. Sparas på den här enheten.",
   "f9f538bd9cc68303": "Välj vad sidofältets trådkort visar och var.",
   "333f3ccf5decfe2b": "Återställ sidofältets trådrader till standard",
   "5493cf82a84deb83": [["item"], " borttagen."],
@@ -19071,7 +18888,6 @@
   "7c4ba57761477cff": "Kunde inte tillåta fångst av apptext",
   "f39eb68f8fe1edc6": "Kunde inte kontrollera kortkommandot.",
   "33de3826e1268c6a": "Tryck på ditt kortkommando. Esc avbryter.",
-  "6a4e8f8680de011b": ["Takomi Code already uses this for \"", ["command"], "\"."],
   "eb34ce091b425e55": "Kontrollerar kortkommandot…",
   "8babdbdd84de9c84": "Redo att spara.",
   "3f6cbae9912730a2": "Prova ett kortkommando som Ctrl+Shift+2.",
@@ -19110,7 +18926,6 @@
   "2d192f49e02b8859": "Åtkomst",
   "17c269657b2c23a1": "Kortkommando",
   "1815b62081d354ef": "Installera tillägget",
-  "75de9c05945d10b8": "Med GNOME-tillägget för Takomi Code kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
   "08a52827eb121ee5": "Tillägget är installerat",
   "82803d4b15897dd5": "Spara ditt arbete och logga sedan ut och in igen. Din konfiguration väntar här.",
   "7fa9827113b721e0": "Uppdatera tillägget",
@@ -19133,7 +18948,6 @@
   "0cc7fef8947a1735": "Försök installera om fångsthjälpen och kontrollera sedan igen.",
   "09b4a36d585552d2": "Uppdatera fångsthjälpen",
   "b360e6afc4560223": "Tillåt ögonblicksbilder",
-  "5d42515474ba6d94": "Med Takomi Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Takomi Code.",
   "1c17416799e52ded": "Välj ett fönster varje gång",
   "83c414f0c86928ae": "Ditt skrivbord stöder inte automatisk fångst. Du väljer i stället vilket fönster som ska fångas.",
   "f23678ed61f02362": "Ditt skrivbord kan be om behörighet första gången du fångar.",
@@ -19164,7 +18978,6 @@
   "065d4e8c98bf7fd1": "Installera om hjälpen",
   "96f626130ea0ccc5": "Skärmfångsten behöver åtgärdas. Gå tillbaka för att kontrollera åtkomsten.",
   "435b1ca4e061c17d": "Kunde inte slutföra det här steget. Försök igen eller se Avancerat för hjälp.",
-  "bbf18b629e184a6e": "Ingår i Takomi Code. Ingen nedladdning behövs.",
   "e67452f247cc5272": "Inaktivera tillägget",
   "199401965e68b97b": "Ta bort fångsthjälpen",
   "1da20f6040c60f86": [
@@ -19359,7 +19172,6 @@
   "795283fe03fcfac4": "Når repon i konton och organisationer som har installerat appen.",
   "834dced9a4651f60": "Installera i en organisation",
   "d15cc7522e8d9637": "Hantera på GitHub",
-  "ba513bd51a61d626": "Autentiserad",
   "70a1cf200c5e035f": "Inte autentiserad",
   "4a9aafccd5a90045": "Status okänd",
   "00d2c8feec6306fc": ["Växla detaljer för ", ["label"]],
@@ -19974,7 +19786,6 @@
   "2d5c2ae988aab0e2": "Temafilen är ogiltig.",
   "e0dba26c06830eb7": "Välj filer",
   "7a0519cb192a9918": "Läser…",
-  "adbed6b7e65815bc": "Släpp .json-filer från Takomi Code, T3 Code eller VS Code",
   "d9b33fc9ec6e71e5": "Lägg till ett tema",
   "bd980445dcea2bc1": "eller importera en fil",
   "00980f2deaad3a4c": "Tema-JSON",
@@ -20173,7 +19984,6 @@
   ],
   "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
   "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "9098163f7ae06b9c": "Om Takomi Code inte öppnas igen efter omstarten öppnar du det igen.",
   "af1ffbe630449b72": ["Byt till ", ["label"]],
   "3f2a49a89d19f97d": [
     "Byt till ",
@@ -20426,7 +20236,6 @@
   "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
   "8666717172688da8": "Kontrollerar leverantörsstatus",
   "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
-  "c206d5fdb697bc81": "Leverantören är installerad men inaktiverad för nya sessioner i Takomi Code.",
   "0e32cc7d63961210": "Hittades inte",
   "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
   "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
@@ -20479,7 +20288,6 @@
   "12036a935185b94f": "Anslut en miljö för att spara inställningen.",
   "a13bf104e9658b64": "Anslut de valda utcheckningarna, eller uppdatera deras miljöer, för att återställa åsidosättningen.",
   "ccbf9b85953438d9": "Anslut miljöerna för att återställa åsidosättningarna.",
-  "66c277f4c144ab05": "Den här miljön stöder inte den här inställningen. Uppdatera servern på den.",
   "bb07d11abf370eed": "Detaljer om bakgrundspolicy",
   "0a8e9faa011e7f80": ["Återställ ", ["title"], " till standard"],
   "c0b6755ebd063022": "Återställ åsidosättning till standard",
@@ -20556,6 +20364,7 @@
   "a21b972592cbd8b3": "typografi text gråskala kantutjämning macos tunn",
   "11d55d2e33a6a8b3": "långa rader kodblock diffar filförhandsvisningar radbrytning",
   "c545435b9a68df44": "kombinera matchande repon miljöer sidofält",
+  "39194bef4bf64ce3": "dölj visa sidofält flikar pull requests ärenden användning",
   "097214df6550b5b2": "sortera projekt sidofält manuellt skapade senaste",
   "f1057208d1899124": "snooza förval tider senare i kväll i morgon nästa vecka påminn snooze",
   "79cc709a153be9b7": "användning kvot hastighetsbegränsning återställning vakna återhämta fortsätt",
@@ -20719,14 +20528,6 @@
   "f1d6eafab620f7a8": "nytt 1password valv op cli konto",
   "3ef2f40a87c9dfca": "Arkiverade trådar",
   "bdf0ae3b21ae39bf": "återställ öppna igen borttagen historik projekt",
-  "671bbeb40c37e051": "Lägg till dynamiska arbetsflöden i mobilappen",
-  "2e109cbe2e177777": "Snabb fråga om sidofältet",
-  "a8c4fb20a2f35c12": "Fixa den instabila deploy-kontrollen",
-  "d55514f06c3526dd": "Byt namn på inställningsavsnitten",
-  "5a71c832489d5820": "Snabba upp byggcachen",
-  "b069ded57ef01684": "Granska introduktionstexterna",
-  "01f591cca48d38b4": "Uppgradera redigeraren till nya API:et",
-  "10205cfa484b5416": "Ta reda på varför sidofältet hoppar när fönstret ändrar storlek i delad vy",
   "848e3a957d60d93d": "Ge värden en etikett.",
   "86b5603ea9b67297": "Ange gatewayens ursprung, till exempel https://gateway.example.ts.net:4700.",
   "95cd621651262be3": "Håll gränserna inom de visade intervallen.",
@@ -20791,9 +20592,6 @@
   "5d79960ab601b701": "Välj kortkommando",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
-  "e9b823e3c34240bf": "Takomi Code start",
-  "b1b6544a2908aef6": "Ärenden",
-  "883cb1fd1467ce6f": "Användning",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20811,18 +20609,17 @@
   "559c03ba240f117f": "Datorns server är inte ansluten än",
   "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
   "9a31dcf7a4717ebd": ["Kunde inte lägga till ”", ["name"], "”"],
-  "2105841f0f308942": "Takomi Code kunde inte läsa mappens sökväg.",
   "975137f883225ea8": "Endast mappar kan läggas till som projekt",
   "b1334089f58d4000": "Släpp filer på en tråd för att bifoga dem.",
   "ba96aa0a018ba351": "Släpp mappar för att lägga till projekt",
   "48fd5559566d388a": "Avfärda meddelandet",
   "8331636ba4228be0": [["agent"], " (delad)"],
   "c153f5c952ec25fd": [["count"], " datorer behöver uppmärksamhet"],
-  "3525064e6cf55976": ["Minnet gör agenterna långsamma på ", ["count"], " datorer"],
+  "dbf65348c52b51c2": [["count"], " datorer har ont om minne"],
   "a7bebb258ce00a08": [["count"], " datorer har nästan slut på diskutrymme"],
   "363c45212a7c270b": [["count"], " datorer är överbelastade"],
-  "847ec2ad5b53f900": "Minnet gör agenterna långsamma",
-  "4da3405f90f44f9a": ["Minnet gör agenterna långsamma på ", ["name"]],
+  "a5f1381358ff85c4": "Ont om minne",
+  "17cd422cc04c96ad": [["name"], " har ont om minne"],
   "73c1c19ec2b2398d": "Nästan slut på diskutrymme",
   "ac73cf5a2fe2e009": [["name"], " har nästan slut på diskutrymme"],
   "d931ea4a823c5243": "Datorn är överbelastad",
@@ -20856,13 +20653,15 @@
   "e2d530b6975f1016": "Stäng meddelandet om leverantörsuppdatering",
   "3cef7762c22f5fb1": "Stäng tills leverantörsstatusen ändras",
   "689aaab6a2ebc383": ["Ny tråd (", ["shortcut"], ")"],
+  "ec7b0cdfbad3781b": "Senaste sökningar",
+  "864ca44018ff0359": "Rensa sökhistorik",
   "fb3e47fd490abb12": "Rensa trådsökningen",
   "dc86c8aff6df73a3": ["Ny tråd i aktuellt projekt: Shift+klick (", ["shortcut"], ")"],
   "632c589328065f7f": "Ny tråd i aktuellt projekt: Shift+klick",
-  "d2332b6459392f0d": [
+  "0470729a34dd357e": [
     "Använder ",
     ["usage"],
-    " medan minnet gör agenterna långsamma. Att stoppa den hjälper resten."
+    " medan den här datorn har ont om minne. Att stoppa agenten hjälper resten."
   ],
   "1b5ae1eb8c0df5a5": [
     "Använder ",
@@ -21112,11 +20911,9 @@
       }
     }
   ],
-  "7fa9d8492ef6e137": "App",
   "3d9a2f6b9c114039": "Leverantörer",
   "f4baf8deafbb227d": "Överhoppad",
   "f938bb483eb3d189": "startar om sist",
-  "50d8f5416c3257c6": "uppdatera servern på den datorn",
   "4a537961b4c9ed6d": "inte ansluten",
   "b65827a0bb2842d9": "behöver uppdateras manuellt",
   "034c3b83bc55849a": ["på kanalen ", ["channel"]],
@@ -21367,13 +21164,6 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["Inte tillbaka efter ", ["minutes"], " minuter"],
   "2d7f09fb99b5c4a9": "Uppdateringen tillämpades inte",
-  "97438b6b9e188077": [
-    "Takomi Code is still on ",
-    ["current"],
-    ". Install ",
-    ["version"],
-    " again from the update button."
-  ],
   "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
   "aed147971ae54e39": "Kunde inte kopiera",
   "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
@@ -21503,7 +21293,6 @@
     }
   ],
   "982fab1ffc4881b4": [["label"], " (", ["shortcut"], ")"],
-  "c64781104746dcae": "All tillgänglig historik",
   "8b0f4fd2fc72dc41": [["start"], " till ", ["end"]],
   "40093c0b46900f0d": "Sökväg i användning",
   "5adbe01453656c71": "Användningsperiod",
@@ -21569,9 +21358,8 @@
     ]
   ],
   "19ace67a44293eba": "Användning",
-  "5fce5b793c892c28": [
-    "API-uppskattningen utesluter",
-    " ",
+  "735721dc1728e03f": [
+    "API-uppskattningen utesluter ",
     {
       "i": 1,
       "v": "v"
@@ -21663,7 +21451,6 @@
   "31d67745f32ff01e": "7 dagar",
   "034099202926ab1d": "30 dagar",
   "c641e18bae73f231": "90 dagar",
-  "3ab4f889a53e08cf": "Hela perioden",
   "ce090394867122c2": "Lämna utan att spara? Dina ändringar i filen går förlorade.",
   "b2b0196ed100a298": "Osparade ändringar",
   "e2c568e32501dd8e": "Sparad och körs",
@@ -21800,6 +21587,7 @@
       "c": "Tillbaka till körningarna"
     }
   ],
+  "7934a79b6cf5cf3e": "Tillbaka till listan",
   "783e616cb0476c17": [
     "Ett arbetsflöde knyter ihop agenter, kod, scheman och frågor till dig i en enda körning som överlever omstarter. Skriv ett under",
     " ",
@@ -21821,7 +21609,6 @@
   "3b0f1659172107e4": "Alla typer",
   "33f61ceb98a7f91d": "Äldsta först",
   "fafb84c35e1cd95d": "Nyaste först",
-  "7934a79b6cf5cf3e": "Tillbaka till listan",
   "5609160185fd6322": [
     "ställd",
     " ",
@@ -22285,5 +22072,523 @@
   "8a7fde7c3ead39fc": "Granskningsguiden är klar",
   "6d7f7e9d1c304fbf": "Granskningsguiden misslyckades",
   "3c0251c48f1b09b1": "Öppna guiden",
-  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide"
+  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide",
+  "4674823505f89562": "Agenter når HTTP MCP-servrar via T3 Code, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
+  "889c35cc22f62748": "MCP-gateway",
+  "68cb5aca87d53d1d": "beta mcp server gateway logga in oauth token claude codex anslutning proxy",
+  "f0636125267e255b": ["Kunde inte logga ut från ", ["server"]],
+  "7f29049c25857579": ["Utloggad från ", ["server"]],
+  "3945df5ce3096fc9": ["Logga ut från ", ["server"]],
+  "d7bf7c4fdd617190": "Kontrollerar dina MCP-servrar …",
+  "0b5843cf39b250c2": "Kunde inte kontrollera dina MCP-servrar",
+  "91024f68f8908901": "Inga MCP-servrar",
+  "ce3e67b64d87bb9c": "Loggar ut …",
+  "17362e8085667426": "Körs på den här datorn; agenter startar den själva.",
+  "03e5beb5c9f04c32": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit.",
+  "473f599abfbde3ca": "Inloggad. Slå på Labs → MCP-gateway så att agenter kan använda den.",
+  "541922f7002fad01": "Slå på Labs → MCP-gateway för att logga in här.",
+  "6d094f19f872ffda": "Verktyg",
+  "e9527838e38b52d1": "Avstängd i inställningarna. T3 Code har kvar inloggningen.",
+  "3c68f10b11e4853c": "Avstängd i inställningarna.",
+  "46d479d1b152442f": [["server"], " sparades"],
+  "d4a54e392cc7b9aa": [["server"], " lades till"],
+  "f59c4eab59b5c8dd": "Lägg till en MCP-server",
+  "d3262164682ff1f5": ["Redigera ", ["server"]],
+  "66436082d2f0231b": ["Lägg till ", ["server"], " i T3 Code"],
+  "8c7e8e15a62e2dea": "Hur T3 Code når den",
+  "a09e9567c6f08d66": ["T3 Code behåller inte de här inställningarna: ", ["settings"], "."],
+  "be21b2f58d2e4c60": "Rubriknamn",
+  "1894118c5ac15892": "Variabelnamn",
+  "e97d4e7821636f8b": "Sparat. Skriv för att ersätta det.",
+  "3bcdb4aa83c99ebf": "Värde",
+  "427ae6ae4b00ea39": ["Värde för rubriken ", ["name"]],
+  "9d81377ebcc1ad8c": ["Värde för ", ["name"]],
+  "305dbd9eab931373": "Ta bort rubrik",
+  "a8f1086a51ee475d": "Ta bort variabel",
+  "6c0859dc1af3b156": "Alla agenter får den från T3 Code. Agentens egen konfiguration förblir som den är.",
+  "c6441dec648218e1": "Alla agenter i den här miljön får den.",
+  "dc634d8a4725cea7": "URL",
+  "4b38d6d240fa28ea": "Argument, ett per rad",
+  "6447d18e36447191": "Rubriker",
+  "9cdd790f59a62a8e": "Miljövariabler",
+  "c9ecf66bcd100d79": "Lägg till rubrik",
+  "51084dc8b78ed141": [
+    "Skriv ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "${NAME}"
+    },
+    " för att läsa ett värde från miljöns variabler i stället för att spara det här."
+  ],
+  "27b44316eab62b46": "Lägg till server",
+  "47ad995f980033f7": "T3 Code har redan en server med det här namnet.",
+  "d5ae1220fef464ca": "Använd gemener, siffror, - och _, och börja med en bokstav.",
+  "b8f689eb90bde889": "Ange kommandot som startar servern.",
+  "5997d8db800cf069": "Ange serverns URL.",
+  "eed34bc76fe74838": "Ange en http://- eller https://-URL.",
+  "c2ac0eee8da337ef": "Ge den ett namn utan mellanslag.",
+  "25a4a012dd886310": "Det här namnet används redan ovan.",
+  "00d8e3b4b0df9b81": "Ange ett värde eller ta bort det.",
+  "5528dc2da8d80128": "Hemlig",
+  "66029954dc3532cb": "MCP-servrar",
+  "ed16b7112186fcee": "Hittade i dina agenter",
+  "50c4ca8304c74866": ["Det gick inte att ta bort ", ["server"]],
+  "e63d54d19bfab6c5": [["server"], " togs bort"],
+  "4f9386d0bebc066a": ["Mer för ", ["server"]],
+  "68175de4e6df4d1d": ["Ta bort ", ["server"], "?"],
+  "7146ffd6532f52e0": ["Redan i T3 Code. Från ", ["agents"], "."],
+  "2df577e0378886e8": ["Använder SSE, som T3 Code inte stöder. Från ", ["agents"], "."],
+  "79f1be4f3baf28e9": ["Från ", ["agents"], "."],
+  "cdbde8a55afbeccc": "Lägg till en här, eller från servrarna dina agenter använder nedan.",
+  "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
+  "e1c877654d08f0ac": "Agenterna slutar få den från T3 Code.",
+  "7d15dc75ec276b91": "Läser dina agenters konfigurationer …",
+  "14f96c8b70800339": "Det gick inte att läsa dina agenters konfigurationer",
+  "afa0931235ed3081": "Inga MCP-servrar hittades",
+  "4002187b09b9de57": "Varken Claude, Codex, Grok Build, Kiro, Antigravity eller fx anger någon i sin konfiguration.",
+  "11d647aba8edc375": "Lägg till i T3 Code",
+  "d0a704131bf21945": "verktyg tools mcp server lägg till redigera ta bort logga in logga ut oauth gateway koppling token återkalla",
+  "152ac21fae301582": "importera mcp servrar claude codex grok cursor kiro antigravity konfiguration",
+  "ca1bdac0c5379462": ["Kontrollera ", ["server"], " igen"],
+  "3813b5c58b2276b0": "Inloggad. Alla agenter når den via T3 Code.",
+  "b693502ec1a40dde": "Loggar in med OAuth. Logga in en gång så kan alla agenter använda den.",
+  "42c76af5160f47ba": "Kunde inte nå den för att kontrollera inloggning.",
+  "eda816c2b93ad4bc": "Använder rubrikerna som anges här. Alla agenter får den.",
+  "881e38e7ede78c94": "Behöver ingen inloggning. Alla agenter får den.",
+  "29dd981bf838aad1": "Bara om klienten har en",
+  "43c1f0f9ff920a00": "Klient-ID",
+  "c684ff9c409fc8c0": "Klienthemlighet",
+  "2645be659a9140fb": "Utfärdare, om det inte är serverns egen",
+  "7cdd2d273988c65d": "Tokenslutpunkt, om den inte finns på utfärdarens adress",
+  "7c9b0b2119661b39": "Ange klient-ID:t du registrerade.",
+  "b9c4c7d3dfe7987e": "Klientregistrering",
+  "8bc4b2121710b2ea": "Klientregistrering",
+  "5f35cdb6701a255d": "Automatisk",
+  "503855211a14e0ae": "Manuell",
+  "f119b08bc6441449": "Använd en klient du registrerat hos servern, för servrar som Googles som inte låter T3 Code registrera en.",
+  "86e96d05466345ab": "T3 Code registrerar själv en klient när servern loggar in med OAuth och tillåter det.",
+  "ac0e43322ffe0fa7": "Visa servrar från",
+  "a50daba49bf3deeb": "Servrar som dina agenter läser in från sina egna konfigurationer. Lägg till en i T3 Code så får alla agenter den, med en enda inloggning som T3 Code håller. Agentens egen konfiguration förblir som den är.",
+  "3a47c1420ef44a91": "Alla agenter",
+  "40444c5493b45927": "Agenten behöver den här inloggningen för att använda servern. Du slutför den i webbläsaren.",
+  "f52e87345a345e4a": [["server"], " behöver en inloggning i T3 Code"],
+  "8c543c73a3b7c3f5": "Ta bort en MCP-server",
+  "97c5edf5963a188d": "Lista MCP-servrar",
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade MCP-servrar ", ["count"], " gång"],
+        "other": ["Kontrollerade MCP-servrar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listade MCP-servrar",
+        "declined": "Avböjde att lista MCP-servrar",
+        "failed": "Kunde inte lista MCP-servrar",
+        "inProgress": "Listar MCP-servrar",
+        "other": "Listar MCP-servrar",
+        "stopped": "Slutade lista MCP-servrar"
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tog bort ", ["count"], " MCP-server"],
+        "other": ["Tog bort ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "eb9a5eca00ab1289": "Konfigurera en MCP-server",
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Konfigurerade en MCP-server",
+        "declined": "Avböjde att konfigurera en MCP-server",
+        "failed": "Kunde inte konfigurera en MCP-server",
+        "inProgress": "Konfigurerar en MCP-server",
+        "other": "Konfigurerar en MCP-server",
+        "stopped": "Slutade konfigurera en MCP-server"
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Konfigurerade ", ["count"], " MCP-server"],
+        "other": ["Konfigurerade ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Tog bort en MCP-server",
+        "declined": "Avböjde att ta bort en MCP-server",
+        "failed": "Kunde inte ta bort en MCP-server",
+        "inProgress": "Tar bort en MCP-server",
+        "other": "Tar bort en MCP-server",
+        "stopped": "Slutade ta bort en MCP-server"
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte konfigurera ", ["count"], " MCP-server"],
+        "other": ["Försökte konfigurera ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte ta bort ", ["count"], " MCP-server"],
+        "other": ["Försökte ta bort ", ["count"], " MCP-servrar"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera MCP-servrar ", ["count"], " gång"],
+        "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "0785574dbc5d3f16": [["organization"], " manages updates."],
+  "8311bf7716ee3ca1": [
+    ["organization"],
+    " manages updates. Only stable releases can be installed."
+  ],
+  "da5c6e849093995b": "Ge Takomi Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "4de409d91b9258a2": [
+    "This client requires a newer server. Update the server on ",
+    ["host"],
+    " to connect."
+  ],
+  "7133f4f1019dd6f8": [["host"], " runs an older server"],
+  "41672e9bb2217b43": ["Tunnel works, but the server on ", ["host"], " did not answer"],
+  "c132d6924be1d249": ["The server on ", ["host"], " sent an unexpected answer"],
+  "dcbbd777215648cd": ["The server on ", ["host"], " did not accept this device"],
+  "130774803ca815ca": ["The server on ", ["host"], " did not answer"],
+  "60fcb81cce2f9969": "Anslut den här enheten till internet. Takomi Code återansluter av sig själv.",
+  "ec9eb919089b3fa6": "Vänta en stund. Takomi Code försöker igen av sig själv.",
+  "b47509c99396e7e6": "Om den fortsätter att vänta, läs in igen eller starta om Takomi Code på den här enheten.",
+  "621f106afd0d9f74": ["Update the server on ", ["host"], "."],
+  "c7f231e437a939ad": "Vänta en minut. Takomi Code försöker igen av sig själv.",
+  "47d4330a301152d9": "Vänta några minuter. Takomi Code försöker igen av sig själv.",
+  "9d4e943b141a8874": ["Make sure ", ["host"], " is awake and the server is running on it."],
+  "aea7a1840d738cd1": ["Open or restart the server on ", ["host"], "."],
+  "0de1f97f07275c64": "Starta om Takomi Code på den här enheten.",
+  "87362d77c438eedb": ["Make sure the server is running on ", ["host"], "."],
+  "f460428654072287": ["Server on ", ["host"]],
+  "3c1754e828db41fa": [
+    "This address now runs a different server install (",
+    ["actual"],
+    ", not ",
+    ["expected"],
+    "). Remove this connection and add it again."
+  ],
+  "c675cddcc494e55f": ["The server on ", ["host"], " was too busy to answer."],
+  "bb200c27c23af4cf": ["Update the server on ", ["host"], " manually; it cannot update itself."],
+  "0f5224c28b939fa4": [["host"], " did not come back on a compatible server version."],
+  "553a119155f5a10e": "Var offline ett tag, så dess T3 Connect-tunnel togs bort. Starta servern på den datorn och uppdatera den till den senaste versionen för att ansluta igen.",
+  "a89ef7932800275b": "De trådarna och eventuella arkiverade trådar tas bort från Takomi Code. Leverantörssessioner behålls.",
+  "8a202e1b63a51270": "Eventuella arkiverade trådar tas bort från Takomi Code. Leverantörssessioner behålls.",
+  "3c77fc969c11b4cf": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Takomi Code igen.",
+  "2f41d4174a24fee9": [
+    "This prompt is longer than ",
+    ["maxLength"],
+    " characters, so Takomi Code did not open it."
+  ],
+  "be93367a0bffafef": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Takomi Code öppnade den inte.",
+  "6f22fa46657dce70": "Den här länken pekar på en pull request som Takomi Code inte kan läsa.",
+  "7dbf2208d55eeb27": "Den här länken pekar på ett repo som Takomi Code inte kan läsa.",
+  "54140f104e81e966": "Versionskonflikt. Prova att synkronisera klienten och servern till samma version.",
+  "8ac6496a83fa3a5e": "Använd Takomi Code i en annan app (MCP)",
+  "f75facf504d773d3": ["Reconnected on server ", ["version"], "."],
+  "bb4fbfc6229e3226": [
+    "Update the desktop apps on ",
+    ["servers"],
+    "? They will close and relaunch on those machines."
+  ],
+  "7c74c824ee5e7990": [
+    "Run `",
+    ["command"],
+    "` on ",
+    ["serverLabel"],
+    ", then restart the server with your usual options."
+  ],
+  "f45856dd8cd784c5": [
+    "Stop the server on ",
+    ["serverLabel"],
+    ", then relaunch with `",
+    ["command"],
+    "` using the same subcommand and options. This does not update an installed server command."
+  ],
+  "f8b4c67e9440f290": [
+    "Update the desktop app that runs the ",
+    ["serverLabel"],
+    "? It will close and relaunch on that machine."
+  ],
+  "4812981f4cdfba2f": "Okänd serverdistribution. Uppdatera servern manuellt på den datorn.",
+  "09077c4f2ef44c29": "Uppdatera servern manuellt via dess distribution och versionskanal.",
+  "5f92c3ba76c21c2e": "Uppdatera servern manuellt på den datorn.",
+  "6f9a3f82b21f99e5": "Det gick inte att frigöra Pi-sessionen",
+  "769ecdb330b0d8b8": "Pi-sessionen frigjordes",
+  "c6593d5094e4fadf": "Du kan fortsätta i en terminal. Ditt nästa meddelande här återansluter till sessionen och hämtar ändringarna från CLI.",
+  "51afbf28b7ff760b": "Frigör Pi-sessionen för CLI",
+  "babe8f33d090be87": [
+    ["label"],
+    " runs server ",
+    ["serverVersion"],
+    ", but this desktop is ",
+    ["appVersion"],
+    ", and that server could not accept its pairing. Restart the server on ",
+    ["label"],
+    " so it runs ",
+    ["appVersion"],
+    ", then retry."
+  ],
+  "e317ba695df45608": "Takomi Code kunde inte lägga till projektet.",
+  "ead1403d9c0ed6f7": "Takomi Code kunde inte öppna en ny tråd.",
+  "1b1006838c6db74f": "Öppna Takomi Code i skrivbordsappen för att använda förhandsvisningen i appen.",
+  "e6dc8f6b14f57d3c": [
+    "Hämta en från Använd Takomi Code i en annan app (MCP), Inställningar → Delning och åtkomst eller",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " på den här datorn."
+  ],
+  "9d1fcc14b3eb9f34": "Ange inloggningsuppgiften ovan",
+  "0e480b17336c62c6": "Skickat av Takomi Code",
+  "d92169b17cfce557": "Uppdatera servern i den här miljön för att bläddra bland pull requests.",
+  "d8fefc90120d5a3d": "Uppdatera servern i den här miljön för att bläddra bland ärenden.",
+  "67145479ea2a5fd8": "Granska Takomi-aktivitet",
+  "5f6f945bcbdb9943": "Granska",
+  "1cceda3b3798291d": "Agenten läser Takomi Codes loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
+  "c3953d82adf45ad1": ["Update the server on ", ["environment"]],
+  "5c76ca74e2b58bab": [
+    "Restart the server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "abd52abcd2cceded": "Takomi Code kunde inte bekräfta den här arbetsytan.",
+  "05403cb64c05d915": "Takomi Code Android-utgåva",
+  "35f738ce72dbdcb2": "Välkommen till Takomi Code",
+  "38b9bbc9b678e11f": [
+    "For details on upstream T3 Code usage data and how to opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "68d337e30a6b5acb": "Använd Takomi Code på Android",
+  "142739716d9e1475": "Skanna med mobilen och ladda ned Android-APK:n från utgåvan.",
+  "c3df1134cfdf9979": "Den öppnas i Takomi Code om du är ansluten till datorn den körs på.",
+  "9eac64099db20afa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Takomi Code removed ",
+          ["count"],
+          " hidden character. Read the prompt before you send it."
+        ],
+        "other": [
+          "Takomi Code removed ",
+          ["count"],
+          " hidden characters. Read the prompt before you send it."
+        ]
+      }
+    ]
+  ],
+  "1eadcf927eb10e5e": "Skaffa Takomi Code",
+  "1b33fa79abda8423": "Den här datorn kan inte klona från en länk. Uppdatera servern på den eller klona arkivet från kommandopaletten.",
+  "1719e0fe9d37c15f": "Åtkomst krävs fortfarande. Avsluta och öppna Takomi Code igen om du precis tillät det, och försök sedan importera igen.",
+  "bef5b47b7d8e0b63": "Om åtkomsten inte uppdateras efter att du har tillåtit den, avsluta och öppna Takomi Code igen och försök sedan importera igen.",
+  "53263a44169bcd77": [
+    "Let Takomi Code read ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "’s cookies"
+  ],
+  "de2e7d4692edcf58": [
+    "To import cookies from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", Takomi Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
+  "ee60a05e405c6620": "Starta om Takomi Code för att slutföra anslutningen av ditt kortkommando.",
+  "8010b7b6d04866dd": "Låt Takomi Code läsa dina skrivbordsinställningar. Du granskar eventuella ändringar här innan de sparas.",
+  "8ae4ec4e1d597aa1": "Takomi Code läser också alla filer som den här filen inkluderar.",
+  "0cf64a222dd6eca4": [
+    "Turn capture off in Takomi Code to stop it. Remove the shortcut from",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "758e29db58a21b0b": "Kvalificerad användning i Takomi Code använder ditt ChatGPT-abonnemang. Hantera din delade användning och eventuella kreditinställningar i ChatGPT.",
+  "9d3a30bdf0e7c80b": [
+    "Another t3 at ",
+    ["path"],
+    " runs first in a new terminal. Remove it to use the bundled CLI."
+  ],
+  "e432b88aa2d85b1c": "Kör det medföljande CLI:t som `t3` från valfri terminal.",
+  "f0f8e6142094b838": ["Managed by Takomi Code · v", ["version"], "."],
+  "46ce930ffa1f4a1a": "Hanteras av Takomi Code.",
+  "7aef803153f97da8": "Takomi Code laddar ned och hanterar Codex åt dig.",
+  "4de36ebaa9b56a13": "Vald av Takomi Code.",
+  "43cb154d10c058b2": "Om inloggningen inte återvänder till Takomi Code, klistra in URL:en från den sista localhost-sidan.",
+  "e1f127bf064e8f27": "Kör bara WSL-backenden. Takomi Code startar om när detta ändras.",
+  "78458688cf043425": "Låt dina andra enheter ansluta till Takomi Code via nätverket. Parkoppla enheter för att ge dem åtkomst. Takomi Code startas om.",
+  "00e21e2c14aebcd2": "Enheter som är anslutna via ditt lokala nätverk kopplas från. Befintliga tunnlar, som T3 Connect eller Tailscale HTTPS, fortsätter att fungera. Takomi Code startas om.",
+  "6e7dcced3124f8bc": "Takomi Code startar om med Windows-backenden. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen och blir tillgängliga igen när du aktiverar WSL igen.",
+  "edd204b720383ef4": "WSL-backenden stoppas. Trådar och projekt som öppnats mot WSL finns kvar säkert i distributionen, men de är inte tillgängliga i Takomi Code förrän du aktiverar WSL igen.",
+  "6a82fffd28095662": "Takomi Code startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",
+  "df4c00c445fc8923": "Takomi Code startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
+  "0fd72e0d6d60af43": "Takomi Code startar om och startar Windows-backenden igen parallellt med WSL.",
+  "983747efd021d529": "Takomi Code startar om den lokala backenden utan Tailscale Serve.",
+  "6b90d613d36345fd": "Takomi Code startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
+  "99f5613aa7c84708": ["The server there restarts and is back in about ", ["minutes"], " min."],
+  "632b2e995ab9c833": [
+    "Restarts the server there. It will be offline for about ",
+    ["minutes"],
+    " min."
+  ],
+  "3ef93b8d03e5c94d": [
+    "The server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Running agents stop when it restarts."
+  ],
+  "be8163b32894c218": "När du klickar på en länk till en pull request öppnas den i Takomi Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
+  "d2ea618442700887": "Återställ Öppna pull requests i Takomi Code till standard",
+  "7acc6c1908385018": "Öppna pull requests i Takomi Code",
+  "7dc6d65800bcbb49": "Takomi Code känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
+  "44daffe30e0978d5": [
+    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    "-",
+    "pool, tillagd under",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Enheter"
+    },
+    ". En alfaversion som kan ändras eller sluta fungera. Takomi Code installerar aldrig Simlock."
+  ],
+  "ba270405d0a32b07": "Länka en annan dator, till exempel en VPS, så att agenter här kan starta och driva trådar där.",
+  "5c259dd951c4a279": [
+    "Revoke \"Takomi Code · …\" (or \"T3 Code · …\") in ",
+    ["label"],
+    "'s Sharing & access to end the session there too."
+  ],
+  "1cbc3f7d23e2684c": "Kör agenter på den här datorn. Stäng av för att bara använda Takomi Code med fjärrmiljöer.",
+  "5d7c9d3b17d21365": "Takomi Code startar om utan att köra en server på den här datorn. Agenter och terminaler som körs här stoppas, och andra enheter kan inte längre ansluta till den här datorn. Dina projekt, din historik och dina fjärrmiljöer påverkas inte.",
+  "e72d4b3aa64de478": "Takomi Code startar om och börjar köra en server på den här datorn igen.",
+  "f058bcf864cca0a3": [
+    "We do not recommend managing multiple ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts in Takomi Code.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "More info"
+    }
+  ],
+  "7b34328112441c49": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan Takomi Code är öppen.",
+  "98e3094c05b7a9f4": "Lämna tomt för att låta Takomi Code starta servern vid behov.",
+  "5fb34ed54df725b0": "Kör `t3 connect link` på värden och starta sedan om servern där.",
+  "c12f2421a0f6fbe0": "Den här miljön kör en äldre server. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
+  "112b1382f7f075a2": [
+    "Update the server on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to manage its secret providers."
+  ],
+  "86e5897e963e1b01": "Takomi-skrivbordsuppdateringar använder endast stabila utgåvor.",
+  "1661620a9921d2e3": "Läs uppströmsprojektet T3 Codes integritetspolicy för information om användningsdata och hur du väljer bort den.",
+  "b4d1148a4a144018": "Meddelanden för beroenden, resurser och valfria verktyg som Takomi Code använder.",
+  "6a4e8f8680de011b": ["Takomi Code already uses this for \"", ["command"], "\"."],
+  "75de9c05945d10b8": "Med GNOME-tillägget för Takomi Code kan du fånga andra fönster och ta in dem i ditt utkast. Logga ut en gång efter installationen.",
+  "5d42515474ba6d94": "Med Takomi Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Takomi Code.",
+  "bbf18b629e184a6e": "Ingår i Takomi Code. Ingen nedladdning behövs.",
+  "adbed6b7e65815bc": "Släpp .json-filer från Takomi Code, T3 Code eller VS Code",
+  "9098163f7ae06b9c": "Om Takomi Code inte öppnas igen efter omstarten öppnar du det igen.",
+  "c206d5fdb697bc81": "Leverantören är installerad men inaktiverad för nya sessioner i Takomi Code.",
+  "66c277f4c144ab05": "Den här miljön stöder inte den här inställningen. Uppdatera servern på den.",
+  "e9b823e3c34240bf": "Takomi Code start",
+  "2105841f0f308942": "Takomi Code kunde inte läsa mappens sökväg.",
+  "7fa9d8492ef6e137": "App",
+  "50d8f5416c3257c6": "uppdatera servern på den datorn",
+  "97438b6b9e188077": [
+    "Takomi Code is still on ",
+    ["current"],
+    ". Install ",
+    ["version"],
+    " again from the update button."
+  ],
+  "c64781104746dcae": "All tillgänglig historik",
+  "3ab4f889a53e08cf": "Hela perioden"
 }
