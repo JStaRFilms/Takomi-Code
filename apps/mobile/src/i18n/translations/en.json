@@ -323,25 +323,6 @@
       }
     ]
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in T3 Code on each computer."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in T3 Code on each computer."
-  ],
   "1b724aa461039271": "Deny",
   "24cb27df6ff1c9fc": "Approve",
   "72291148e8383f9f": "Could not approve the device",
@@ -13319,5 +13300,51 @@
   "c121035c6f04bc95": "Sent by Takomi Code",
   "cc61c0e08d01bcfe": "All",
   "c64781104746dcae": "All available history",
-  "d520155d60de7455": "Update Takomi Code to transcribe on an environment."
+  "d520155d60de7455": "Update Takomi Code to transcribe on an environment.",
+  "dfeb121b3d5b58c6": ["Update T3 Code on ", ["environment"]],
+  "af5b12bdf2165f3d": [
+    ["environment"],
+    " runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again."
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove it in Settings → Access in T3 Code on that computer."
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove them in Settings → Access in T3 Code on that computer."
+  ],
+  "129754340233135d": "Update the environment's T3 Code server to browse issues.",
+  "e6f3e7ba99fb4039": ["This app needs a newer version of ", ["product"], " on this machine."],
+  "202218c66cf95127": "Sent by T3 Code",
+  "d2cbb145ad766048": [
+    ["device"],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove it in Settings → Access on each computer."
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove them in Settings → Access on each computer."
+  ]
 }

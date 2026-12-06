@@ -337,27 +337,6 @@
       }
     ]
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " połączyło się przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
-      }
-    ],
-    " przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
-  ],
   "1b724aa461039271": "Odmów",
   "24cb27df6ff1c9fc": "Zatwierdź",
   "72291148e8383f9f": "Nie udało się zatwierdzić urządzenia",
@@ -14542,22 +14521,24 @@
   ],
   "eb10cade809d07ee": [
     ["device"],
-    " connected through ",
+    " połączyło się przez ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access on that computer."
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp na tym komputerze."
   ],
   "79e8063f171344af": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "few": ["Połączono ", ["count"], " urządzenia"],
+        "many": ["Połączono ", ["count"], " urządzeń"],
+        "one": ["Połączono ", ["count"], " urządzenie"],
+        "other": ["Połączono ", ["count"], " urządzeń"]
       }
     ],
-    " connected through ",
+    " przez ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access on that computer."
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp na tym komputerze."
   ],
   "15abc6c48a6b3ec4": "Zaktualizuj serwer tego środowiska, aby przeglądać zgłoszenia.",
   "5f85c6e369647e3b": [
@@ -14581,5 +14562,55 @@
   "c121035c6f04bc95": "Wysłane przez Takomi Code",
   "cc61c0e08d01bcfe": "Wszystko",
   "c64781104746dcae": "Cała dostępna historia",
-  "d520155d60de7455": "Zaktualizuj Takomi Code, aby transkrybować na środowisku."
+  "d520155d60de7455": "Zaktualizuj Takomi Code, aby transkrybować na środowisku.",
+  "dfeb121b3d5b58c6": ["Zaktualizuj T3 Code na ", ["environment"]],
+  "af5b12bdf2165f3d": [
+    ["environment"],
+    " uruchamia wersję T3 Code, która nie może otwierać swoich stron localhost na tym urządzeniu. Zaktualizuj ją tam, a następnie spróbuj ponownie."
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " połączyło się przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Połączono ", ["count"], " urządzenia"],
+        "many": ["Połączono ", ["count"], " urządzeń"],
+        "one": ["Połączono ", ["count"], " urządzenie"],
+        "other": ["Połączono ", ["count"], " urządzeń"]
+      }
+    ],
+    " przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
+  ],
+  "129754340233135d": "Zaktualizuj serwer T3 Code środowiska, aby przeglądać zgłoszenia.",
+  "e6f3e7ba99fb4039": ["Ta aplikacja wymaga nowszej wersji ", ["product"], " na tej maszynie."],
+  "202218c66cf95127": "Wysłane przez T3 Code",
+  "d2cbb145ad766048": [
+    ["device"],
+    " połączyło się przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp na każdym komputerze."
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Połączono ", ["count"], " urządzenia"],
+        "many": ["Połączono ", ["count"], " urządzeń"],
+        "one": ["Połączono ", ["count"], " urządzenie"],
+        "other": ["Połączono ", ["count"], " urządzeń"]
+      }
+    ],
+    " przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp na każdym komputerze."
+  ]
 }

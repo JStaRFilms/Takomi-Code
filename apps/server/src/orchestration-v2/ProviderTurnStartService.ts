@@ -360,6 +360,11 @@ export const isProviderTurnStartRunStateMissingError = Schema.is(
 );
 
 const RESUME_PROMPT = "Continue where you left off.";
+const encodeResumeThreadReadInput = Schema.encodeSync(
+  Schema.fromJsonString(
+    Schema.Struct({ threadId: Schema.String, view: Schema.Literal("activity") }),
+  ),
+);
 
 const START_GAVE_UP_MESSAGE =
   "Takomi Code could not start this turn. Send the message again; if it keeps failing, check the server logs.";
@@ -1460,7 +1465,7 @@ export const layer: Layer.Layer<
       const continuationNote = [
         promptedContinuationOf === undefined
           ? ""
-          : `The previous turn stopped before finishing. If you need its original request or tool results, read run ${promptedContinuationOf} in the saved activity with t3_thread_read(${JSON.stringify({ threadId: run.threadId, view: "activity" })}). Check whether actions that change state already finished or are still running before repeating them.`,
+          : `The previous turn stopped before finishing. If you need its original request or tool results, read run ${promptedContinuationOf} in the saved activity with t3_thread_read(${encodeResumeThreadReadInput({ threadId: run.threadId, view: "activity" })}). Check whether actions that change state already finished or are still running before repeating them.`,
         restartCancelledWork.length === 0
           ? ""
           : restartCancelledBackgroundWorkNote(restartCancelledWork),

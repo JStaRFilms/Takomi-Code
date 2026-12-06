@@ -2003,7 +2003,7 @@ describe("EnvironmentRegistry routes", () => {
     }),
   );
 
-  it.effect("renames every route and keeps profiles and credentials", () =>
+  it.effect("renames every route and profile without changing credentials", () =>
     Effect.gen(function* () {
       const environmentId = LAN_TARGET.environmentId;
       const learnedId = `learned:${environmentId}:http://100.64.0.9:3773@${LAN_TARGET.connectionId}`;
@@ -2054,7 +2054,9 @@ describe("EnvironmentRegistry routes", () => {
           environmentId,
           (state) => state.phase === "connected",
         );
-        expect(yield* Ref.get(harness.storedProfiles)).toEqual(profiles);
+        expect(yield* Ref.get(harness.storedProfiles)).toEqual(
+          new Map([...profiles].map(([id, profile]) => [id, { ...profile, label: "Studio" }])),
+        );
         expect((yield* Ref.get(harness.storedCredentials)).get(LAN_TARGET.connectionId)).toEqual(
           BEARER_CREDENTIAL,
         );

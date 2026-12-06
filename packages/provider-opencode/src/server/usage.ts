@@ -423,8 +423,11 @@ const LEGACY_STAT_BATCH = 256;
 export const readOpenCodeUsage = Effect.fn("readOpenCodeUsage")(function* (
   root: string,
   sinceMs: number,
-  retentionCutoffMs = sinceMs,
-  options?: { readonly stateDir?: string | undefined; readonly databasePath?: string | undefined },
+  options?: {
+    readonly stateDir?: string | undefined;
+    readonly databasePath?: string | undefined;
+    readonly retentionCutoffMs?: number;
+  },
 ): Effect.fn.Return<OpenCodeUsageReadResult, never, FileSystem.FileSystem | Path.Path> {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -447,7 +450,7 @@ export const readOpenCodeUsage = Effect.fn("readOpenCodeUsage")(function* (
     records.push(record);
   };
 
-  const databasePath = options?.databasePath;
+  const { databasePath, retentionCutoffMs = sinceMs } = options ?? {};
   const cacheKey = databasePath ?? root;
   const databases = yield* (
     databasePath !== undefined
@@ -865,7 +868,10 @@ const resolveOpenCodeDataDirs = Effect.fn("resolveOpenCodeDataDirs")(function* (
 
 export type OpenCodeUsageReaderEnv = FileSystem.FileSystem | Path.Path;
 
-export const openCodeUsageReader = {
+export const openCodeUsageReader: Extract<
+  ProviderUsageReader<OpenCodeSettings, OpenCodeUsageReaderEnv>,
+  { readonly kind: "scan" }
+> = {
   kind: "scan",
   provider: "opencode",
   awaitPersisted: awaitOpenCodeUsageCachePersisted,
@@ -1019,7 +1025,8 @@ export const openCodeUsageReader = {
               }
             }
           }
-          const result = yield* readOpenCodeUsage(root, windowStartMs, retentionCutoffMs, {
+          const result = yield* readOpenCodeUsage(root, windowStartMs, {
+            retentionCutoffMs,
             stateDir,
             databasePath,
           });
@@ -1033,4 +1040,4 @@ export const openCodeUsageReader = {
       { concurrency: "unbounded" },
     );
   }),
-} satisfies ProviderUsageReader<OpenCodeSettings, OpenCodeUsageReaderEnv>;
+};

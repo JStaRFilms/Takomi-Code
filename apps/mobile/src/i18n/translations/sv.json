@@ -326,25 +326,6 @@
       }
     ]
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på varje dator."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " enhet"],
-        "other": [["count"], " enheter"]
-      }
-    ],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på varje dator."
-  ],
   "1b724aa461039271": "Neka",
   "24cb27df6ff1c9fc": "Godkänn",
   "72291148e8383f9f": "Kunde inte godkänna enheten",
@@ -13349,22 +13330,22 @@
   ],
   "eb10cade809d07ee": [
     ["device"],
-    " connected through ",
+    " anslöt via ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access on that computer."
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst på den datorn."
   ],
   "79e8063f171344af": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " enhet"],
+        "other": [["count"], " enheter"]
       }
     ],
-    " connected through ",
+    " anslöt via ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access on that computer."
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst på den datorn."
   ],
   "15abc6c48a6b3ec4": "Uppdatera miljöns server för att bläddra bland ärenden.",
   "5f85c6e369647e3b": [
@@ -13388,5 +13369,51 @@
   "c121035c6f04bc95": "Skickat av Takomi Code",
   "cc61c0e08d01bcfe": "Allt",
   "c64781104746dcae": "All tillgänglig historik",
-  "d520155d60de7455": "Uppdatera Takomi Code för att transkribera i en miljö."
+  "d520155d60de7455": "Uppdatera Takomi Code för att transkribera i en miljö.",
+  "dfeb121b3d5b58c6": ["Uppdatera T3 Code på ", ["environment"]],
+  "af5b12bdf2165f3d": [
+    ["environment"],
+    " kör en version av T3 Code som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på den datorn."
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " enhet"],
+        "other": [["count"], " enheter"]
+      }
+    ],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på den datorn."
+  ],
+  "129754340233135d": "Uppdatera miljöns T3 Code-server för att bläddra bland ärenden.",
+  "e6f3e7ba99fb4039": ["Appen behöver en nyare version av ", ["product"], " på den här datorn."],
+  "202218c66cf95127": "Skickat av T3 Code",
+  "d2cbb145ad766048": [
+    ["device"],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst på varje dator."
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " enhet"],
+        "other": [["count"], " enheter"]
+      }
+    ],
+    " anslöt via ",
+    ["product"],
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst på varje dator."
+  ]
 }

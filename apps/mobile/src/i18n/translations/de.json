@@ -334,25 +334,6 @@
     ],
     " angemeldet"
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " hat sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne es in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Gerät hat"],
-        "other": [["count"], " Geräte haben"]
-      }
-    ],
-    " sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne sie in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
-  ],
   "1b724aa461039271": "Ablehnen",
   "24cb27df6ff1c9fc": "Genehmigen",
   "72291148e8383f9f": "Das Gerät konnte nicht genehmigt werden",
@@ -13520,22 +13501,22 @@
   ],
   "eb10cade809d07ee": [
     ["device"],
-    " connected through ",
+    " hat sich über ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access on that computer."
+    " verbunden. Warst du das nicht, entferne es auf diesem Computer unter Einstellungen → Zugriff."
   ],
   "79e8063f171344af": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " Gerät hat"],
+        "other": [["count"], " Geräte haben"]
       }
     ],
-    " connected through ",
+    " sich über ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access on that computer."
+    " verbunden. Warst du das nicht, entferne sie auf diesem Computer unter Einstellungen → Zugriff."
   ],
   "15abc6c48a6b3ec4": "Aktualisiere den Server der Umgebung, um Issues zu durchsuchen.",
   "5f85c6e369647e3b": [
@@ -13559,5 +13540,56 @@
   "c121035c6f04bc95": "Von Takomi Code gesendet",
   "cc61c0e08d01bcfe": "Alle",
   "c64781104746dcae": "Gesamter verfügbarer Verlauf",
-  "d520155d60de7455": "Aktualisiere Takomi Code, um in einer Umgebung zu transkribieren."
+  "d520155d60de7455": "Aktualisiere Takomi Code, um in einer Umgebung zu transkribieren.",
+  "dfeb121b3d5b58c6": ["T3 Code auf ", ["environment"], " aktualisieren"],
+  "af5b12bdf2165f3d": [
+    "Auf ",
+    ["environment"],
+    " läuft eine T3-Code-Version, die ihre localhost-Seiten nicht auf diesem Gerät öffnen kann. Aktualisiere sie dort und versuche es dann erneut."
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " hat sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne es in T3 Code auf diesem Computer unter Einstellungen → Zugriff."
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Gerät hat"],
+        "other": [["count"], " Geräte haben"]
+      }
+    ],
+    " sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne sie in T3 Code auf diesem Computer unter Einstellungen → Zugriff."
+  ],
+  "129754340233135d": "Aktualisiere den T3-Code-Server der Umgebung, um Issues zu durchsuchen.",
+  "e6f3e7ba99fb4039": [
+    "Diese App benötigt eine neuere Version von ",
+    ["product"],
+    " auf diesem Rechner."
+  ],
+  "202218c66cf95127": "Von T3 Code gesendet",
+  "d2cbb145ad766048": [
+    ["device"],
+    " hat sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne es auf jedem Computer unter Einstellungen → Zugriff."
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Gerät hat"],
+        "other": [["count"], " Geräte haben"]
+      }
+    ],
+    " sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne sie auf jedem Computer unter Einstellungen → Zugriff."
+  ]
 }

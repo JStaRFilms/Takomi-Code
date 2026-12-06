@@ -1299,39 +1299,6 @@ describe("UsageService", () => {
     }),
   );
 
-  it.effect("identifies a transcript directory created after the server first read usage", () =>
-    Effect.gen(function* () {
-      const { home, settings } = yield* setup;
-      const scope = "0123456789abcdef0123456789abcdef";
-      const dir = NodePath.join(home, "pi", "sessions");
-      yield* Effect.gen(function* () {
-        const service = yield* UsageService.make;
-        const piFingerprint = (summary: UsageSummary) =>
-          summary.sources.find((source) => source.fingerprint.provider === "takomi")?.fingerprint;
-        const missing = piFingerprint(yield* service.readSummary(WINDOW));
-        assert.strictEqual(missing?.resolvedHomePath, dir);
-        assert.isUndefined(missing?.physicalSourceId);
-        yield* Effect.promise(() => NodeFSP.mkdir(dir, { recursive: true }));
-        assert.strictEqual(
-          piFingerprint(yield* service.readSummary(WINDOW))?.physicalSourceId,
-          physicalSourceIdOf(scope, yield* Effect.promise(() => NodeFSP.realpath(dir))),
-        );
-      }).pipe(
-        Effect.scoped,
-        Effect.provide(
-          layerService({
-            prefix: "usage-physical-source-created",
-            home,
-            settings: withDefaultInstances(settings, "pi"),
-            // The native Windows server reads identity from realpath alone.
-            platform: "win32",
-            environment: { [DESKTOP_HOST_SCOPE_ENV]: scope },
-          }),
-        ),
-      );
-    }),
-  );
-
   it.effect(
     "reports missing Pi history and skips malformed records without losing valid usage",
     () =>

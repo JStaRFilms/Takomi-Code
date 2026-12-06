@@ -210,6 +210,7 @@ export function ThreadRowsScreen() {
     environmentMachine: "laptop",
     agents: {
       instance: {
+        instanceId: "codex",
         driverKind: ProviderDriverKind.make("codex"),
         displayName: "Codex",
         showBadge: false,

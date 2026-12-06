@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@t3tools/contracts";
+import { TAKOMI_PROVIDER_IDENTITY, type UsageProviderKind } from "@t3tools/contracts";
 
 export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
   "codex",
@@ -8,6 +8,7 @@ export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
   "opencode",
   "antigravity",
   "pi",
+  "takomi",
   "muse",
 ];
 
@@ -24,5 +25,6 @@ export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
   opencode: "OpenCode",
   antigravity: "Antigravity",
   pi: "Pi",
+  takomi: TAKOMI_PROVIDER_IDENTITY.displayName,
   muse: "Muse Code",
 };

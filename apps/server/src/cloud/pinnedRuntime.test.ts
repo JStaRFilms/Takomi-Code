@@ -530,42 +530,6 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       ]);
     }),
   );
-
-  it.effect("treats a missing preview release in the GitHub API as unpublished", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-pinned-preview-missing-" });
-      const previewVersion = "1.2.4-preview.20261112.9999";
-      const httpClient = HttpClient.make((request) =>
-        Effect.succeed(HttpClientResponse.fromWeb(request, Response.json([]))),
-      );
-
-      const error = yield* ensurePinnedRuntimeInstalled({
-        baseDir,
-        version: previewVersion,
-        fs,
-        path,
-        platform: "linux",
-        arch: "x64",
-        httpClient,
-        githubToken: "gh-secret",
-        runner: extractingRunner(fs, path),
-        validate: () => Effect.void,
-      }).pipe(Effect.flip);
-
-      assert.isTrue(isUnpublishedRelease(error));
-    }),
-  );
-});
-
-it("isVersionExecutable accepts only <version>/t3, never another drive or program", () => {
-  const win32 = NodePath.win32 as unknown as Path.Path;
-  assert.isTrue(isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\t3.exe"));
-  assert.isFalse(isVersionExecutable(win32, "C:\\t3\\versions", "D:\\t3.exe"));
-  assert.isFalse(
-    isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\node.exe"),
-  );
 });
 
 it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {

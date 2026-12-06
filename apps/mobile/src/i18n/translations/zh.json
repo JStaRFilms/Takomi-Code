@@ -314,24 +314,6 @@
       }
     ]
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " 已通过 ",
-    ["product"],
-    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 台设备"]
-      }
-    ],
-    "已通过 ",
-    ["product"],
-    " 连接。如果不是你本人，请在每台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
-  ],
   "1b724aa461039271": "拒绝",
   "24cb27df6ff1c9fc": "批准",
   "72291148e8383f9f": "无法批准设备",
@@ -12377,22 +12359,21 @@
   ],
   "eb10cade809d07ee": [
     ["device"],
-    " connected through ",
+    " 已通过 ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access on that computer."
+    " 连接。如果不是你本人，请在那台电脑上前往 设置 → 访问权限 将其移除。"
   ],
   "79e8063f171344af": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "other": [["count"], " 台设备"]
       }
     ],
-    " connected through ",
+    "已通过 ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access on that computer."
+    " 连接。如果不是你本人，请在那台电脑上前往 设置 → 访问权限 将其移除。"
   ],
   "15abc6c48a6b3ec4": "请更新此环境的服务器以浏览议题。",
   "5f85c6e369647e3b": [
@@ -12416,5 +12397,49 @@
   "c121035c6f04bc95": "由 Takomi Code 发送",
   "cc61c0e08d01bcfe": "全部",
   "c64781104746dcae": "所有可用历史记录",
-  "d520155d60de7455": "更新 Takomi Code 以在环境上转写。"
+  "d520155d60de7455": "更新 Takomi Code 以在环境上转写。",
+  "dfeb121b3d5b58c6": ["请更新 ", ["environment"], " 上的 T3 Code"],
+  "af5b12bdf2165f3d": [
+    ["environment"],
+    " 运行的 T3 Code 版本无法在此设备上打开其 localhost 页面。请在那里更新后重试。"
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " 已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在那台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 台设备"]
+      }
+    ],
+    "已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在那台电脑的 T3 Code 中前往 设置 → 访问权限 将其移除。"
+  ],
+  "129754340233135d": "请更新该环境的 T3 Code 服务器以浏览 issue。",
+  "e6f3e7ba99fb4039": ["此应用需要该机器上有更新版本的 ", ["product"], "。"],
+  "202218c66cf95127": "由 T3 Code 发送",
+  "d2cbb145ad766048": [
+    ["device"],
+    " 已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在每台电脑上前往 设置 → 访问权限 将其移除。"
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 台设备"]
+      }
+    ],
+    "已通过 ",
+    ["product"],
+    " 连接。如果不是你本人，请在每台电脑上前往 设置 → 访问权限 将其移除。"
+  ]
 }

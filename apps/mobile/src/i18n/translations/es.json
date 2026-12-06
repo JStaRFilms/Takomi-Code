@@ -323,25 +323,6 @@
       }
     ]
   ],
-  "264a434905bff2fe": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T3 Code en cada ordenador."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
-      }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T3 Code en cada ordenador."
-  ],
   "1b724aa461039271": "Denegar",
   "24cb27df6ff1c9fc": "Aprobar",
   "72291148e8383f9f": "No se pudo aprobar el dispositivo",
@@ -13483,22 +13464,22 @@
   ],
   "eb10cade809d07ee": [
     ["device"],
-    " connected through ",
+    " se conectó a través de ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access on that computer."
+    ". Si no fuiste tú, quítalo en Ajustes → Acceso en ese ordenador."
   ],
   "79e8063f171344af": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": [["count"], " dispositivo se conectó"],
+        "other": [["count"], " dispositivos se conectaron"]
       }
     ],
-    " connected through ",
+    " a través de ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access on that computer."
+    ". Si no fuiste tú, quítalos en Ajustes → Acceso en ese ordenador."
   ],
   "15abc6c48a6b3ec4": "Actualiza el servidor del entorno para explorar issues.",
   "5f85c6e369647e3b": [
@@ -13522,5 +13503,55 @@
   "c121035c6f04bc95": "Enviado por Takomi Code",
   "cc61c0e08d01bcfe": "Todo",
   "c64781104746dcae": "Todo el historial disponible",
-  "d520155d60de7455": "Actualiza Takomi Code para transcribir en un entorno."
+  "d520155d60de7455": "Actualiza Takomi Code para transcribir en un entorno.",
+  "dfeb121b3d5b58c6": ["Actualiza T3 Code en ", ["environment"]],
+  "af5b12bdf2165f3d": [
+    ["environment"],
+    " ejecuta una versión de T3 Code que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
+  ],
+  "dc169b011b0738a6": [
+    ["device"],
+    " se conectó a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalo en Ajustes → Acceso en T3 Code en ese ordenador."
+  ],
+  "c8b9648b261cadc6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectó"],
+        "other": [["count"], " dispositivos se conectaron"]
+      }
+    ],
+    " a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalos en Ajustes → Acceso en T3 Code en ese ordenador."
+  ],
+  "129754340233135d": "Actualiza el servidor de T3 Code del entorno para explorar issues.",
+  "e6f3e7ba99fb4039": [
+    "Esta app necesita una versión más reciente de ",
+    ["product"],
+    " en esta máquina."
+  ],
+  "202218c66cf95127": "Enviado por T3 Code",
+  "d2cbb145ad766048": [
+    ["device"],
+    " se conectó a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalo en Ajustes → Acceso en cada ordenador."
+  ],
+  "0817657a2d49406f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectó"],
+        "other": [["count"], " dispositivos se conectaron"]
+      }
+    ],
+    " a través de ",
+    ["product"],
+    ". Si no fuiste tú, quítalos en Ajustes → Acceso en cada ordenador."
+  ]
 }
