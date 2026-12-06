@@ -31,7 +31,7 @@ export function parseMcpToolExposureMode(
 export interface McpProviderSessionTools {
   /** Enabled servers with secrets materialized, sorted by name. */
   readonly servers: ReadonlyArray<ResolvedMcpServer>;
-  /** Servers this thread can sign in to through T3, including those already using its relay. */
+  /** Servers eligible for gateway OAuth or already using the gateway relay. */
   readonly gateway?: Readonly<Record<string, "available" | "routed">>;
   /** Skill names hidden from the agent, sorted. */
   readonly disabledSkills: ReadonlyArray<string>;

@@ -1,8 +1,8 @@
-// Labs: agents reach the HTTP MCP servers T3 signed in to through T3's own endpoint,
-// /mcp/up/<name>. Provider config holds only that URL and the session's T3 bearer; T3 adds
-// the upstream's token on the last hop (McpGatewayHttp).
+// Labs: provider config holds only /mcp/up/<name> and the session's T3 bearer. The relay
+// adds the upstream's OAuth token or configured headers on the last hop (McpGatewayHttp).
 import {
   type McpHttpTransport,
+  type ProviderDriverKind,
   type ProviderInstanceId,
   type ResolvedMcpServer,
   type ThreadId,
@@ -26,14 +26,16 @@ export interface McpGatewayUpstream {
   readonly transport: McpHttpTransport;
 }
 
+type UpstreamAuth = "oauth" | "static";
+
 interface ThreadBinding {
   /** The provider session credential the routed URLs were issued with. */
   readonly credentialId: string;
   readonly providerInstanceId: ProviderInstanceId;
   /** HTTP servers the gateway may sign in to, as configured, secrets materialized. */
   readonly candidates: ReadonlyMap<string, McpGatewayUpstream>;
-  /** The subset the session was pointed at the gateway for. */
-  readonly routed: ReadonlySet<string>;
+  /** The subset the session was pointed at the gateway for, and how the relay authenticates. */
+  readonly routed: ReadonlyMap<string, UpstreamAuth>;
   /** Upstream MCP session ids each routed server issued to this credential. */
   readonly sessions: Map<string, Set<string>>;
   /** Routed servers T3 holds no usable grant for, as the relay last found. */
@@ -44,6 +46,7 @@ interface ThreadBinding {
 
 export interface McpGatewayRouteInput {
   readonly enabled: boolean;
+  readonly driver: ProviderDriverKind;
   readonly providerInstanceId: ProviderInstanceId;
   readonly threadId: ThreadId;
   readonly credentialId: string;
@@ -55,6 +58,7 @@ export interface McpGatewayRouteInput {
 
 export interface McpGatewayRoute {
   readonly upstream: McpGatewayUpstream;
+  readonly auth: UpstreamAuth;
   /** Completes when the route stops being authorized: revoked, replaced, or settings changed. */
   readonly ended: Effect.Effect<void>;
   /** False once `ended` has completed. */
@@ -70,8 +74,8 @@ export class McpGateway extends Context.Service<
   McpGateway,
   {
     /**
-     * Records the thread's upstreams and returns its tools with every server T3 holds a sign-in
-     * for pointed at the gateway. Off, or for another provider, the tools come back unchanged.
+     * Records the thread's upstreams and points signed-in servers and eligible Pi servers with
+     * configured headers at the gateway. With Labs off, the tools come back unchanged.
      */
     readonly route: (input: McpGatewayRouteInput) => Effect.Effect<McpProviderSessionTools>;
     /** A server T3 itself signs in to for this thread's gateway sessions on this provider. */
@@ -99,11 +103,6 @@ export class McpGateway extends Context.Service<
     readonly threadsOffering: (name: string) => Effect.Effect<ReadonlyArray<ThreadId>>;
   }
 >()("t3/mcp/McpGateway") {}
-
-const asUpstream = (server: ResolvedMcpServer): McpGatewayUpstream | undefined =>
-  server.transport.type === "http" && parseCredentialDestination(server.transport.url) !== undefined
-    ? { name: server.name, transport: server.transport }
-    : undefined;
 
 /**
  * With the gateway on, every server the provider keeps for itself still loses a client secret
@@ -157,20 +156,32 @@ const make = Effect.gen(function* () {
       return input.tools;
     }
     const candidates = new Map<string, McpGatewayUpstream>();
-    const routed = new Set<string>();
+    const routed = new Map<string, UpstreamAuth>();
     const servers: Array<ResolvedMcpServer> = [];
     for (const server of input.tools.servers) {
-      const upstream = asUpstream(server);
-      if (upstream === undefined) {
+      const { name, transport } = server;
+      const destination =
+        transport.type === "http" ? parseCredentialDestination(transport.url) : undefined;
+      if (transport.type !== "http" || destination === undefined) {
         servers.push(withoutConfiguredSecret(server));
         continue;
       }
-      candidates.set(server.name, upstream);
-      if (!(yield* oauth.holdsToken(server))) {
+      candidates.set(name, { name, transport });
+      if (yield* oauth.holdsToken(server)) {
+        routed.set(name, "oauth");
+      } else if (
+        input.driver === "pi" &&
+        transport.oauth === undefined &&
+        transport.headers.length > 0 &&
+        !server.expandedLaunch &&
+        !destination.search &&
+        !destination.hash
+      ) {
+        routed.set(name, "static");
+      } else {
         servers.push(withoutConfiguredSecret(server));
         continue;
       }
-      routed.add(server.name);
       servers.push({
         name: server.name,
         transport: {
@@ -230,15 +241,16 @@ const make = Effect.gen(function* () {
     if (binding === undefined) return undefined;
     // A credential the thread has since replaced reaches nothing, even while it still resolves.
     if (binding.credentialId !== scope.thread.providerSessionId) return undefined;
-    if (!binding.routed.has(name)) return undefined;
+    const auth = binding.routed.get(name);
     const target = binding.candidates.get(name);
-    if (target === undefined) return undefined;
+    if (auth === undefined || target === undefined) return undefined;
     const epoch = yield* Ref.get(policyEpoch);
     const serverEnded = yield* serverEpoch(name);
     const sessions = binding.sessions.get(name) ?? new Set<string>();
     binding.sessions.set(name, sessions);
     return {
       upstream: target,
+      auth,
       ended: Effect.raceAll([
         Deferred.await(binding.revoked),
         Deferred.await(epoch),
@@ -272,7 +284,7 @@ const make = Effect.gen(function* () {
       name: string,
     ) {
       const binding = (yield* Ref.get(bindings)).get(threadId);
-      return binding?.routed.has(name) === true && binding.signInRequired.has(name);
+      return binding?.routed.get(name) === "oauth" && binding.signInRequired.has(name);
     }),
     routes: Effect.fn("McpGateway.routes")(function* (threadId: ThreadId, name: string) {
       return (yield* Ref.get(bindings)).get(threadId)?.routed.has(name) === true;
@@ -303,12 +315,12 @@ const make = Effect.gen(function* () {
 function sameUpstreams(
   binding: ThreadBinding,
   candidates: ReadonlyMap<string, McpGatewayUpstream>,
-  routed: ReadonlySet<string>,
+  routed: ReadonlyMap<string, UpstreamAuth>,
 ) {
   if (binding.routed.size !== routed.size || binding.candidates.size !== candidates.size) {
     return false;
   }
-  for (const name of routed) if (!binding.routed.has(name)) return false;
+  for (const [name, auth] of routed) if (binding.routed.get(name) !== auth) return false;
   for (const [name, upstream] of candidates) {
     const known = binding.candidates.get(name);
     if (known === undefined || JSON.stringify(known) !== JSON.stringify(upstream)) return false;

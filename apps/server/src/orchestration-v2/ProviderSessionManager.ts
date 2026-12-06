@@ -707,11 +707,11 @@ export const layerWithOptions = (
             Effect.map((settings) => settings.mcpGatewayEnabled),
             Effect.orElseSucceed(() => false),
           );
-      /** Labs: points servers T3 signed in to at /mcp/up/<name>; anything else is unchanged. */
       const routeThroughGateway = Effect.fn("ProviderSessionManagerV2.routeThroughGateway")(
         function* (
           threadId: ThreadId,
           providerInstanceId: ProviderInstanceId,
+          driver: ProviderDriverKind,
           credential: {
             readonly providerSessionId: string;
             readonly endpoint: string;
@@ -722,6 +722,7 @@ export const layerWithOptions = (
           if (Option.isNone(mcpGateway)) return tools;
           return yield* mcpGateway.value.route({
             enabled: yield* mcpGatewayEnabled,
+            driver,
             providerInstanceId,
             threadId,
             credentialId: credential.providerSessionId,
@@ -743,6 +744,7 @@ export const layerWithOptions = (
       const prepareMcpSession = (
         threadId: ThreadId,
         providerInstanceId: ProviderInstanceId,
+        driver: ProviderDriverKind,
       ): Effect.Effect<PreparedMcpCredential> =>
         options.configureMcp === false
           ? mcpSessions
@@ -812,6 +814,7 @@ export const layerWithOptions = (
                         tools: yield* routeThroughGateway(
                           threadId,
                           providerInstanceId,
+                          driver,
                           existing,
                           tools,
                         ),
@@ -852,6 +855,7 @@ export const layerWithOptions = (
                   tools: yield* routeThroughGateway(
                     threadId,
                     providerInstanceId,
+                    driver,
                     credential.config,
                     tools,
                   ),
@@ -2165,7 +2169,11 @@ export const layerWithOptions = (
               Effect.uninterruptible,
             );
             if (attached !== undefined) {
-              const prepared = yield* prepareMcpSession(input.threadId, input.providerInstanceId);
+              const prepared = yield* prepareMcpSession(
+                input.threadId,
+                input.providerInstanceId,
+                attached.driver,
+              );
               preparedForCleanup = prepared;
               if (prepared.mcpCredentialId !== undefined) {
                 const mcpCredentialId = prepared.mcpCredentialId;
@@ -3705,6 +3713,7 @@ export const layerWithOptions = (
               const prepared = yield* prepareMcpSession(
                 input.threadId,
                 input.modelSelection.instanceId,
+                adapter.driver,
               );
               const mcpCredentialId = prepared.mcpCredentialId;
               let reservationDropped = mcpCredentialId === undefined;

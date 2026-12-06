@@ -79,14 +79,23 @@ them. An ACP agent that doesn't support URL servers gets only the command ones, 
 T3 Code signed in to through the MCP gateway. OpenCode 1.x gets
 them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code does not get these servers.
 
-Interactive sessions on the Pi driver (including Takomi) get servers signed in through the gateway
-and Streamable HTTP servers with a credential-free URL and no configured headers. For OAuth, turn
-on **Settings → Labs → MCP gateway**, then sign in under **Settings → Tools** or from the thread's
-sign-in notice. Pi receives only its own session credential for the gateway. It does not get the
-upstream headers or OAuth credentials. A server that requires a static header without gateway OAuth,
-user info in its URL, or a query string is not passed directly to Pi. The driver also skips direct
-URLs, commands and arguments that use host environment variables. For shared HTTP servers, Pi loads
+Interactive sessions on the Pi driver, including Takomi, connect directly to Streamable HTTP
+servers with a credential-free URL and no configured headers. The driver skips direct URLs,
+commands and arguments that use host environment variables. For shared HTTP servers, Pi loads
 tools, not MCP resources or prompts.
+
+Turn on **Settings → Labs → MCP gateway** to use servers that need OAuth or configured headers
+such as `Authorization` or `X-API-Key`. For OAuth, sign in under **Settings → Tools** or from the
+thread's sign-in notice. If T3 Code has an OAuth sign-in, it uses that instead of a configured
+`Authorization` header. Otherwise, the gateway can use static headers for servers without an
+OAuth client configured. Static header routes require HTTPS or plain HTTP to loopback. They do
+not accept URLs with user info, a query string, a fragment or host environment variables. The
+gateway does not follow redirects.
+
+Pi gets the gateway address and its own session credential, not the upstream headers or OAuth
+credentials. Use **Secret** in **Settings → Tools** rather than exporting a key in the server's
+environment, which Pi may inherit. If the server rejects its static headers, check those values
+in **Settings → Tools**. There's no OAuth retry or sign-in prompt for a rejected static key.
 
 Pi 0.99 or later also gets command servers that don't set environment variables. Pi interprets MCP
 environment values itself, so the driver does not pass resolved values from Tools to those commands.

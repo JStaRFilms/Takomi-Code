@@ -76,6 +76,7 @@ async function loadHooks(
 
 it("discovers and calls shared tools with separate sessions and only the gateway's bearer", async () => {
   const gateway = "http://fixture.invalid/mcp/up/mail";
+  const staticGateway = "http://fixture.invalid/mcp/up/tracker";
   const direct = "http://docs.invalid/mcp";
   let signedIn = false;
   let closed = 0;
@@ -84,14 +85,17 @@ it("discovers and calls shared tools with separate sessions and only the gateway
     runtimeMode: "approval-required",
     sharedServers: JSON.stringify([
       { name: "mail", kind: "gateway" },
+      { name: "tracker", kind: "gateway" },
       { name: "docs", kind: "http", url: direct },
       { name: "local", kind: "stdio", command: "docs-cli", args: [] },
     ]),
     sharedFetch: async (url, init) => {
-      assert.include([gateway, direct], url);
+      assert.include([gateway, staticGateway, direct], url);
       const headers = new Headers(init.headers);
-      assert.equal(headers.get("authorization"), url === gateway ? "Bearer fixture-token" : null);
+      assert.equal(headers.get("authorization"), url === direct ? null : "Bearer fixture-token");
+      assert.isNull(headers.get("x-api-key"));
       assert.equal(init.redirect, "error");
+      if (url === staticGateway) return new Response(null, { status: 502 });
       const sessionId = url === gateway ? "mail-session" : "docs-session";
       if (init.method === "DELETE") {
         assert.equal(headers.get("mcp-session-id"), sessionId);
@@ -151,7 +155,10 @@ it("discovers and calls shared tools with separate sessions and only the gateway
       { ui: { notify: (message) => notices.push(message) } },
     );
   await turn();
-  assert.deepEqual(notices, ["MCP server mail needs a sign-in."]);
+  assert.sameMembers(notices, [
+    "MCP server mail needs a sign-in.",
+    "MCP server tracker could not start.",
+  ]);
   assert.isUndefined(bridge.tools.find((tool) => tool.name === "mcp__mail__lookup"));
   signedIn = true;
   await turn();

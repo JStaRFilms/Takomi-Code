@@ -1,7 +1,7 @@
 // /mcp/up/<name>: a verbatim relay to the upstream a session was routed to (McpGateway).
 // Only the bytes pass through, never T3's schemas, so foreign payloads and SSE reach the agent
-// as the upstream sent them. The session's T3 bearer stops here; the upstream's own token is
-// added here and goes nowhere else.
+// as the upstream sent them. The session's T3 bearer stops here; the upstream's credentials
+// are added here and go nowhere else.
 import { mcpServerVariableRecord, type ThreadId } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
@@ -182,28 +182,36 @@ const makeHandler = Effect.gen(function* () {
       if (value !== undefined && isForwardedRequestHeader(header)) forwarded[header] = value;
     }
     if (sessionId !== undefined) forwarded[SESSION_HEADER] = sessionId;
-    // Header names are case-insensitive; the configured Authorization must not outlive the token.
     const configured = Object.fromEntries(
-      Object.entries(mcpServerVariableRecord(upstream.transport.headers)).filter(
-        ([header]) => header.toLowerCase() !== "authorization",
+      Object.entries(mcpServerVariableRecord(upstream.transport.headers)).flatMap(
+        ([name, value]) => {
+          const header = name.toLowerCase();
+          // Only a session id checked above may go upstream on a static route.
+          if (route.auth === "static") return header === SESSION_HEADER ? [] : [[header, value]];
+          // OAuth owns its Authorization header.
+          return header === "authorization" ? [] : [[name, value]];
+        },
       ),
     );
+    const headersToSend =
+      route.auth === "static" ? { ...forwarded, ...configured } : { ...configured, ...forwarded };
     // Scoped to this request, so an agent that hangs up cancels the upstream call too.
     const http = HttpClient.withScope(client);
-    const send = (token: string) => {
+    const send = (token?: string) => {
       let outgoing = HttpClientRequest.make(method)(upstream.transport.url).pipe(
-        HttpClientRequest.setHeaders({ ...configured, ...forwarded }),
-        HttpClientRequest.bearerToken(token),
+        HttpClientRequest.setHeaders(headersToSend),
       );
+      if (token !== undefined) outgoing = HttpClientRequest.bearerToken(outgoing, token);
       if (body !== undefined) {
         outgoing = HttpClientRequest.bodyUint8Array(
           outgoing,
           body,
-          request.headers["content-type"] ?? "application/json",
+          (route.auth === "static" ? outgoing.headers : request.headers)["content-type"] ??
+            "application/json",
         );
       }
       return http.execute(outgoing).pipe(
-        // A redirect would carry the token to an address nobody configured.
+        // A redirect would carry credentials to an address nobody configured.
         Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
         Effect.provideService(HttpClient.TracerPropagationEnabled, false),
         // Span attributes would record the upstream URL.
@@ -213,13 +221,18 @@ const makeHandler = Effect.gen(function* () {
 
     // A handshake that fails is the provider's startup failure, which its adapter shows with a
     // Sign in card (asking the gateway); a later call fails mid-turn, where only T3 can ask.
-    const handshake = body === undefined || isHandshake(body);
-    const signInRequired = Effect.sync(() => route.setSignInRequired(true)).pipe(
-      Effect.andThen(handshake ? Effect.void : notices.announce(scope.thread.threadId, name)),
-      Effect.as(
-        refuse(401, "mcp_sign_in_required", `Sign in to ${name} in T3 Code, then try again.`),
-      ),
-    );
+    const signInRequired = Effect.suspend(() => {
+      route.setSignInRequired(true);
+      return (
+        body === undefined || isHandshake(body)
+          ? Effect.void
+          : notices.announce(scope.thread.threadId, name)
+      ).pipe(
+        Effect.as(
+          refuse(401, "mcp_sign_in_required", `Sign in to ${name} in T3 Code, then try again.`),
+        ),
+      );
+    });
     /**
      * Authorization as of now, checked right before anything goes upstream: the credential still
      * resolves to this session, the route is still current, and settings still allow it.
@@ -241,18 +254,30 @@ const makeHandler = Effect.gen(function* () {
         route.ended.pipe(Effect.as(undefined)),
       );
 
-    const token = yield* whileRouted(oauth.accessToken(upstream));
-    if (token === undefined) return revokedResponse;
-    if (token.value === undefined) return yield* signInRequired;
+    let token: string | undefined;
+    if (route.auth === "oauth") {
+      const access = yield* whileRouted(oauth.accessToken(upstream));
+      if (access === undefined) return revokedResponse;
+      if (access.value === undefined) return yield* signInRequired;
+      token = access.value;
+    }
     if (!(yield* authorized)) return revokedResponse;
-    const sent = yield* whileRouted(send(token.value));
+    const sent = yield* whileRouted(send(token));
     if (sent === undefined) return revokedResponse;
     let response = sent.value;
     if (response.status === 401) {
+      if (token === undefined) {
+        // Pi treats a gateway 401 as a sign-in prompt. Static headers must be edited in Tools.
+        return refuse(
+          502,
+          "mcp_upstream_headers_rejected",
+          `${name} rejected its configured headers. Check them in Settings → Tools.`,
+        );
+      }
       // The upstream may have revoked it early: refresh once, then ask for a new sign-in.
-      const next = yield* whileRouted(oauth.accessToken(upstream, token.value));
+      const next = yield* whileRouted(oauth.accessToken(upstream, token));
       if (next === undefined) return revokedResponse;
-      if (next.value === undefined || next.value === token.value) return yield* signInRequired;
+      if (next.value === undefined || next.value === token) return yield* signInRequired;
       // Anything may have changed while the refresh waited.
       if (!(yield* authorized)) return revokedResponse;
       const retried = yield* whileRouted(send(next.value));
@@ -270,7 +295,7 @@ const makeHandler = Effect.gen(function* () {
     }
     const issued = response.headers[SESSION_HEADER];
     if (issued !== undefined && response.status < 300) route.claimSession(issued);
-    if (response.status < 300) route.setSignInRequired(false);
+    if (route.auth === "oauth" && response.status < 300) route.setSignInRequired(false);
     if (method === "DELETE" && sessionId !== undefined && response.status < 300) {
       route.dropSession(sessionId);
     }

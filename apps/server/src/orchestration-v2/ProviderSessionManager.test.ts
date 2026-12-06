@@ -2603,6 +2603,7 @@ it.effect(
       assert.deepEqual(captured?.tools?.servers, [
         {
           name: "linear",
+          expandedLaunch: true,
           transport: {
             type: "http",
             url: "https://mcp.linear.app/mcp",

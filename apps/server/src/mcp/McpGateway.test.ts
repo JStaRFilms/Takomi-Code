@@ -8,6 +8,7 @@ import {
   EnvironmentId,
   EventId,
   type OrchestrationV2DomainEvent,
+  ProviderDriverKind,
   ProviderInstanceId,
   ProviderThreadId,
   type ResolvedMcpServer,
@@ -31,6 +32,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as McpClientOAuth from "./McpClientOAuth.ts";
 import * as McpGateway from "./McpGateway.ts";
 import * as McpGatewayHttp from "./McpGatewayHttp.ts";
+import { expandEnvironmentReferences } from "./mcpEnvironmentReferences.ts";
 import type { McpThreadInvocationScope } from "./McpInvocationContext.ts";
 import * as McpSessionRegistry from "./McpSessionRegistry.ts";
 import { agentTools } from "./resolveAgentTools.ts";
@@ -206,11 +208,16 @@ const mockUpstream = Effect.acquireRelease(
 const threadA = ThreadId.make("thread-a");
 const threadB = ThreadId.make("thread-b");
 const claude = ProviderInstanceId.make("claudeAgent");
+const pi = ProviderInstanceId.make("custom-pi");
 
-const scopeOf = (threadId: ThreadId, providerSessionId: string): McpThreadInvocationScope => ({
+const scopeOf = (
+  threadId: ThreadId,
+  providerSessionId: string,
+  providerInstanceId = claude,
+): McpThreadInvocationScope => ({
   environmentId: EnvironmentId.make("environment:gateway-test"),
   requestNamespace: providerSessionId,
-  thread: { threadId, providerSessionId, providerInstanceId: claude },
+  thread: { threadId, providerSessionId, providerInstanceId },
   client: undefined,
   capabilities: new Set(),
   issuedAt: 0,
@@ -220,6 +227,7 @@ const scopeOf = (threadId: ThreadId, providerSessionId: string): McpThreadInvoca
 const sessions = new Map<string, McpThreadInvocationScope>([
   ["session-a", scopeOf(threadA, "credential-a")],
   ["session-b", scopeOf(threadB, "credential-b")],
+  ["pi-session-a", scopeOf(threadA, "pi-credential-a", pi)],
   // Still resolves, but thread A has since been given credential-a.
   ["session-a-old", scopeOf(threadA, "credential-a-old")],
 ]);
@@ -352,6 +360,7 @@ const setup = Effect.gen(function* () {
   const route = (enabled = true) =>
     gateway.route({
       enabled,
+      driver: ProviderDriverKind.make("claudeAgent"),
       providerInstanceId: claude,
       threadId: threadA,
       credentialId: "credential-a",
@@ -359,7 +368,18 @@ const setup = Effect.gen(function* () {
       authorizationHeader: "Bearer session-a",
       tools: agentTools(servers, []),
     });
-  return { upstream, services, gateway, route, logs, servers };
+  const routePi = (servers: ReadonlyArray<ResolvedMcpServer>, enabled = true) =>
+    gateway.route({
+      enabled,
+      driver: ProviderDriverKind.make("pi"),
+      providerInstanceId: pi,
+      threadId: threadA,
+      credentialId: "pi-credential-a",
+      endpoint: "http://127.0.0.1:3773/mcp",
+      authorizationHeader: "Bearer pi-session-a",
+      tools: agentTools(servers, []),
+    });
+  return { upstream, services, gateway, route, routePi, logs, servers };
 });
 
 const call = (
@@ -434,6 +454,7 @@ it.live("points every agent at the gateway while Labs is on", () =>
     // A server T3 hasn't signed in to keeps its client, but never the secret from settings.
     const unrouted = yield* gateway.route({
       enabled: true,
+      driver: ProviderDriverKind.make("claudeAgent"),
       providerInstanceId: claude,
       threadId: threadB,
       credentialId: "credential-b",
@@ -458,6 +479,7 @@ it.live("points every agent at the gateway while Labs is on", () =>
     // Nor one T3 can't relay at all, such as plain HTTP off this machine.
     const unrelayable = yield* gateway.route({
       enabled: true,
+      driver: ProviderDriverKind.make("claudeAgent"),
       providerInstanceId: claude,
       threadId: threadB,
       credentialId: "credential-b",
@@ -481,6 +503,136 @@ it.live("points every agent at the gateway while Labs is on", () =>
     assert.notInclude(JSON.stringify(unrelayable), "plain-secret");
     assert.include(JSON.stringify(unrouted), '"clientId":"mine"');
     assert.include(JSON.stringify(yield* route(false)), upstream.base);
+  }).pipe(Effect.scoped),
+);
+
+it.live("adds a static route only for eligible HTTP servers on the Pi driver with Labs on", () =>
+  Effect.gen(function* () {
+    const { gateway, routePi, upstream } = yield* setup;
+    const transport = {
+      type: "http" as const,
+      url: `${upstream.base}/mcp`,
+      headers: [{ name: "Authorization", value: "Bearer configured", sensitive: true }],
+    };
+    const servers: ReadonlyArray<ResolvedMcpServer> = [
+      { name: "static", transport },
+      { name: "direct", transport: { ...transport, headers: [] } },
+      { name: "oauth", transport: { ...transport, oauth: { clientId: "unsigned" } } },
+      { name: "query", transport: { ...transport, url: `${transport.url}?token=private` } },
+      { name: "fragment", transport: { ...transport, url: `${transport.url}#private` } },
+      {
+        name: "userinfo",
+        transport: { ...transport, url: transport.url.replace("://", "://user:password@") },
+      },
+      { name: "plain", transport: { ...transport, url: "http://mcp.example/mcp" } },
+      { name: "expanded", transport, expandedLaunch: true },
+    ];
+    const launch = yield* routePi(servers);
+    assert.deepStrictEqual(
+      Object.entries(launch.gateway ?? {}).filter(([, state]) => state === "routed"),
+      [["static", "routed"]],
+    );
+    const labsOff = yield* routePi(servers, false);
+    assert.isUndefined(labsOff.gateway);
+    assert.deepStrictEqual(
+      labsOff.servers.find(({ name }) => name === "static")?.transport,
+      transport,
+    );
+    const claudeLaunch = yield* gateway.route({
+      enabled: true,
+      driver: ProviderDriverKind.make("claudeAgent"),
+      providerInstanceId: claude,
+      threadId: threadA,
+      credentialId: "credential-a",
+      endpoint: "http://127.0.0.1:3773/mcp",
+      authorizationHeader: "Bearer session-a",
+      tools: agentTools(servers, []),
+    });
+    assert.strictEqual(claudeLaunch.gateway?.static, "available");
+    assert.deepStrictEqual(
+      claudeLaunch.servers.find(({ name }) => name === "static")?.transport,
+      transport,
+    );
+  }).pipe(Effect.scoped),
+);
+
+it.live("sends static headers only upstream and never turns their rejection into a sign-in", () =>
+  Effect.gen(function* () {
+    const { services, gateway, routePi, upstream } = yield* setup;
+    const path = "/mcp/up/tracker";
+    const bearer = "pi-session-a";
+    const tracker = {
+      name: "tracker",
+      transport: {
+        type: "http" as const,
+        url: `${upstream.base}/mcp`,
+        headers: [
+          { name: "aUtHoRiZaTiOn", value: "Bearer ${TRACKER_TOKEN}", sensitive: true },
+          { name: "X-API-Key", value: "fixture-key", sensitive: true },
+          { name: "MCP-Session-Id", value: "not-an-owned-session", sensitive: false },
+        ],
+      },
+    };
+    const { servers } = expandEnvironmentReferences([tracker], () => "static-token");
+    const tools = yield* routePi(servers);
+    assert.deepStrictEqual(tools.servers, [
+      {
+        name: "tracker",
+        transport: {
+          type: "http",
+          url: "http://127.0.0.1:3773/mcp/up/tracker",
+          headers: [{ name: "Authorization", value: `Bearer ${bearer}`, sensitive: true }],
+        },
+      },
+    ]);
+    assert.strictEqual(tools.gateway?.tracker, "routed");
+    const { handler } = yield* handlerFor(services, { enabled: true, servers: [tracker] });
+    assert.strictEqual((yield* call(handler, path, { bearer: "session-a" })).status, 404);
+    assert.strictEqual(
+      (yield* call(handler, path, { bearer, headers: { "mcp-session-id": "unknown" } })).status,
+      404,
+    );
+    assert.deepStrictEqual(upstream.hits, []);
+    const initialized = yield* call(handler, path, {
+      bearer,
+      headers: { "x-api-key": "client-supplied", cookie: "t3=session" },
+    });
+    assert.strictEqual(initialized.status, 200);
+    yield* Effect.promise(() => initialized.text());
+    assert.strictEqual(initialized.headers.get("mcp-session-id"), "upstream-session");
+    const [hit] = upstream.hits;
+    assert.strictEqual(hit?.headers.authorization, "Bearer static-token");
+    assert.strictEqual(hit?.headers["x-api-key"], "fixture-key");
+    assert.isUndefined(hit?.headers["mcp-session-id"]);
+    assert.isUndefined(hit?.headers.cookie);
+    assert.notInclude(JSON.stringify(upstream.hits), bearer);
+
+    written.length = 0;
+    upstream.refused.add("static-token");
+    for (const init of [
+      { bearer },
+      { bearer, body: rpc("tools/call"), headers: { "mcp-session-id": "upstream-session" } },
+    ]) {
+      const denied = yield* call(handler, path, init);
+      assert.strictEqual(denied.status, 502);
+      assert.isNull(denied.headers.get("www-authenticate"));
+      assert.deepInclude(yield* Effect.promise(() => denied.json()), {
+        error: "mcp_upstream_headers_rejected",
+      });
+    }
+    assert.strictEqual(upstream.hits[2]?.headers["mcp-session-id"], "upstream-session");
+    assert.lengthOf(upstream.hits, 3);
+    assert.deepStrictEqual(written, []);
+    assert.isFalse(yield* gateway.signInRequired(threadA, tracker.name));
+
+    const { handler: changed } = yield* handlerFor(services, {
+      enabled: true,
+      servers: [{ ...tracker, transport: { ...tracker.transport, headers: [] } }],
+    });
+    assert.strictEqual((yield* call(changed, path, { bearer })).status, 404);
+    yield* gateway.revokeCredential("pi-credential-a");
+    assert.strictEqual((yield* call(handler, path, { bearer })).status, 404);
+    assert.lengthOf(upstream.hits, 3);
   }).pipe(Effect.scoped),
 );
 
@@ -656,32 +808,34 @@ it.live("cancels the upstream call when the agent hangs up", () =>
   }).pipe(Effect.scoped),
 );
 
-it.live("never follows an upstream redirect with the token", () =>
-  Effect.gen(function* () {
-    const { services, gateway, upstream } = yield* setup;
-    const moved: ResolvedMcpServer = {
-      name: "moved",
-      transport: { type: "http", url: `${upstream.base}/moved`, headers: [] },
-    };
-    yield* signIn(moved).pipe(Effect.provide(services));
-    yield* gateway.route({
-      enabled: true,
-      providerInstanceId: claude,
-      threadId: threadA,
-      credentialId: "credential-a",
-      endpoint: "http://127.0.0.1:3773/mcp",
-      authorizationHeader: "Bearer session-a",
-      tools: agentTools([moved], []),
-    });
-    const { handler } = yield* handlerFor(services, { enabled: true, servers: [moved] });
-    const response = yield* call(handler, "/mcp/up/moved", { bearer: "session-a" });
-    assert.strictEqual(response.status, 502);
-    assert.isNull(response.headers.get("location"));
-    assert.deepStrictEqual(
-      upstream.hits.map((entry) => entry.path),
-      ["/moved"],
-    );
-  }).pipe(Effect.scoped),
+it.live.each(["oauth", "static"] as const)(
+  "never follows an upstream redirect with %s credentials",
+  (auth) =>
+    Effect.gen(function* () {
+      const { services, routePi, upstream } = yield* setup;
+      const moved: ResolvedMcpServer = {
+        name: "moved",
+        transport: {
+          type: "http",
+          url: `${upstream.base}/moved`,
+          headers: [{ name: "Authorization", value: "Bearer configured", sensitive: true }],
+        },
+      };
+      if (auth === "oauth") yield* signIn(moved).pipe(Effect.provide(services));
+      yield* routePi([moved]);
+      const { handler } = yield* handlerFor(services, { enabled: true, servers: [moved] });
+      const response = yield* call(handler, "/mcp/up/moved", { bearer: "pi-session-a" });
+      assert.strictEqual(response.status, 502);
+      assert.isNull(response.headers.get("location"));
+      assert.deepStrictEqual(
+        upstream.hits.map((entry) => entry.path),
+        ["/moved"],
+      );
+      assert.strictEqual(
+        upstream.hits[0]?.headers.authorization,
+        auth === "oauth" ? "Bearer first" : "Bearer configured",
+      );
+    }).pipe(Effect.scoped),
 );
 
 it.live("ends routes and dispatches already waiting when the thread's route goes away", () =>
