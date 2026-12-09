@@ -186,6 +186,10 @@
       "entry": ["graphql.config.ts"],
       "ignoreIssues": { "**/*.graphql.ts": ["exports", "types", "namespaceMembers"] },
     },
+    "packages/provider-pi": {
+      "includeEntryExports": true,
+      "entry": ["src/testFixtures/*.mjs"],
+    },
     "packages/source-control-github": {
       // graphqlgen reads its config; the generated operations export every selection's class.
       "entry": ["graphql.config.ts", "scripts/measure-pr-preview.ts"],

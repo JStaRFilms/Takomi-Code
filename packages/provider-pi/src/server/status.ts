@@ -677,14 +677,14 @@ export const checkPiProviderStatus = Effect.fn("checkPiProviderStatus")(function
   };
 });
 
-export const PI_RESOURCE_DISCOVERY_DEADLINE = Duration.seconds(15);
+const PI_RESOURCE_DISCOVERY_DEADLINE = Duration.seconds(15);
 
 export type PiResourceDiscoveryResult =
   | { readonly status: "available"; readonly resources: PiDiscoveredResources }
   | { readonly status: "unavailable"; readonly reason: "deadline" | "failed" };
 
 /** Discover project resources without publishing host paths in the machine snapshot. */
-export function discoverPiResources(
+function discoverPiResources(
   settings: PiSettings,
   cwd: string,
   environment: NodeJS.ProcessEnv,

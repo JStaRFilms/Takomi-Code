@@ -135,8 +135,8 @@ const DEFAULT_MAX_RETAINED_INACTIVE_SESSIONS = 128;
 const MAX_PENDING_TERMINAL_METADATA_CHANGES = 256;
 const DEFAULT_OPEN_COLS = 120;
 const DEFAULT_OPEN_ROWS = 30;
-export const TERMINAL_SNAPSHOT_RACE_ITEM_LIMIT = 256;
-export const TERMINAL_SNAPSHOT_RACE_BYTE_LIMIT = 2 * 1024 * 1024;
+const TERMINAL_SNAPSHOT_RACE_ITEM_LIMIT = 256;
+const TERMINAL_SNAPSHOT_RACE_BYTE_LIMIT = 2 * 1024 * 1024;
 // The tmux/screen/Zellij keys name the multiplexer pane that launched the server,
 // so inheriting them points multiplexer-aware tools at that unrelated pane.
 const TERMINAL_ENV_BLOCKLIST = new Set([

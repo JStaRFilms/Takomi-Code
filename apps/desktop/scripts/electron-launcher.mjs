@@ -13,8 +13,8 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
 const devBundleIdSuffix = NodePath.basename(repoRoot)
   .toLowerCase()
   .replaceAll(/[^a-z0-9]+/g, "");
-export const APP_DISPLAY_NAME = isDevelopment ? "Takomi Code (Dev)" : "Takomi Code (Alpha)";
-export const APP_BUNDLE_ID = isDevelopment
+const APP_DISPLAY_NAME = isDevelopment ? "Takomi Code (Dev)" : "Takomi Code (Alpha)";
+const APP_BUNDLE_ID = isDevelopment
   ? `com.jstarfilms.takomicode.dev.${devBundleIdSuffix || "local"}`
   : "com.jstarfilms.takomicode";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["takomi-code-dev"] : ["takomi-code"];

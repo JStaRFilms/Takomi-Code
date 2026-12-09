@@ -10,10 +10,10 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { parse as parseYaml } from "yaml";
 
-export const MAX_PI_DISCOVERED_RESOURCES = 256;
-export const MAX_PI_RESOURCE_METADATA_FILES = 64;
+const MAX_PI_DISCOVERED_RESOURCES = 256;
+const MAX_PI_RESOURCE_METADATA_FILES = 64;
 export const MAX_PI_RESOURCE_FILE_BYTES = 64 * 1024;
-export const MAX_PI_RESOURCE_METADATA_BYTES = 512 * 1024;
+const MAX_PI_RESOURCE_METADATA_BYTES = 512 * 1024;
 const MAX_METADATA_CHARS = 4_096;
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const UnknownFromJsonString = Schema.fromJsonString(Schema.Unknown);
@@ -205,7 +205,7 @@ function parseFrontmatter(contents: string): Record<string, unknown> | undefined
 }
 
 /** Stat, open, and read no more than the caller's explicit byte limit. */
-export const readPiResourceFileBounded = Effect.fn("readPiResourceFileBounded")(function* (
+const readPiResourceFileBounded = Effect.fn("readPiResourceFileBounded")(function* (
   resourcePath: string,
   maxBytes = MAX_PI_RESOURCE_FILE_BYTES,
 ): Effect.fn.Return<string | undefined, never, FileSystem.FileSystem> {

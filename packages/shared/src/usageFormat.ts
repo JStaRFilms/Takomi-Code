@@ -180,7 +180,7 @@ export function enumerateDays(sinceDay: string, untilDay: string): readonly stri
   return days;
 }
 
-export const ALL_TIME_START_DAY = UsageDay.make("1970-01-01");
+const ALL_TIME_START_DAY = UsageDay.make("1970-01-01");
 
 /** Monthly chart cells keep an all-time view from plotting thousands of daily points. */
 export function aggregateUsageMonths(daily: readonly DailyTotals[]): readonly DailyTotals[] {

@@ -262,8 +262,6 @@ export const syncPiSessionUpdates = Effect.fn("PiSessionSync.syncPiSessionUpdate
   return { added: unseen.length };
 });
 
-export { readResumeSessionFile };
-
 /**
  * The bound Pi session file for a thread, or null when the thread is not
  * continuing a CLI session. Pure over the directory binding so handlers and

@@ -128,50 +128,48 @@ function sameFileObject(
 }
 
 /** Resolve a catalog handle to its verified live session file. No thread checks. */
-export const resolvePiSessionRecord = Effect.fn("PiSessionAttach.resolvePiSessionRecord")(
-  function* (
-    input: PiSessionRecordContext,
-  ): Effect.fn.Return<ResolvedPiSessionRecord, PiSessionCatalogError, never> {
-    const now = yield* Clock.currentTimeMillis;
-    if (input.expiresAt <= now) {
-      return yield* fail("invalid_cursor", "The Pi session catalog generation has expired.");
-    }
-    yield* validatePiSessionProvider(input.serverSettings, input.providerInstanceId);
-    const lifecycleBinding = binding(input);
-    const record = yield* Effect.try({
-      try: () => input.lifecycle.resolveSessionHandle(input.handle, lifecycleBinding, now),
-      catch: () => catalogError("invalid_cursor", "The Pi session handle is stale or invalid."),
-    });
-    const inspection = yield* Effect.scoped(
-      Effect.gen(function* () {
-        const signal = yield* Effect.abortSignal;
-        return yield* Effect.tryPromise({
-          try: () => inspectPiSessionFile({ file: record.nativeFile }, { signal }),
-          catch: sourceError,
-        });
-      }),
+const resolvePiSessionRecord = Effect.fn("PiSessionAttach.resolvePiSessionRecord")(function* (
+  input: PiSessionRecordContext,
+): Effect.fn.Return<ResolvedPiSessionRecord, PiSessionCatalogError, never> {
+  const now = yield* Clock.currentTimeMillis;
+  if (input.expiresAt <= now) {
+    return yield* fail("invalid_cursor", "The Pi session catalog generation has expired.");
+  }
+  yield* validatePiSessionProvider(input.serverSettings, input.providerInstanceId);
+  const lifecycleBinding = binding(input);
+  const record = yield* Effect.try({
+    try: () => input.lifecycle.resolveSessionHandle(input.handle, lifecycleBinding, now),
+    catch: () => catalogError("invalid_cursor", "The Pi session handle is stale or invalid."),
+  });
+  const inspection = yield* Effect.scoped(
+    Effect.gen(function* () {
+      const signal = yield* Effect.abortSignal;
+      return yield* Effect.tryPromise({
+        try: () => inspectPiSessionFile({ file: record.nativeFile }, { signal }),
+        catch: sourceError,
+      });
+    }),
+  );
+  if (!sameFileObject(inspection, record.fileIdentity)) {
+    return yield* fail(
+      "invalid_cursor",
+      "The Pi session file changed. List Pi sessions again and retry.",
     );
-    if (!sameFileObject(inspection, record.fileIdentity)) {
-      return yield* fail(
-        "invalid_cursor",
-        "The Pi session file changed. List Pi sessions again and retry.",
-      );
-    }
-    if (inspection.headerId !== record.nativeSessionId) {
-      return yield* fail(
-        "invalid_cursor",
-        "The Pi session file changed. List Pi sessions again and retry.",
-      );
-    }
-    if (inspection.headerVersion !== 3) {
-      return yield* fail("unavailable", "This Pi session format cannot be continued in T3.");
-    }
-    if (inspection.headerCwdRealpath !== input.workspaceCanonicalPath) {
-      return yield* fail("security_rejected", "The Pi session belongs to another workspace.");
-    }
-    return { record, inspection };
-  },
-);
+  }
+  if (inspection.headerId !== record.nativeSessionId) {
+    return yield* fail(
+      "invalid_cursor",
+      "The Pi session file changed. List Pi sessions again and retry.",
+    );
+  }
+  if (inspection.headerVersion !== 3) {
+    return yield* fail("unavailable", "This Pi session format cannot be continued in T3.");
+  }
+  if (inspection.headerCwdRealpath !== input.workspaceCanonicalPath) {
+    return yield* fail("security_rejected", "The Pi session belongs to another workspace.");
+  }
+  return { record, inspection };
+});
 
 export interface PiSessionPreviewResolution {
   readonly messages: ReadonlyArray<{

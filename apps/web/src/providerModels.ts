@@ -5,7 +5,6 @@ import {
   ProviderDriverKind,
   type ModelCapabilities,
   type ProviderInstanceId,
-  type RuntimeMode,
   type ServerProvider,
   type ServerProviderModel,
 } from "@t3tools/contracts";
@@ -76,30 +75,6 @@ function getProviderSnapshot(
   const defaultInstanceId = defaultInstanceIdForDriver(provider as ProviderDriverKind);
   return providers.find((candidate) => candidate.instanceId === defaultInstanceId);
 }
-
-export function getProviderRuntimeModes(
-  providers: ReadonlyArray<ServerProvider>,
-  provider: ProviderDriverKind | ProviderInstanceId,
-): ReadonlyArray<RuntimeMode> {
-  const snapshot = getProviderSnapshot(providers, provider);
-  return (
-    snapshot?.capabilities?.runtimeModes ?? snapshot?.supportedRuntimeModes ?? runtimeModeFallback
-  );
-}
-
-export function normalizeProviderRuntimeMode(
-  runtimeMode: RuntimeMode,
-  supportedModes: ReadonlyArray<RuntimeMode>,
-): RuntimeMode {
-  return supportedModes.includes(runtimeMode) ? runtimeMode : (supportedModes[0] ?? runtimeMode);
-}
-
-const runtimeModeFallback: ReadonlyArray<RuntimeMode> = [
-  "approval-required",
-  "auto-accept-edits",
-  "auto",
-  "full-access",
-];
 
 // Resolve an instance selection to the correlated live driver. If the
 // instance is absent, fall back to a live enabled provider instead of
