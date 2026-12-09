@@ -7,7 +7,11 @@ import * as NodeVM from "node:vm";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
 
-import { PI_T3_MCP_EXTENSION_SOURCE, PI_T3_SERVICE_TIER_COMMAND } from "./mcpExtensionSource.ts";
+import {
+  PI_T3_MCP_EXTENSION_SOURCE,
+  PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX,
+  PI_T3_SERVICE_TIER_COMMAND,
+} from "./mcpExtensionSource.ts";
 import { loadMcpBridge } from "./mcpBridge.testkit.ts";
 
 type RequestHook = (
@@ -866,5 +870,114 @@ describe("Pi skill references", () => {
     ]) {
       assert.isUndefined(await hook({ text }, { ui: { notify: assert.fail } }));
     }
+  });
+});
+
+describe("Pi provider limit telemetry", () => {
+  it("forwards rate-limit reset headers on 429 and exhausted responses, ignoring normal 200s", async () => {
+    const handlers = await loadHooks();
+    const afterResponse = handlers.get("after_provider_response") as (
+      event: { status: number; headers: Record<string, string> },
+      ctx: { ui: { notify: (message: string, level: string) => void } },
+    ) => void;
+    assert.isDefined(afterResponse);
+    const notices: Array<string> = [];
+    const ctx = { ui: { notify: (message: string) => notices.push(message) } };
+
+    // Normal 200 with non-exhausted headers produces no signal.
+    afterResponse(
+      {
+        status: 200,
+        headers: {
+          "x-ratelimit-reset-requests": "1m30s",
+          "x-codex-primary-used-percent": "40",
+          "x-codex-primary-reset-at": "1900000000",
+        },
+      },
+      ctx,
+    );
+    assert.equal(notices.length, 0);
+
+    // 429 with Retry-After and Anthropic reset header forwards the future reset time.
+    afterResponse(
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "120",
+          "anthropic-ratelimit-unified-reset": "1900000000",
+        },
+      },
+      ctx,
+    );
+    assert.equal(notices.length, 1);
+    assert.isTrue(notices[0]!.startsWith(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX));
+    assert.deepEqual(JSON.parse(notices[0]!.slice(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX.length)), {
+      resetAt: "2030-03-17T17:46:40.000Z",
+    });
+
+    // 200 SSE response with exhausted Codex window headers forwards the latest exhausted reset.
+    notices.length = 0;
+    afterResponse(
+      {
+        status: 200,
+        headers: {
+          "x-codex-primary-used-percent": "100",
+          "x-codex-primary-reset-at": "1900000100",
+          "x-codex-secondary-used-percent": "100",
+          "x-codex-secondary-reset-at": "1900000500",
+        },
+      },
+      ctx,
+    );
+    assert.equal(notices.length, 1);
+    assert.deepEqual(JSON.parse(notices[0]!.slice(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX.length)), {
+      resetAt: "2030-03-17T17:55:00.000Z",
+    });
+  });
+
+  it("forwards sanitized error codes and reset timestamps from raw stream error events", async () => {
+    const handlers = await loadHooks();
+    const onStream = handlers.get("provider_stream_event") as (
+      event: { data: unknown },
+      ctx: { ui: { notify: (message: string, level: string) => void } },
+    ) => void;
+    assert.isDefined(onStream);
+    const notices: Array<string> = [];
+    const ctx = { ui: { notify: (message: string) => notices.push(message) } };
+
+    // Normal deltas and allowed rate-limit events stay silent.
+    onStream({ data: { type: "response.output_text.delta", delta: "hi" } }, ctx);
+    onStream(
+      {
+        data: {
+          type: "rate_limit_event",
+          rate_limit_info: { status: "allowed", resetsAt: 1_900_000_000 },
+        },
+      },
+      ctx,
+    );
+    assert.equal(notices.length, 0);
+
+    // response.failed carries structured code and resets_at before Pi's formatter strips them.
+    onStream(
+      {
+        data: {
+          type: "response.failed",
+          response: {
+            error: {
+              code: "subscription_sharing_usage_limit_exceeded",
+              resets_at: 1_900_000_200,
+              message: "The ChatGPT user has reached their Subscription Sharing usage limit.",
+            },
+          },
+        },
+      },
+      ctx,
+    );
+    assert.equal(notices.length, 1);
+    assert.deepEqual(JSON.parse(notices[0]!.slice(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX.length)), {
+      code: "subscription_sharing_usage_limit_exceeded",
+      resetAt: "2030-03-17T17:50:00.000Z",
+    });
   });
 });

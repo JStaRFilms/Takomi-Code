@@ -10,6 +10,7 @@ export const T3_MCP_BEARER_ENV = "T3_MCP_BEARER_TOKEN";
 export const T3_PI_RUNTIME_MODE_ENV = "T3_PI_RUNTIME_MODE";
 export const T3_PI_MCP_EXTENSION_PATH_ENV = "T3_PI_MCP_EXTENSION_PATH";
 export const PI_T3_SERVICE_TIER_COMMAND = "t3-service-tier";
+export const PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX = "[t3-pi-provider-limit:v1] ";
 
 // These tools trigger file-change approvals, bypassed by Auto-accept edits.
 export const PI_FILE_CHANGE_TOOLS = ["edit", "write"] as const;
@@ -30,6 +31,7 @@ const EXTENSION_PATH_ENV = ${JSON.stringify(T3_PI_MCP_EXTENSION_PATH_ENV)};
 const ORCHESTRATION_INSTRUCTIONS = ${JSON.stringify(T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim())};
 const PULL_REQUEST_LINKING_INSTRUCTIONS = ${JSON.stringify(PULL_REQUEST_LINKING_INSTRUCTIONS)};
 const SERVICE_TIER_COMMAND = ${JSON.stringify(PI_T3_SERVICE_TIER_COMMAND)};
+const PROVIDER_LIMIT_NOTIFY_PREFIX = ${JSON.stringify(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX)};
 const PROTOCOL = "2025-06-18";
 const READ_ONLY_TOOLS = new Set(["read", "grep", "find", "ls"]);
 const FILE_CHANGE_TOOLS = new Set(${JSON.stringify(PI_FILE_CHANGE_TOOLS)});
@@ -474,6 +476,167 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
       changed = true;
     }
     if (changed) return replacement;
+  });
+
+  // Pi's error formatter drops response headers and raw streamed error payloads when status is absent.
+  // Forward only sanitized rate-limit reset times and error codes to T3's adapter.
+  const parseTimestampMs = (raw: unknown): number | undefined => {
+    if (typeof raw === "number") {
+      if (!Number.isFinite(raw) || raw <= 0) return undefined;
+      return raw < 1e12 ? raw * 1_000 : raw;
+    }
+    if (typeof raw !== "string") return undefined;
+    const trimmed = raw.trim();
+    if (trimmed.length === 0) return undefined;
+    if (/^\\d+(?:\\.\\d+)?$/.test(trimmed)) {
+      const value = Number(trimmed);
+      if (!Number.isFinite(value) || value <= 0) return undefined;
+      return value < 1e12 ? value * 1_000 : value;
+    }
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  };
+  const parseDurationMs = (raw: string): number | undefined => {
+    const trimmed = raw.trim();
+    if (!/^(?:\\d+(?:\\.\\d+)?(?:ms|s|m|h|d))+$/i.test(trimmed)) return undefined;
+    let total = 0;
+    for (const match of trimmed.matchAll(/(\\d+(?:\\.\\d+)?)(ms|s|m|h|d)/gi)) {
+      const amount = Number(match[1]);
+      const unit = (match[2] ?? "").toLowerCase();
+      if (!Number.isFinite(amount)) return undefined;
+      total +=
+        unit === "ms"
+          ? amount
+          : unit === "s"
+            ? amount * 1_000
+            : unit === "m"
+              ? amount * 60_000
+              : unit === "h"
+                ? amount * 3_600_000
+                : amount * 86_400_000;
+    }
+    return total > 0 ? total : undefined;
+  };
+  const parseRetryAfterAtMs = (raw: unknown, now: number): number | undefined => {
+    if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? now + raw * 1_000 : undefined;
+    if (typeof raw !== "string") return undefined;
+    const trimmed = raw.trim();
+    if (trimmed.length === 0) return undefined;
+    if (/^\\d+(?:\\.\\d+)?$/.test(trimmed)) {
+      const seconds = Number(trimmed);
+      return Number.isFinite(seconds) && seconds > 0 ? now + seconds * 1_000 : undefined;
+    }
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed) && parsed > now ? parsed : undefined;
+  };
+  const extractResponseLimitSignal = (
+    status: unknown,
+    rawHeaders: unknown,
+    now: number,
+  ): { readonly resetAt: string } | undefined => {
+    if (typeof rawHeaders !== "object" || rawHeaders === null) return undefined;
+    const headers = new Map<string, string>();
+    for (const [key, value] of Object.entries(rawHeaders as Record<string, unknown>)) {
+      if (typeof value === "string" && value.trim().length > 0) headers.set(key.toLowerCase(), value.trim());
+    }
+    const candidates: number[] = [];
+    const pushFuture = (ms: number | undefined) => {
+      if (ms !== undefined && Number.isFinite(ms) && ms > now) candidates.push(ms);
+    };
+    const codexExhausted: number[] = [];
+    let sawCodexPercent = false;
+    for (const prefix of ["x-codex-primary", "x-codex-secondary"]) {
+      const pctRaw = headers.get(prefix + "-used-percent");
+      const resetRaw = headers.get(prefix + "-reset-at");
+      if (pctRaw !== undefined) {
+        sawCodexPercent = true;
+        const pct = Number(pctRaw);
+        if (Number.isFinite(pct) && pct >= 100) {
+          const ms = parseTimestampMs(resetRaw);
+          if (ms !== undefined && ms > now) codexExhausted.push(ms);
+        }
+      }
+    }
+    if (codexExhausted.length > 0) pushFuture(Math.max(...codexExhausted));
+    const unifiedStatus = headers.get("anthropic-ratelimit-unified-status")?.toLowerCase();
+    if (unifiedStatus === "rejected" || status === 429) {
+      pushFuture(parseTimestampMs(headers.get("anthropic-ratelimit-unified-reset")));
+    }
+    if (status === 429) {
+      const retryAfterMsRaw = headers.get("retry-after-ms");
+      if (retryAfterMsRaw !== undefined && /^\\d+(?:\\.\\d+)?$/.test(retryAfterMsRaw)) {
+        const ms = Number(retryAfterMsRaw);
+        if (Number.isFinite(ms) && ms > 0) pushFuture(now + ms);
+      }
+      pushFuture(parseRetryAfterAtMs(headers.get("retry-after"), now));
+      if (!sawCodexPercent) {
+        pushFuture(parseTimestampMs(headers.get("x-codex-primary-reset-at")));
+        pushFuture(parseTimestampMs(headers.get("x-codex-secondary-reset-at")));
+      }
+      pushFuture(parseTimestampMs(headers.get("x-ratelimit-reset")));
+      for (const name of ["x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"]) {
+        const raw = headers.get(name);
+        const ms = raw === undefined ? undefined : parseDurationMs(raw) ?? parseTimestampMs(raw);
+        if (ms !== undefined) pushFuture(ms > 1e11 ? ms : now + ms);
+      }
+    }
+    if (candidates.length === 0) return undefined;
+    return { resetAt: new Date(Math.max(...candidates)).toISOString() };
+  };
+  const extractStreamLimitSignal = (
+    data: unknown,
+    now: number,
+  ): { readonly code?: string; readonly resetAt?: string } | undefined => {
+    if (typeof data !== "object" || data === null) return undefined;
+    const record = data as Record<string, unknown>;
+    const type = record.type;
+    if (type !== "error" && type !== "response.failed" && type !== "rate_limit_event") return undefined;
+    let target: Record<string, unknown> | undefined;
+    if (type === "response.failed") {
+      const response = typeof record.response === "object" && record.response !== null
+        ? (record.response as Record<string, unknown>)
+        : undefined;
+      const nested = response?.error ?? record.error ?? record;
+      target = typeof nested === "object" && nested !== null ? (nested as Record<string, unknown>) : undefined;
+    } else if (type === "error") {
+      const nested = record.error ?? record;
+      target = typeof nested === "object" && nested !== null ? (nested as Record<string, unknown>) : undefined;
+    } else {
+      const nested = record.rate_limit_info ?? record;
+      if (typeof nested !== "object" || nested === null) return undefined;
+      const info = nested as Record<string, unknown>;
+      if (typeof info.status === "string" && info.status !== "rejected") return undefined;
+      target = info;
+    }
+    if (target === undefined) return undefined;
+    const rawCode = target.code;
+    const code =
+      typeof rawCode === "string" && /^[a-z0-9_.-]{1,128}$/i.test(rawCode) ? rawCode : undefined;
+    const resetMs =
+      parseTimestampMs(target.resets_at ?? target.resetsAt ?? target.reset_at ?? target.resetAt) ??
+      parseRetryAfterAtMs(
+        target.resets_in_seconds ?? target.resetsInSeconds ?? target.retry_after ?? target.retryAfter,
+        now,
+      ) ??
+      (() => {
+        const msRaw = target.retry_after_ms ?? target.retryAfterMs;
+        const ms = typeof msRaw === "number" ? msRaw : typeof msRaw === "string" ? Number(msRaw) : Number.NaN;
+        return Number.isFinite(ms) && ms > 0 ? now + ms : undefined;
+      })();
+    const resetAt = resetMs !== undefined && resetMs > now ? new Date(resetMs).toISOString() : undefined;
+    if (code === undefined && resetAt === undefined) return undefined;
+    return {
+      ...(code === undefined ? {} : { code }),
+      ...(resetAt === undefined ? {} : { resetAt }),
+    };
+  };
+  pi.on("after_provider_response", (event, ctx) => {
+    const signal = extractResponseLimitSignal(event?.status, event?.headers, Date.now());
+    if (signal !== undefined) ctx.ui.notify(PROVIDER_LIMIT_NOTIFY_PREFIX + JSON.stringify(signal), "info");
+  });
+  pi.on("provider_stream_event", (event, ctx) => {
+    const signal = extractStreamLimitSignal(event?.data, Date.now());
+    if (signal !== undefined) ctx.ui.notify(PROVIDER_LIMIT_NOTIFY_PREFIX + JSON.stringify(signal), "info");
   });
 
   // Pi deliberately leaves permission policy to extensions. T3's injected

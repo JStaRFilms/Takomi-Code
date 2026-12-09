@@ -8,6 +8,10 @@ import { AgentScope } from "@t3tools/shared/AgentScope";
 import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import { readToolOutputImage } from "@t3tools/shared/toolOutput";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
+import {
+  CHATGPT_USAGE_LIMIT_CODE,
+  CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
+} from "@t3tools/shared/usageLimits";
 import * as Predicate from "effect/Predicate";
 import {
   PlanId,
@@ -89,7 +93,11 @@ import {
   materializePiT3McpExtension,
   resolvePiLaunchArgs,
 } from "./mcpInjection.ts";
-import { PI_FILE_CHANGE_TOOLS, PI_T3_SERVICE_TIER_COMMAND } from "./mcpExtensionSource.ts";
+import {
+  PI_FILE_CHANGE_TOOLS,
+  PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX,
+  PI_T3_SERVICE_TIER_COMMAND,
+} from "./mcpExtensionSource.ts";
 import { PI_STANDARD_SERVICE_TIER } from "./modelCapabilities.ts";
 
 export const PI_PROVIDER = ProviderDriverKind.make("pi");
@@ -226,28 +234,63 @@ export interface PiAdapterV2Options {
   };
 }
 
-function piModelFailure(message: string, reportedAt: DateTime.Utc, retryable?: boolean) {
+interface PiProviderLimitSignal {
+  readonly code?: string;
+  readonly resetAt?: string;
+}
+
+function piModelFailure(
+  message: string,
+  reportedAt: DateTime.Utc,
+  retryable?: boolean,
+  signal?: PiProviderLimitSignal | null,
+) {
   const chatGptLimit = /\bYou have hit your ChatGPT usage limit\b/i.test(message);
+  const chatGptWorkspaceSharing =
+    signal?.code === CHATGPT_WORKSPACE_USAGE_LIMIT_CODE ||
+    /\bsubscription_sharing_workplace_individual_usage_limit_exceeded\b/i.test(message) ||
+    /\bChatGPT workspace'?s usage limit\b/i.test(message);
+  const chatGptSharing =
+    !chatGptWorkspaceSharing &&
+    (signal?.code === CHATGPT_USAGE_LIMIT_CODE ||
+      /\bsubscription_sharing_usage_limit_exceeded\b/i.test(message) ||
+      /\bhas reached their Subscription Sharing usage limit\b/i.test(message));
+  const code = chatGptWorkspaceSharing
+    ? CHATGPT_WORKSPACE_USAGE_LIMIT_CODE
+    : chatGptSharing
+      ? CHATGPT_USAGE_LIMIT_CODE
+      : (signal?.code ?? null);
   const usageLimit =
     chatGptLimit ||
-    /\b(?:subscription sharing usage limit|subscription_sharing_(?:workplace_individual_)?usage_limit_exceeded|usage_limit_reached|insufficient_quota|rate[_ -]limit(?:ed|[_ -]exceeded))\b/i.test(
+    chatGptWorkspaceSharing ||
+    chatGptSharing ||
+    (code !== null && /\b(?:usage_limit|rate[_ -]limit|insufficient_quota)\b/i.test(code)) ||
+    /\b(?:subscription sharing usage limit|usage_limit_reached|insufficient_quota|rate[_ -]limit(?:ed|[_ -]exceeded))\b/i.test(
       message,
     );
   let resetAt: string | null = null;
   if (usageLimit) {
     const epochSeconds = /"resets_at"\s*:\s*(\d+)(?=\s*[,}])/.exec(message)?.[1];
     const delaySeconds = /"resets_in_seconds"\s*:\s*(\d+)(?=\s*[,}])/.exec(message)?.[1];
+    const serverRetrySeconds = /\bServer requested (\d+)s retry delay\b/i.exec(message)?.[1];
     const roundedMinutes = chatGptLimit
       ? /\bTry again in ~(\d+) min\./i.exec(message)?.[1]
       : undefined;
     const reportedMs = DateTime.toEpochMillis(reportedAt);
-    // Pi rounds to the nearest minute. Use the upper bound so a scheduled retry isn't early.
-    const delayMs =
-      delaySeconds === undefined
-        ? (Number(roundedMinutes) + 0.5) * 60_000
-        : Number(delaySeconds) * 1_000;
+    const signalResetMs = signal?.resetAt === undefined ? Number.NaN : Date.parse(signal.resetAt);
     const resetMs =
-      epochSeconds === undefined ? reportedMs + delayMs : Number(epochSeconds) * 1_000;
+      epochSeconds !== undefined
+        ? Number(epochSeconds) * 1_000
+        : delaySeconds !== undefined
+          ? reportedMs + Number(delaySeconds) * 1_000
+          : Number.isFinite(signalResetMs)
+            ? signalResetMs
+            : serverRetrySeconds !== undefined
+              ? reportedMs + Number(serverRetrySeconds) * 1_000
+              : roundedMinutes !== undefined
+                ? // Pi rounds to the nearest minute. Use the upper bound so a scheduled retry isn't early.
+                  reportedMs + (Number(roundedMinutes) + 0.5) * 60_000
+                : Number.NaN;
     const date = Option.getOrUndefined(DateTime.make(resetMs));
     if (date !== undefined && DateTime.toEpochMillis(date) > reportedMs) {
       resetAt = DateTime.formatIso(date);
@@ -256,6 +299,7 @@ function piModelFailure(message: string, reportedAt: DateTime.Utc, retryable?: b
   return makeProviderFailure({
     message,
     class: usageLimit ? "usage_limit" : "provider_error",
+    code,
     retryable: retryable ?? null,
     resetAt,
   });
@@ -454,6 +498,7 @@ interface ActivePiTurn {
   manualCompactInFlight: boolean;
   activeCompaction: PiCompactionState | null;
   activeProviderRetry: PiProviderRetryState | null;
+  providerLimitSignal: PiProviderLimitSignal | null;
   failure: ReturnType<typeof makeProviderFailure> | null;
   rejectedPromptFailure: ReturnType<typeof makeProviderFailure> | null;
   /** Steers Pi queued in send order; it reads them at a step boundary, after running tools return. */
@@ -2762,6 +2807,43 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           }
           return;
         }
+        if (
+          event["type"] === "extension_ui_request" &&
+          event["method"] === "notify" &&
+          notification?.startsWith("[t3-pi-provider-limit")
+        ) {
+          if (
+            notification.startsWith(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX) &&
+            notification.length <= 1024 &&
+            threadState?.activeTurn != null
+          ) {
+            const decoded = decodePiJson(
+              notification.slice(PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX.length),
+            );
+            if (Option.isSome(decoded) && Predicate.isObject(decoded.value)) {
+              const rawCode = recordString(decoded.value, "code");
+              const rawResetAt = recordString(decoded.value, "resetAt");
+              const safeCode =
+                rawCode !== undefined && /^[a-z0-9_.-]{1,128}$/i.test(rawCode)
+                  ? rawCode
+                  : undefined;
+              const safeResetAt =
+                rawResetAt !== undefined && Number.isFinite(Date.parse(rawResetAt))
+                  ? rawResetAt
+                  : undefined;
+              if (safeCode !== undefined || safeResetAt !== undefined) {
+                const prev = threadState.activeTurn.providerLimitSignal;
+                threadState.activeTurn.providerLimitSignal = {
+                  ...(prev?.code === undefined ? {} : { code: prev.code }),
+                  ...(prev?.resetAt === undefined ? {} : { resetAt: prev.resetAt }),
+                  ...(safeCode === undefined ? {} : { code: safeCode }),
+                  ...(safeResetAt === undefined ? {} : { resetAt: safeResetAt }),
+                };
+              }
+            }
+          }
+          return;
+        }
         // Model-selection hooks can await a dialog before startTurn can claim
         // a wake. Keep interactive requests session-scoped until a turn owns
         // them; buffer native output and notifications for that turn.
@@ -2866,6 +2948,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           case "message_update": {
             if (turn === null) return;
             turn.sawAgentActivity = true;
+            turn.providerLimitSignal = null;
             // Pi sends auto_retry_end only after the message ends; streamed output is recovery.
             if (turn.activeProviderRetry !== null) {
               const recoveredAt = yield* DateTime.now;
@@ -2918,11 +3001,17 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             if (reportedProvider && reportedModelId) {
               turn.reportedModel = `${reportedProvider}/${reportedModelId}`;
             }
-            if (recordString(message, "stopReason") === "error" && turn.failure === null) {
-              turn.failure = piModelFailure(
-                recordString(message, "errorMessage") ?? "Pi reported a model error.",
-                yield* DateTime.now,
-              );
+            if (recordString(message, "stopReason") === "error") {
+              if (turn.failure === null) {
+                turn.failure = piModelFailure(
+                  recordString(message, "errorMessage") ?? "Pi reported a model error.",
+                  yield* DateTime.now,
+                  undefined,
+                  turn.providerLimitSignal,
+                );
+              }
+            } else {
+              turn.providerLimitSignal = null;
             }
             return;
           }
@@ -3034,6 +3123,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               recordString(event, "errorMessage") ?? "Pi provider request failed.",
               emittedAt,
               true,
+              turn.providerLimitSignal,
             );
             const current = turn.activeProviderRetry;
             const providerRetry = {
@@ -3068,13 +3158,16 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
                 turn.activeProviderRetry = null;
               }
               turn.failure = null;
+              turn.providerLimitSignal = null;
               return;
             }
             const failure = piModelFailure(
               recordString(event, "finalError") ?? "Pi auto-retry failed.",
               emittedAt,
               false,
+              turn.providerLimitSignal,
             );
+            turn.providerLimitSignal = null;
             const attempt = Math.max(1, Math.trunc(recordNumber(event, "attempt") ?? 1));
             const current = turn.activeProviderRetry;
             const providerRetry = {
@@ -4152,6 +4245,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
               manualCompactInFlight: compactCommand !== null,
               activeCompaction: null,
               activeProviderRetry: null,
+              providerLimitSignal: null,
               failure: null,
               rejectedPromptFailure: null,
               unreadSteers: [],

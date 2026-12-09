@@ -3202,6 +3202,12 @@ describe("PiAdapterV2", () => {
       errorMessage: "You have hit your ChatGPT usage limit (plus plan). Try again in ~3 min.",
       resetAt: "2023-11-14T22:16:50.000Z",
     },
+    {
+      source: "Pi's server retry delay message",
+      errorMessage:
+        "Server requested 300s retry delay (max: 60s). OpenAI API error (429): rate_limit_exceeded",
+      resetAt: "2023-11-14T22:18:20.000Z",
+    },
   ])("includes when Pi's usage limit resets using $source", ({ errorMessage, resetAt }) =>
     Effect.gen(function* () {
       yield* TestClock.setTime(Date.parse("2023-11-14T22:13:20Z"));
@@ -3289,8 +3295,60 @@ describe("PiAdapterV2", () => {
       );
       if (terminal.type === "turn.terminal") {
         assert.equal(terminal.failure?.class, "usage_limit");
+        assert.equal(terminal.failure?.code, "subscription_sharing_usage_limit_exceeded");
         assert.isUndefined(terminal.failure?.resetAt);
       }
+    }).pipe(Effect.scoped, Effect.provide(layerTest)),
+  );
+
+  it.effect("applies intercepted provider limit signals without showing an internal notice", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(Date.parse("2023-11-14T22:13:20Z"));
+      const fake = yield* makeFakePi;
+      const { runtime, takeEvent } = yield* openRuntime(fake);
+      const providerThread = yield* runtime.ensureThread({
+        threadId: THREAD_ID,
+        modelSelection: modelSelection("default"),
+        runtimePolicy,
+      });
+      yield* startTurn(runtime, providerThread);
+      yield* fake.takeRequest("prompt");
+      yield* fake.emit({ type: "agent_start" });
+      yield* fake.emit({
+        type: "extension_ui_request",
+        method: "notify",
+        message:
+          '[t3-pi-provider-limit:v1] {"code":"subscription_sharing_usage_limit_exceeded","resetAt":"2023-11-14T23:00:00.000Z"}',
+      });
+      yield* fake.emit({
+        type: "message_end",
+        message: {
+          role: "assistant",
+          stopReason: "error",
+          errorMessage:
+            "The ChatGPT user has reached their Subscription Sharing usage limit. Ask the user to try again after their usage limit resets or use an API key instead.",
+        },
+      });
+      yield* fake.emit({ type: "agent_settled" });
+      const events: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
+      let terminal: ProviderAdapter.ProviderAdapterV2Event | undefined;
+      while (terminal === undefined) {
+        const next = yield* takeEvent(() => true);
+        events.push(next);
+        if (next.type === "turn.terminal") terminal = next;
+      }
+      assert.isFalse(
+        events.some(
+          (event) =>
+            event.type === "turn_item.updated" &&
+            event.turnItem.type === "system_notice" &&
+            event.turnItem.message.includes("t3-pi-provider-limit"),
+        ),
+      );
+      assert(terminal.type === "turn.terminal" && terminal.status === "failed");
+      assert.equal(terminal.failure?.class, "usage_limit");
+      assert.equal(terminal.failure?.code, "subscription_sharing_usage_limit_exceeded");
+      assert.equal(terminal.failure?.resetAt, "2023-11-14T23:00:00.000Z");
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 
