@@ -461,6 +461,7 @@ export function OutdatedServerUpdateAction({
   fromVersion,
   distribution,
   targetVersion,
+  switchedOn,
   label,
 }: {
   readonly environmentId: EnvironmentId;
@@ -468,6 +469,7 @@ export function OutdatedServerUpdateAction({
   readonly fromVersion: string | undefined;
   readonly distribution?: ServerDistribution | undefined;
   readonly targetVersion: string;
+  readonly switchedOn: boolean;
   readonly label?: string;
 }) {
   const gt = useGT();
@@ -493,7 +495,9 @@ export function OutdatedServerUpdateAction({
     toastManager.add({
       type: "success",
       title: m(msg`${{ serverLabel }} updated`),
-      description: m(msg`Reconnected on server ${{ version: result.value.targetVersion }}.`),
+      ...(switchedOn
+        ? { description: m(msg`Reconnected on server ${{ version: result.value.targetVersion }}.`) }
+        : {}),
     });
   };
   if (clientReleaseTarget(distribution, targetVersion) === null) {

@@ -30,13 +30,7 @@ import {
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import * as RpcSession from "../rpc/session.ts";
 import type { WsRpcProtocolClient } from "../rpc/protocol.ts";
-import {
-  runStream,
-  subscribe,
-  subscribeDynamic,
-  subscribeDynamicWithSession,
-  refreshVcsBranch,
-} from "./client.ts";
+import { runStream, subscribe, subscribeDynamicWithSession, refreshVcsBranch } from "./client.ts";
 
 const TARGET = new PrimaryConnectionTarget({
   environmentId: EnvironmentId.make("environment-1"),
@@ -215,7 +209,7 @@ describe("environment RPC", () => {
       });
       const streams = Array.from({ length: subscriptionCount }, (_, id) => {
         let initial = true;
-        return subscribeDynamic(
+        return subscribeDynamicWithSession(
           WS_METHODS.subscribeTerminalMetadata,
           () => {
             if (initial) {
@@ -326,7 +320,7 @@ describe("environment RPC", () => {
           restorationSemaphore,
           reportSubscriptionRestored: (method) => Queue.offer(restored, method).pipe(Effect.asVoid),
         });
-        const subscription = yield* subscribeDynamic(
+        const subscription = yield* subscribeDynamicWithSession(
           WS_METHODS.subscribeTerminalMetadata,
           () => Effect.succeed({}),
           {

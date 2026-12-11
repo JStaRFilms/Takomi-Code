@@ -895,9 +895,11 @@ describe("EnvironmentSupervisor", () => {
 
       expect(yield* Ref.get(probeCount)).toBe(1);
       expect(yield* Ref.get(harness.sessionCount)).toBe(1);
+      // Thread lists wait for this answer before they count the socket as current.
       expect(yield* SubscriptionRef.get(supervisor.state)).toMatchObject({
         phase: "connected",
         generation: 1,
+        confirmedResumes: 1,
       });
     }).pipe(Effect.provide(TestClock.layer())),
   );
@@ -1298,7 +1300,7 @@ describe("EnvironmentSupervisor", () => {
       yield* Queue.take(probeStarted);
       expect(yield* SubscriptionRef.get(wakeGeneration)).toBe(0);
 
-      yield* harness.wake("application-active-probe");
+      yield* harness.wake("application-active");
       yield* TestClock.adjust("1 second");
       yield* Queue.offer(releaseProbe, undefined);
       yield* SubscriptionRef.changes(wakeGeneration).pipe(
@@ -1624,6 +1626,9 @@ describe("EnvironmentSupervisor", () => {
         getT3ChatLink: unused,
         createT3ChatLinkRequest: unused,
         unlinkT3Chat: unused,
+        listHostRequests: unused,
+        approveHostRequest: unused,
+        rejectHostRequest: unused,
         getEnvironmentStatus: unused,
         connectEnvironment: Effect.fn("TestConnectionHttp.connectEnvironment")(function* () {
           yield* Ref.update(bootstrapCalls, (count) => count + 1);
@@ -2123,6 +2128,7 @@ describe("EnvironmentSupervisor routes", () => {
   const directEndpointReports = [
     "initial",
     "late",
+    "late-delta",
     "withdrawn",
     "withdrawn-upgrade",
     "omitted",
@@ -2181,13 +2187,25 @@ describe("EnvironmentSupervisor routes", () => {
                   }).pipe(Stream.ensuring(Deferred.succeed(initialProcessed, undefined))),
                   Stream.fromEffect(
                     Deferred.await(finishDiscovery).pipe(
-                      Effect.as({
-                        version: 1 as const,
-                        type: "snapshot" as const,
-                        config: {
-                          directEndpoints: [{ kind: "tailnet", httpBaseUrl: lateAddress }],
-                        } as unknown as ServerConfig,
-                      }),
+                      Effect.as(
+                        discovery === "late-delta"
+                          ? ({
+                              version: 1 as const,
+                              type: "discoveryUpdated" as const,
+                              payload: {
+                                directEndpoints: [
+                                  { kind: "tailnet" as const, httpBaseUrl: lateAddress },
+                                ],
+                              },
+                            } satisfies ServerConfigStreamEvent)
+                          : {
+                              version: 1 as const,
+                              type: "snapshot" as const,
+                              config: {
+                                directEndpoints: [{ kind: "tailnet", httpBaseUrl: lateAddress }],
+                              } as unknown as ServerConfig,
+                            },
+                      ),
                     ),
                   ),
                 ).pipe(

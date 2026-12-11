@@ -40,7 +40,7 @@ function panel(
       respondingRequestIds={[]}
       answers={{}}
       questionIndex={0}
-      onToggleOption={() => {}}
+      onToggleOption={() => false}
       onAdvance={() => {}}
       onDismiss={() => {}}
       onRespondPiSecret={onRespondPiSecret}
