@@ -8981,7 +8981,6 @@
   "004b2b37fbbf025e": ["Gerenciado por ", ["organization"], "."],
   "32fc030f2962f0cf": "Conecte-se a este servidor para verificar as versões.",
   "14cba9a2080ebbc9": "Este servidor não permite consultas ao registro. Atualize-o antes de trocar de canal.",
-  "5d381e48fec89417": "Não foi possível verificar o registro npm deste ambiente. Verifique a conexão e as configurações do registro.",
   "86fc7cdafcf9b958": "Conecte-se a um servidor para verificar as versões.",
   "b7aedb07ed89a954": "Não foi possível saber se este ambiente roda neste computador.",
   "6f0b47519a5e3916": "O encaminhamento de portas precisa do app para desktop.",
@@ -20074,31 +20073,6 @@
   "aa30e856573729b0": "Blocos de código, diffs, pré-visualizações de arquivos e o terminal.",
   "08b028810a47dcf4": "Tipografia",
   "a1fdf30827883729": ["Família de ", ["title"]],
-  "f185179de4cad4e1": [
-    "Não foi possível encontrar a versão mais recente de ",
-    ["label"],
-    " no registro npm deste ambiente."
-  ],
-  "6809d46f90948c8f": "Verificando versões…",
-  "9009d3dd5fa62bb6": ["Não foi possível mudar para ", ["label"]],
-  "c92ee2b4eb62994b": ["Este app não baixou nada, nem ", ["version"], " nem mais recente."],
-  "f33eefd0ed491c5f": [
-    "Este app baixou ",
-    ["downloaded"],
-    ", não ",
-    ["version"],
-    " ou mais recente."
-  ],
-  "203b0c7de6b8a59b": ["Mudar para ", ["label"], "?"],
-  "b12bea69716ccd10": "As atualizações deste app estão desativadas aqui, então reinstale-o você mesmo para mudar.",
-  "af1ffbe630449b72": ["Mudar para ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Mudar para ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Nenhuma fonte de uso configurada.",
   "2a942f0bc16dcc63": "Fonte de cotas HTTP",
   "d0c48c036ea14b08": [["name"], " · Desativado"],
@@ -20672,18 +20646,6 @@
     ". Tente novamente em alguns minutos."
   ],
   "0a00f9710fca6bfb": ["Este app não encontrou nenhuma build de ", ["version"], " para instalar."],
-  "041ee8b4635da2e2": ["Todas as máquinas conectadas já estão em ", ["label"], "."],
-  "e8008eac68e87309": ["Nenhuma máquina pode mudar para ", ["label"], " agora."],
-  "a771da0f0109a587": [
-    "Todas as máquinas conectadas já estão em ",
-    ["label"],
-    ". Isso só salva o canal."
-  ],
-  "8e37da8f57090188": [
-    "Nenhuma máquina pode mudar para ",
-    ["label"],
-    " agora. Isso só salva o canal."
-  ],
   "1591611d81463719": "Esta conexão não pode testar hosts de dispositivos.",
   "abf442f5d96ccc55": "Falha ao salvar as ações do projeto",
   "6e3ed65e6d847101": "Nenhuma máquina disponível, ou outra alteração de ações está sendo salva.",
@@ -22726,7 +22688,6 @@
   "5d42515474ba6d94": "O assistente de captura do Takomi Code permite capturar outros apps e voltar ao seu rascunho. Ele vem incluído no Takomi Code.",
   "bbf18b629e184a6e": "Incluído no Takomi Code. Não é preciso baixar nada.",
   "adbed6b7e65815bc": "Solte arquivos .json do Takomi Code, T3 Code ou VS Code",
-  "9098163f7ae06b9c": "Se o Takomi Code não abrir novamente depois de reiniciar, abra-o de novo.",
   "c206d5fdb697bc81": "Este provedor está instalado, mas desativado para novas sessões no Takomi Code.",
   "66c277f4c144ab05": "Este ambiente não oferece suporte a esta configuração. Atualize o servidor nele.",
   "e9b823e3c34240bf": "Início do Takomi Code",
@@ -22742,5 +22703,7 @@
   ],
   "c64781104746dcae": "Todo o histórico disponível",
   "3ab4f889a53e08cf": "Todo o período",
-  "1e152e52e1854268": "Este ambiente não suporta esta configuração. Atualize o T3 Code nele."
+  "1e152e52e1854268": "Este ambiente não suporta esta configuração. Atualize o T3 Code nele.",
+  "e10d3a0069efb6f4": "Está gostando do Takomi Code?",
+  "deda992ff571a52c": "Isso ajuda muito o Takomi Code a crescer."
 }

@@ -8897,7 +8897,6 @@
   "004b2b37fbbf025e": ["Hanteras av ", ["organization"], "."],
   "32fc030f2962f0cf": "Anslut till den här servern för att söka efter versioner.",
   "14cba9a2080ebbc9": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
-  "5d381e48fec89417": "Kunde inte kontrollera den här miljöns npm-register. Kontrollera anslutningen och registerinställningarna.",
   "86fc7cdafcf9b958": "Anslut till en server för att söka efter versioner.",
   "b7aedb07ed89a954": "Det gick inte att avgöra om den här miljön körs på den här datorn.",
   "6f0b47519a5e3916": "Portvidarebefordring kräver skrivbordsappen.",
@@ -19967,31 +19966,6 @@
   "aa30e856573729b0": "Kodblock, diffar, förhandsvisningar av filer och terminalen.",
   "08b028810a47dcf4": "Typografi",
   "a1fdf30827883729": ["Teckensnittsfamilj för ", ["title"]],
-  "f185179de4cad4e1": [
-    "Kunde inte hitta den senaste versionen av ",
-    ["label"],
-    " i miljöns npm-register."
-  ],
-  "6809d46f90948c8f": "Kontrollerar versioner…",
-  "9009d3dd5fa62bb6": ["Kunde inte byta till ", ["label"]],
-  "c92ee2b4eb62994b": ["Appen laddade inte ned något, varken ", ["version"], " eller nyare."],
-  "f33eefd0ed491c5f": [
-    "Appen laddade ned ",
-    ["downloaded"],
-    ", inte ",
-    ["version"],
-    " eller nyare."
-  ],
-  "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
-  "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "af1ffbe630449b72": ["Byt till ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Byt till ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Inga användningskällor har konfigurerats.",
   "2a942f0bc16dcc63": "HTTP-källa för kvoter",
   "d0c48c036ea14b08": [["name"], " · Inaktiverad"],
@@ -20562,14 +20536,6 @@
     ". Försök igen om några minuter."
   ],
   "0a00f9710fca6bfb": ["Appen hittade ingen version av ", ["version"], " att installera."],
-  "041ee8b4635da2e2": ["Alla anslutna datorer har redan ", ["label"], "."],
-  "e8008eac68e87309": ["Ingen dator kan byta till ", ["label"], " nu."],
-  "a771da0f0109a587": [
-    "Alla anslutna datorer har redan ",
-    ["label"],
-    ". Detta sparar bara spåret."
-  ],
-  "8e37da8f57090188": ["Ingen dator kan byta till ", ["label"], " nu. Detta sparar bara spåret."],
   "1591611d81463719": "Den här anslutningen kan inte testa enhetsvärdar.",
   "abf442f5d96ccc55": "Kunde inte spara projektåtgärder",
   "6e3ed65e6d847101": "Ingen tillgänglig dator, eller en annan åtgärdsändring håller på att sparas.",
@@ -22575,7 +22541,6 @@
   "5d42515474ba6d94": "Med Takomi Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Takomi Code.",
   "bbf18b629e184a6e": "Ingår i Takomi Code. Ingen nedladdning behövs.",
   "adbed6b7e65815bc": "Släpp .json-filer från Takomi Code, T3 Code eller VS Code",
-  "9098163f7ae06b9c": "Om Takomi Code inte öppnas igen efter omstarten öppnar du det igen.",
   "c206d5fdb697bc81": "Leverantören är installerad men inaktiverad för nya sessioner i Takomi Code.",
   "66c277f4c144ab05": "Den här miljön stöder inte den här inställningen. Uppdatera servern på den.",
   "e9b823e3c34240bf": "Takomi Code start",
@@ -22591,5 +22556,7 @@
   ],
   "c64781104746dcae": "All tillgänglig historik",
   "3ab4f889a53e08cf": "Hela perioden",
-  "1e152e52e1854268": "Miljön stöder inte den här inställningen. Uppdatera T3 Code där."
+  "1e152e52e1854268": "Miljön stöder inte den här inställningen. Uppdatera T3 Code där.",
+  "e10d3a0069efb6f4": "Gillar du Takomi Code?",
+  "deda992ff571a52c": "Det hjälper verkligen Takomi Code att växa."
 }

@@ -32,6 +32,7 @@ const {
   sourceControlCommands,
   serverCommands,
   starred,
+  starCheckCalls,
   page,
   registryState,
   clientSettingsState,
@@ -51,6 +52,7 @@ const {
     deferStar: null as Promise<void> | null,
     duringCheck: () => {},
   },
+  starCheckCalls: [] as string[],
   page: {
     focused: true,
     activeElement: null as { matches: (selector: string) => boolean } | null,
@@ -202,7 +204,7 @@ vi.mock("@t3tools/client-runtime/state/runtime", () => ({
     command: unknown,
     request: {
       readonly environmentId: EnvironmentId;
-      readonly input: { readonly patch?: ServerSettingsPatch };
+      readonly input: { readonly patch?: ServerSettingsPatch; readonly repository?: string };
     },
   ) => {
     if (command === sourceControlCommands.star) {
@@ -210,6 +212,7 @@ vi.mock("@t3tools/client-runtime/state/runtime", () => ({
       return { _tag: "Success", value: starred.starWorks };
     }
     if (command === sourceControlCommands.checkStarred) {
+      if (request.input.repository !== undefined) starCheckCalls.push(request.input.repository);
       starred.duringCheck();
       return starred.failed ? { _tag: "Failure" } : { _tag: "Success", value: starred.value };
     }
@@ -299,6 +302,7 @@ function setup({
   });
   openExternal.mockClear();
   serverUpdateCalls.length = 0;
+  starCheckCalls.length = 0;
   starred.value = alreadyStarred;
   starred.failed = false;
   starred.starWorks = true;
@@ -365,7 +369,7 @@ async function startSession() {
 describe("recordPromptSent", () => {
   vi.useFakeTimers();
 
-  it("asks after five prompts, once per session, and never again once closed", async () => {
+  it("offers both repositories separately and persists each dismissal across app reloads", async () => {
     const store = setup();
     let session = await startSession();
     for (let sent = 0; sent < 5; sent++) await session.send();
@@ -387,12 +391,28 @@ describe("recordPromptSent", () => {
     expect(clientSettingsState.value?.githubStarPromptDismissed).toBe(true);
     expect(serverDismissed(environmentId)).toBe(true);
 
-    // A reinstall or a new browser has empty client stores; the server still holds the dismissal.
+    expect(clientSettingsState.value?.takomiStarPromptDismissed).toBe(false);
+    expect(registryState.envs.get(environmentId)?.settings?.takomiStarPromptDismissed).toBe(false);
+
+    await session.send();
+    expect(add).toHaveBeenCalledTimes(3);
+    expect(add.mock.lastCall?.[0].title).toBe("Enjoying Takomi Code?");
+    add.mock.lastCall?.[0].onClose?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(starCheckCalls).toEqual([
+      "pingdotgg/t3code",
+      "pingdotgg/t3code",
+      "JStaRFilms/Takomi-Code",
+    ]);
+    expect(registryState.envs.get(environmentId)?.settings?.takomiStarPromptDismissed).toBe(true);
+
+    // Both server flags survive a reinstall or a new browser.
     store.delete(DISMISSED_KEY);
+    store.delete("t3code:takomi-star-prompt:dismissed");
     clientSettingsState.value = DEFAULT_CLIENT_SETTINGS;
     session = await startSession();
     for (let sent = 0; sent < 10; sent++) await session.send();
-    expect(add).toHaveBeenCalledTimes(2);
+    expect(add).toHaveBeenCalledTimes(3);
     vi.unstubAllGlobals();
   });
 });

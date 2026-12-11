@@ -8937,7 +8937,6 @@
   "004b2b37fbbf025e": ["Gestionado por ", ["organization"], "."],
   "32fc030f2962f0cf": "Conéctate a este servidor para comprobar las versiones.",
   "14cba9a2080ebbc9": "Este servidor no permite consultas al registro. Actualízalo antes de cambiar de canal.",
-  "5d381e48fec89417": "No se pudo comprobar el registro npm de este entorno. Revisa la conexión y los ajustes del registro.",
   "86fc7cdafcf9b958": "Conéctate a un servidor para comprobar las versiones.",
   "b7aedb07ed89a954": "No se pudo saber si este entorno se ejecuta en este equipo.",
   "6f0b47519a5e3916": "El reenvío de puertos necesita la app de escritorio.",
@@ -20050,31 +20049,6 @@
   "aa30e856573729b0": "Bloques de código, diffs, vistas previas de archivos y la terminal.",
   "08b028810a47dcf4": "Tipografía",
   "a1fdf30827883729": ["Familia de ", ["title"]],
-  "f185179de4cad4e1": [
-    "No se encontró la última versión de ",
-    ["label"],
-    " en el registro npm de este entorno."
-  ],
-  "6809d46f90948c8f": "Comprobando versiones…",
-  "9009d3dd5fa62bb6": ["No se pudo cambiar a ", ["label"]],
-  "c92ee2b4eb62994b": ["Esta app no descargó nada, ni ", ["version"], " ni una más reciente."],
-  "f33eefd0ed491c5f": [
-    "Esta app descargó ",
-    ["downloaded"],
-    ", no ",
-    ["version"],
-    " ni una más reciente."
-  ],
-  "203b0c7de6b8a59b": ["¿Cambiar a ", ["label"], "?"],
-  "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
-  "af1ffbe630449b72": ["Cambiar a ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Cambiar a ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "No hay fuentes de uso configuradas.",
   "2a942f0bc16dcc63": "Fuente de cuotas HTTP",
   "d0c48c036ea14b08": [["name"], " · Deshabilitado"],
@@ -20652,18 +20626,6 @@
     "Esta app no encontró ninguna compilación de ",
     ["version"],
     " que instalar."
-  ],
-  "041ee8b4635da2e2": ["Todas las máquinas conectadas ya están en ", ["label"], "."],
-  "e8008eac68e87309": ["Ninguna máquina puede cambiar a ", ["label"], " ahora."],
-  "a771da0f0109a587": [
-    "Todas las máquinas conectadas ya están en ",
-    ["label"],
-    ". Esto solo guarda el canal."
-  ],
-  "8e37da8f57090188": [
-    "Ninguna máquina puede cambiar a ",
-    ["label"],
-    " ahora. Esto solo guarda el canal."
   ],
   "1591611d81463719": "Esta conexión no puede probar los hosts de dispositivos.",
   "abf442f5d96ccc55": "No se pudieron guardar las acciones del proyecto",
@@ -22718,7 +22680,6 @@
   "5d42515474ba6d94": "El asistente de captura de Takomi Code te permite capturar otras apps y volver a tu borrador. Viene incluido con Takomi Code.",
   "bbf18b629e184a6e": "Incluido con Takomi Code. No hace falta descargar nada.",
   "adbed6b7e65815bc": "Suelta archivos .json de Takomi Code, T3 Code o VS Code",
-  "9098163f7ae06b9c": "Si Takomi Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
   "c206d5fdb697bc81": "Este proveedor está instalado, pero desactivado para las nuevas sesiones de Takomi Code.",
   "66c277f4c144ab05": "Este entorno no admite esta configuración. Actualiza el servidor en él.",
   "e9b823e3c34240bf": "Inicio de Takomi Code",
@@ -22734,5 +22695,7 @@
   ],
   "c64781104746dcae": "Todo el historial disponible",
   "3ab4f889a53e08cf": "Todo el tiempo",
-  "1e152e52e1854268": "Este entorno no admite este ajuste. Actualiza T3 Code en él."
+  "1e152e52e1854268": "Este entorno no admite este ajuste. Actualiza T3 Code en él.",
+  "e10d3a0069efb6f4": "¿Te gusta Takomi Code?",
+  "deda992ff571a52c": "Ayuda mucho a que Takomi Code crezca."
 }

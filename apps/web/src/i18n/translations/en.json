@@ -8802,7 +8802,6 @@
   "004b2b37fbbf025e": ["Managed by ", ["organization"], "."],
   "32fc030f2962f0cf": "Connect to this server to check releases.",
   "14cba9a2080ebbc9": "This server does not support registry lookups. Update it before switching tracks.",
-  "5d381e48fec89417": "Could not check this environment's npm registry. Check the connection and registry settings.",
   "86fc7cdafcf9b958": "Connect to a server to check releases.",
   "b7aedb07ed89a954": "Could not tell whether this environment runs on this computer.",
   "6f0b47519a5e3916": "Port forwarding needs the desktop app.",
@@ -19819,25 +19818,6 @@
   "aa30e856573729b0": "Code blocks, diffs, file previews, and the terminal.",
   "08b028810a47dcf4": "Typography",
   "a1fdf30827883729": [["title"], " family"],
-  "f185179de4cad4e1": [
-    "Could not find the latest ",
-    ["label"],
-    " release in this environment's npm registry."
-  ],
-  "6809d46f90948c8f": "Checking releases…",
-  "9009d3dd5fa62bb6": ["Could not switch to ", ["label"]],
-  "c92ee2b4eb62994b": ["This app downloaded nothing, not ", ["version"], " or newer."],
-  "f33eefd0ed491c5f": ["This app downloaded ", ["downloaded"], ", not ", ["version"], " or newer."],
-  "203b0c7de6b8a59b": ["Switch to ", ["label"], "?"],
-  "b12bea69716ccd10": "This app's updates are off here, so reinstall it yourself to switch.",
-  "af1ffbe630449b72": ["Switch to ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Switch to ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "No usage sources configured.",
   "2a942f0bc16dcc63": "HTTP quota source",
   "d0c48c036ea14b08": [["name"], " · Disabled"],
@@ -20396,14 +20376,6 @@
     ". Try again in a few minutes."
   ],
   "0a00f9710fca6bfb": ["This app found no build of ", ["version"], " to install."],
-  "041ee8b4635da2e2": ["Every connected machine is already on ", ["label"], "."],
-  "e8008eac68e87309": ["No machine can switch to ", ["label"], " now."],
-  "a771da0f0109a587": [
-    "Every connected machine is already on ",
-    ["label"],
-    ". This only saves the track."
-  ],
-  "8e37da8f57090188": ["No machine can switch to ", ["label"], " now. This only saves the track."],
   "1591611d81463719": "This connection cannot test device hosts.",
   "abf442f5d96ccc55": "Failed to save project actions",
   "6e3ed65e6d847101": "No available machine, or another action change is saving.",
@@ -22425,7 +22397,6 @@
   "5d42515474ba6d94": "Takomi Code's capture helper lets you capture other apps and return to your draft. It's included with Takomi Code.",
   "bbf18b629e184a6e": "Included with Takomi Code. No download needed.",
   "adbed6b7e65815bc": "Drop Takomi Code, T3 Code, or VS Code .json files",
-  "9098163f7ae06b9c": "If Takomi Code does not reopen after it restarts, open it again.",
   "c206d5fdb697bc81": "This provider is installed but disabled for new sessions in Takomi Code.",
   "66c277f4c144ab05": "This environment does not support this setting. Update the server on it.",
   "e9b823e3c34240bf": "Takomi Code home",
@@ -22441,5 +22412,7 @@
   ],
   "c64781104746dcae": "All available history",
   "3ab4f889a53e08cf": "All time",
-  "1e152e52e1854268": "This environment does not support this setting. Update T3 Code on it."
+  "1e152e52e1854268": "This environment does not support this setting. Update T3 Code on it.",
+  "e10d3a0069efb6f4": "Enjoying Takomi Code?",
+  "deda992ff571a52c": "It really helps Takomi Code grow."
 }

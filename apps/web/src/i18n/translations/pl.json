@@ -9886,7 +9886,6 @@
   "004b2b37fbbf025e": ["Zarządzane przez ", ["organization"], "."],
   "32fc030f2962f0cf": "Połącz się z tym serwerem, aby sprawdzić wydania.",
   "14cba9a2080ebbc9": "Ten serwer nie obsługuje sprawdzania rejestru. Zaktualizuj go przed przełączeniem torów.",
-  "5d381e48fec89417": "Nie udało się sprawdzić rejestru npm tego środowiska. Sprawdź połączenie i ustawienia rejestru.",
   "86fc7cdafcf9b958": "Połącz się z serwerem, aby sprawdzić wydania.",
   "b7aedb07ed89a954": "Nie udało się ustalić, czy to środowisko działa na tym komputerze.",
   "6f0b47519a5e3916": "Przekierowanie portów wymaga aplikacji desktopowej.",
@@ -21532,31 +21531,6 @@
   "aa30e856573729b0": "Bloki kodu, diffy, podglądy plików i terminal.",
   "08b028810a47dcf4": "Typografia",
   "a1fdf30827883729": ["Rodzina ", ["title"]],
-  "f185179de4cad4e1": [
-    "Nie udało się znaleźć najnowszego wydania ",
-    ["label"],
-    " w rejestrze npm tego środowiska."
-  ],
-  "6809d46f90948c8f": "Sprawdzanie wydań…",
-  "9009d3dd5fa62bb6": ["Nie udało się przełączyć na ", ["label"]],
-  "c92ee2b4eb62994b": ["Ta aplikacja nic nie pobrała, ani ", ["version"], ", ani nowszego."],
-  "f33eefd0ed491c5f": [
-    "Ta aplikacja pobrała ",
-    ["downloaded"],
-    ", a nie ",
-    ["version"],
-    " lub nowszy."
-  ],
-  "203b0c7de6b8a59b": ["Przełączyć na ", ["label"], "?"],
-  "b12bea69716ccd10": "Aktualizacje tej aplikacji są tu wyłączone, więc przeinstaluj ją sam, aby przełączyć.",
-  "af1ffbe630449b72": ["Przełącz na ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Przełącz na ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Nie skonfigurowano żadnych źródeł użycia.",
   "2a942f0bc16dcc63": "Źródło limitów HTTP",
   "d0c48c036ea14b08": [["name"], " · Wyłączony"],
@@ -22156,18 +22130,6 @@
     ". Spróbuj ponownie za kilka minut."
   ],
   "0a00f9710fca6bfb": ["Ta aplikacja nie znalazła builda ", ["version"], " do zainstalowania."],
-  "041ee8b4635da2e2": ["Każda połączona maszyna ma już ", ["label"], "."],
-  "e8008eac68e87309": ["Żadna maszyna nie może teraz przejść na ", ["label"], "."],
-  "a771da0f0109a587": [
-    "Każda połączona maszyna ma już ",
-    ["label"],
-    ". To tylko zapisuje ścieżkę."
-  ],
-  "8e37da8f57090188": [
-    "Żadna maszyna nie może teraz przejść na ",
-    ["label"],
-    ". To tylko zapisuje ścieżkę."
-  ],
   "1591611d81463719": "To połączenie nie może testować hostów urządzeń.",
   "abf442f5d96ccc55": "Nie udało się zapisać akcji projektu",
   "6e3ed65e6d847101": "Brak dostępnej maszyny albo zapisywana jest inna zmiana akcji.",
@@ -24346,7 +24308,6 @@
   "5d42515474ba6d94": "Pomocnik przechwytywania Takomi Code pozwala przechwytywać inne aplikacje i wracać do Twojego szkicu. Jest dołączony do Takomi Code.",
   "bbf18b629e184a6e": "Dołączone do Takomi Code. Bez pobierania.",
   "adbed6b7e65815bc": "Upuść pliki .json Takomi Code, T3 Code lub VS Code",
-  "9098163f7ae06b9c": "Jeśli Takomi Code nie otworzy się ponownie po restarcie, otwórz go jeszcze raz.",
   "c206d5fdb697bc81": "Ten dostawca jest zainstalowany, ale wyłączony dla nowych sesji w Takomi Code.",
   "66c277f4c144ab05": "To środowisko nie obsługuje tego ustawienia. Zaktualizuj na nim serwer.",
   "e9b823e3c34240bf": "Strona główna Takomi Code",
@@ -24362,5 +24323,7 @@
   ],
   "c64781104746dcae": "Cała dostępna historia",
   "3ab4f889a53e08cf": "Cały okres",
-  "1e152e52e1854268": "To środowisko nie obsługuje tego ustawienia. Zaktualizuj na nim T3 Code."
+  "1e152e52e1854268": "To środowisko nie obsługuje tego ustawienia. Zaktualizuj na nim T3 Code.",
+  "e10d3a0069efb6f4": "Podoba Ci się Takomi Code?",
+  "deda992ff571a52c": "To naprawdę pomaga Takomi Code rosnąć."
 }

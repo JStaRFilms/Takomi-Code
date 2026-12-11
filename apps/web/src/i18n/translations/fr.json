@@ -9003,7 +9003,6 @@
   "004b2b37fbbf025e": ["Géré par ", ["organization"], "."],
   "32fc030f2962f0cf": "Connectez-vous à ce serveur pour vérifier les versions.",
   "14cba9a2080ebbc9": "Ce serveur ne prend pas en charge les recherches dans le registre. Mettez-le à jour avant de changer de canal.",
-  "5d381e48fec89417": "Impossible de vérifier le registre npm de cet environnement. Vérifiez la connexion et les paramètres du registre.",
   "86fc7cdafcf9b958": "Connectez-vous à un serveur pour vérifier les versions.",
   "b7aedb07ed89a954": "Impossible de savoir si cet environnement tourne sur cet ordinateur.",
   "6f0b47519a5e3916": "La redirection de ports nécessite l’app de bureau.",
@@ -20168,31 +20167,6 @@
   "aa30e856573729b0": "Blocs de code, diffs, aperçus de fichiers et terminal.",
   "08b028810a47dcf4": "Typographie",
   "a1fdf30827883729": ["Famille ", ["title"]],
-  "f185179de4cad4e1": [
-    "Impossible de trouver la dernière version ",
-    ["label"],
-    " dans le registre npm de cet environnement."
-  ],
-  "6809d46f90948c8f": "Vérification des versions…",
-  "9009d3dd5fa62bb6": ["Impossible de passer à ", ["label"]],
-  "c92ee2b4eb62994b": ["Cette app n’a rien téléchargé, ni ", ["version"], " ni plus récent."],
-  "f33eefd0ed491c5f": [
-    "Cette app a téléchargé ",
-    ["downloaded"],
-    ", et non ",
-    ["version"],
-    " ou plus récent."
-  ],
-  "203b0c7de6b8a59b": ["Passer à ", ["label"], " ?"],
-  "b12bea69716ccd10": "Les mises à jour de cette app sont désactivées ici, réinstallez-la vous-même pour changer.",
-  "af1ffbe630449b72": ["Passer à ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Passer à ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Aucune source de suivi de l’utilisation configurée.",
   "2a942f0bc16dcc63": "Source de quotas HTTP",
   "d0c48c036ea14b08": [["name"], " · Désactivé"],
@@ -20768,18 +20742,6 @@
     ". Réessayez dans quelques minutes."
   ],
   "0a00f9710fca6bfb": ["Cette app n’a trouvé aucun build de ", ["version"], " à installer."],
-  "041ee8b4635da2e2": ["Toutes les machines connectées sont déjà sur ", ["label"], "."],
-  "e8008eac68e87309": ["Aucune machine ne peut passer à ", ["label"], " pour l’instant."],
-  "a771da0f0109a587": [
-    "Toutes les machines connectées sont déjà sur ",
-    ["label"],
-    ". Seul le canal est enregistré."
-  ],
-  "8e37da8f57090188": [
-    "Aucune machine ne peut passer à ",
-    ["label"],
-    " pour l’instant. Seul le canal est enregistré."
-  ],
   "1591611d81463719": "Cette connexion ne peut pas tester les hôtes d’appareils.",
   "abf442f5d96ccc55": "Échec de l’enregistrement des actions du projet",
   "6e3ed65e6d847101": "Aucune machine disponible, ou une autre modification d’action est en cours d’enregistrement.",
@@ -22825,7 +22787,6 @@
   "5d42515474ba6d94": "L’assistant de capture de Takomi Code vous permet de capturer d’autres apps et de revenir à votre brouillon. Il est inclus avec Takomi Code.",
   "bbf18b629e184a6e": "Inclus avec Takomi Code. Aucun téléchargement nécessaire.",
   "adbed6b7e65815bc": "Déposez des fichiers .json Takomi Code, T3 Code ou VS Code",
-  "9098163f7ae06b9c": "Si Takomi Code ne se rouvre pas après le redémarrage, ouvrez-le à nouveau.",
   "c206d5fdb697bc81": "Ce fournisseur est installé mais désactivé pour les nouvelles sessions dans Takomi Code.",
   "66c277f4c144ab05": "Cet environnement ne prend pas en charge ce paramètre. Mettez à jour le serveur dessus.",
   "e9b823e3c34240bf": "Accueil Takomi Code",
@@ -22841,5 +22802,7 @@
   ],
   "c64781104746dcae": "Tout l’historique disponible",
   "3ab4f889a53e08cf": "Depuis le début",
-  "1e152e52e1854268": "Cet environnement ne prend pas en charge ce paramètre. Mettez-y T3 Code à jour."
+  "1e152e52e1854268": "Cet environnement ne prend pas en charge ce paramètre. Mettez-y T3 Code à jour.",
+  "e10d3a0069efb6f4": "Vous aimez Takomi Code ?",
+  "deda992ff571a52c": "Ça aide vraiment Takomi Code à grandir."
 }
