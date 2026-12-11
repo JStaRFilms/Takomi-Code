@@ -82,9 +82,11 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
             '{"models":["shared"]}\n',
           );
           yield* writeTextFile(path.join(sharedHome, "auth.json"), '{"shared":true}\n');
+          yield* writeTextFile(path.join(sharedHome, "auth.json.lock"), "");
           yield* writeTextFile(path.join(sharedHome, "auth.lock"), "");
           yield* fileSystem.makeDirectory(shadowHome, { recursive: true });
           yield* writeTextFile(path.join(shadowHome, "auth.json"), '{"shadow":true}\n');
+          yield* writeTextFile(path.join(shadowHome, "auth.json.lock"), "");
           yield* writeTextFile(path.join(shadowHome, "auth.lock"), "");
           yield* fileSystem.symlink(
             path.join(sharedHome, "models_cache.json"),
@@ -112,6 +114,9 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
             .readLink(path.join(shadowHome, "auth.json"))
             .pipe(Effect.result);
           const authContents = yield* fileSystem.readFileString(path.join(shadowHome, "auth.json"));
+          const authJsonLockLinkResult = yield* fileSystem
+            .readLink(path.join(shadowHome, "auth.json.lock"))
+            .pipe(Effect.result);
           const authLockLinkResult = yield* fileSystem
             .readLink(path.join(shadowHome, "auth.lock"))
             .pipe(Effect.result);
@@ -122,6 +127,7 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
           expect(modelsCacheExists).toBe(false);
           expect(authLinkResult._tag).toBe("Failure");
           expect(authContents).toContain("shadow");
+          expect(authJsonLockLinkResult._tag).toBe("Failure");
           expect(authLockLinkResult._tag).toBe("Failure");
         }),
     );
