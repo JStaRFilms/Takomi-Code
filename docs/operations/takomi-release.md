@@ -71,7 +71,7 @@ To verify production Android signing without publishing, also select `android_si
 and supply an explicit version. The Android artifact uses that stable version and the signing
 secrets; Windows and server artifacts remain previews. Both publishers remain disabled.
 
-For a deliberate stable release, choose one of these after approval:
+Before publishing, complete the [Android install checks](#android-install-checks) on a signed candidate from the exact commit and version you plan to release. Then choose one of these after approval:
 
 1. Run **Takomi build and release** on `Takomi-Code`, enter an explicit version such
    as `0.1.1`, and set `publish=true`. The release creates `v0.1.1` on that run's commit.
@@ -128,8 +128,7 @@ release. Preview codes are not a stable upgrade sequence.
 These GitHub APKs embed JavaScript and force Expo OTA off, even if an Expo project is configured.
 They need no Expo account, Play Store account, or Android npm package. The helper verifies the
 APK signature, package ID, version, code, SDK metadata, embedded bundle, arm64-only native
-libraries, and disabled OTA before collecting the artifact. The first Linux build and a real
-device upgrade still need verification; unit tests do not establish either.
+libraries, and disabled OTA before collecting the artifact. These file checks do not prove that Android will install or launch the app.
 
 For an authorized build in a disposable Linux checkout with dependencies and the listed SDK
 packages installed:
@@ -142,6 +141,17 @@ For stable packaging, privately supply the four signing variables and `RUNNER_TE
 `node scripts/build-android-artifact.ts --version 0.1.2 --channel stable --build-checkout`.
 Both commands stage the checkout and clean generated Android files. Do not run them in a
 working source checkout. Add `--dry-run` to inspect the plan without building or staging.
+
+## Android install checks
+
+Use a disposable ARM64 Android device. Run the signed build-only workflow, then test the APK from its `takomi-android-arm64` artifact:
+
+1. On a device without the production app, install the candidate and open it to the welcome screen.
+2. On a device with the last known-good GitHub release, install the candidate over it and open it. Confirm the app keeps its settings. Do not uninstall a user's working app to test a clean install.
+
+If the installer only says the package is invalid, connect the affected device with Android Platform Tools and USB debugging. Run `adb -s <device-serial> install -r <candidate.apk>` and keep the full `Failure [...]` line. The `-r` option attempts an update without uninstalling the app. Record the device model, Android version, and installed app version alongside the error. A rejected or untested install is not a pass.
+
+After publication, verify the GitHub APK against `SHA256SUMS` and repeat the install and launch checks on the published file. The publish workflow rebuilds the APK instead of uploading the candidate you tested.
 
 ## Install and update
 
