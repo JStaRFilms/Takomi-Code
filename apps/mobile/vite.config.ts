@@ -71,7 +71,7 @@ const babel: {
   ) => Promise<{ code?: string | null; map?: object | null } | null>;
 } = require("@babel/core");
 const babelConfig = require("./babel.config.js")({ cache: () => {} });
-const testPlatform = process.env.T3_MOBILE_TEST_PLATFORM === "android" ? "android" : "ios";
+const forceAndroid = process.env.T3_MOBILE_TEST_PLATFORM === "android";
 
 export default defineConfig({
   resolve: {
@@ -100,7 +100,7 @@ export default defineConfig({
         extends: true,
         plugins: [
           {
-            name: `mobile-release-react-compiler-${testPlatform}`,
+            name: `mobile-release-react-compiler-${platform}`,
             enforce: "pre",
             async transform(code: string, id: string) {
               if (
@@ -124,7 +124,7 @@ export default defineConfig({
                 caller: {
                   name: "metro",
                   bundler: "metro",
-                  platform: testPlatform,
+                  platform: forceAndroid ? "android" : platform,
                   isDev: false,
                   isServer: false,
                   isNodeModule: false,
