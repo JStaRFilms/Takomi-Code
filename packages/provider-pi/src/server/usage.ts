@@ -30,6 +30,7 @@ const Usage = Schema.Struct({
   cache_read_input_tokens: Schema.optional(Schema.Unknown),
   cacheWrite: Schema.optional(Schema.Unknown),
   cache_creation_input_tokens: Schema.optional(Schema.Unknown),
+  cacheWrite1h: Schema.optional(Schema.Unknown),
   reasoning: Schema.optional(Schema.Unknown),
   reasoning_output_tokens: Schema.optional(Schema.Unknown),
   cost: Schema.optional(Schema.Union([Schema.Number, Schema.Struct({ total: Schema.Unknown })])),
@@ -116,6 +117,10 @@ function parseRecord(parsed: unknown, state: typeof PiScanState.Type): readonly 
       tokenCount(usage.reasoning ?? usage.reasoning_output_tokens),
     ),
   };
+  const cacheCreation1hTokens = Math.min(
+    totals.cacheCreationTokens,
+    tokenCount(usage.cacheWrite1h),
+  );
   const cost =
     typeof usage.cost === "number"
       ? usage.cost
@@ -132,6 +137,7 @@ function parseRecord(parsed: unknown, state: typeof PiScanState.Type): readonly 
       ...(rateModel === undefined ? {} : { rateModel }),
       sessionId: state.sessionId,
       totals,
+      ...(cacheCreation1hTokens > 0 ? { cacheCreation1hTokens } : {}),
       reportedCostUsd,
       speed: "standard",
       // Forks copy IDs verbatim. Timestamp/model avoid unrelated eight-hex-ID collisions.
@@ -177,6 +183,8 @@ export const piUsageFormat: TranscriptUsageFormat<typeof PiScanState.Type> = {
   state: { initial: () => ({ sessionId: "", model: "" }), schema: PiScanState },
 };
 
+export type PiUsageReaderEnv = FileSystem.FileSystem | Path.Path;
+
 export const piUsageReader = {
   kind: "transcripts",
   provider: "takomi",
@@ -196,30 +204,33 @@ export const piUsageReader = {
       launchDir !== undefined && path.isAbsolute(launchDir)
         ? [{ dir: path.resolve(launchDir) }]
         : [];
-    const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR;
-    if (sessionDir)
-      return [...directories, { dir: path.resolve(expandHomePath(sessionDir, launchHome)) }];
-    const agentDir = config?.homePath.trim() || environment.PI_CODING_AGENT_DIR;
-    if (agentDir) {
-      const root = path.resolve(expandHomePath(agentDir, launchHome));
-      for (const dir of [path.join(root, "agent", "sessions"), path.join(root, "sessions")]) {
-        if (yield* fs.exists(dir).pipe(Effect.orElseSucceed(() => false)))
-          return [...directories, { dir }];
-      }
-      if (yield* fs.exists(root).pipe(Effect.orElseSucceed(() => false)))
-        return [...directories, { dir: root }];
-      return [...directories, { dir: path.join(root, "sessions") }];
+    const agentDir = config?.homePath.trim();
+    const effectiveEnvironment = agentDir
+      ? { ...environment, PI_CODING_AGENT_DIR: agentDir }
+      : environment;
+    const sessionDir = yield* resolvePiSessionsDir(effectiveEnvironment, launchHome);
+    const exists = (dir: string) => fs.exists(dir).pipe(Effect.orElseSucceed(() => false));
+    const configuredRoot = effectiveEnvironment.PI_CODING_AGENT_DIR;
+    if (effectiveEnvironment.PI_CODING_AGENT_SESSION_DIR) {
+      return [...directories, { dir: sessionDir }];
     }
-    const current = resolvePiSessionsDir(environment, launchHome, path);
+    if (configuredRoot) {
+      const root = path.resolve(expandHomePath(configuredRoot, launchHome));
+      if (sessionDir === path.join(root, "sessions") && !(yield* exists(sessionDir))) {
+        const nested = path.join(root, "agent", "sessions");
+        if (yield* exists(nested)) return [...directories, { dir: nested }];
+        if (yield* exists(root)) return [...directories, { dir: root }];
+      }
+      return [...directories, { dir: sessionDir }];
+    }
     const legacy = path.join(launchHome, ".pi", "sessions");
+    const defaultDir = path.join(launchHome, ".pi", "agent", "sessions");
     return [
       ...directories,
-      {
-        dir: (yield* fs.exists(current).pipe(Effect.orElseSucceed(() => false))) ? current : legacy,
-      },
+      { dir: sessionDir !== defaultDir || (yield* exists(sessionDir)) ? sessionDir : legacy },
     ];
   }),
-} satisfies ProviderUsageReader<PiSettings, Path.Path | FileSystem.FileSystem>;
+} satisfies ProviderUsageReader<PiSettings, PiUsageReaderEnv>;
 
 export function piLaunchSessionDir(launchArgs: string): string | undefined {
   const resolved = resolvePiLaunchArgs(launchArgs);
@@ -243,17 +254,28 @@ export function piHome(
   return (platform === "win32" ? environment.USERPROFILE : environment.HOME) || hostHome;
 }
 
+const decodePiSessionDirSetting = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ sessionDir: Schema.optional(Schema.String) })),
+);
+
 /** Where Pi stores session JSONL files for a provider environment, matching Pi's own lookup. */
-export function resolvePiSessionsDir(
+export const resolvePiSessionsDir = Effect.fn("resolvePiSessionsDir")(function* (
   environment: NodeJS.ProcessEnv,
   home: string,
-  path: Path.Path,
-): string {
+) {
+  const path = yield* Path.Path;
   const sessionDir = environment.PI_CODING_AGENT_SESSION_DIR;
   if (sessionDir) return path.resolve(expandHomePath(sessionDir, home));
-  const agentDir = environment.PI_CODING_AGENT_DIR;
-  return path.resolve(
-    agentDir ? expandHomePath(agentDir, home) : path.join(home, ".pi", "agent"),
-    "sessions",
+  const agentDirEnv = environment.PI_CODING_AGENT_DIR;
+  const agentDir = path.resolve(
+    agentDirEnv ? expandHomePath(agentDirEnv, home) : path.join(home, ".pi", "agent"),
   );
-}
+  const settings = yield* (yield* FileSystem.FileSystem)
+    .readFileString(path.join(agentDir, "settings.json"))
+    .pipe(Effect.orElseSucceed(() => ""));
+  const configured = Option.getOrUndefined(decodePiSessionDirSetting(settings))?.sessionDir;
+  // A relative global sessionDir follows each launch's cwd, so only an absolute one names one folder.
+  const settingsDir = configured ? expandHomePath(configured, home) : undefined;
+  if (settingsDir !== undefined && path.isAbsolute(settingsDir)) return path.resolve(settingsDir);
+  return path.join(agentDir, "sessions");
+});

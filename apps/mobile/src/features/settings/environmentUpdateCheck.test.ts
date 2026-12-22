@@ -3,6 +3,7 @@ import { EnvironmentId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { AtomRegistry } from "effect/reactivity";
 import { vi } from "vite-plus/test";
+import { mSource } from "gt-react-native";
 
 import {
   environmentReleaseCheckAtom,
@@ -90,7 +91,7 @@ describe("environmentReleaseCheckAtom", () => {
 
     await vi.advanceTimersByTimeAsync(20_000);
     expect(signal.aborted).toBe(true);
-    expect(releaseCheckError(registry.get(atom))).toBe(
+    expect(releaseCheckError(registry.get(atom), mSource)).toBe(
       "Checking for updates timed out. Try again.",
     );
     unmount();

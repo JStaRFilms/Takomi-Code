@@ -8,7 +8,7 @@ import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
-import { msg, type Msg } from "gt-react";
+import { getMessages, msg, type M, type Msg } from "gt-react";
 import { StarIcon } from "lucide-react";
 
 import { environmentCatalog } from "../connection/catalog";
@@ -25,7 +25,6 @@ import {
   subscribeClientSettings,
   subscribeClientSettingsHydration,
 } from "../hooks/useSettings";
-import { m } from "../i18n/messages";
 import { readLocalApi } from "../localApi";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { serverEnvironment } from "../state/server";
@@ -211,7 +210,7 @@ export function startGitHubStarPromptSync(): () => void {
 }
 
 // Every close path (buttons, swipe, Escape, cross-tab sync) runs `onClose`; `dismiss` is idempotent.
-function showStarPrompt(prompt: StarPrompt, environmentId: EnvironmentId) {
+function showStarPrompt(prompt: StarPrompt, environmentId: EnvironmentId, m: M) {
   let closed = false;
   const close = () => toastManager.close(id);
   const openInBrowser = () => {
@@ -363,7 +362,8 @@ export async function recordPromptSent(environmentId: EnvironmentId): Promise<vo
       }
       await waitForIdle();
       // Another tab or server can dismiss while the check or the idle wait runs.
-      if (canAsk(prompt)) showStarPrompt(prompt, environmentId);
+      const m = await getMessages();
+      if (canAsk(prompt)) showStarPrompt(prompt, environmentId, m);
       return;
     }
   } finally {

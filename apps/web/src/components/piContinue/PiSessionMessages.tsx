@@ -1,3 +1,4 @@
+import { useMessages } from "gt-react";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { PiSessionMessagePreviewMessage } from "@t3tools/contracts";
 import * as Option from "effect/Option";
@@ -25,6 +26,7 @@ export function PiSessionMessageList({
   readonly onForkFrom: (message: PiSessionMessagePreviewMessage) => void;
 }) {
   const registry = useContext(RegistryContext);
+  const messages = useMessages();
   const [showMore, setShowMore] = useState(false);
   const limit = showMore ? 500 : 100;
   const queryAtom = piSessionMessagePreview({
@@ -38,7 +40,8 @@ export function PiSessionMessageList({
   });
   const result = useAtomValue(queryAtom);
   const data = Option.getOrNull(AsyncResult.value(result));
-  const error = result._tag === "Failure" ? formatEnvironmentQueryError(result.cause) : null;
+  const error =
+    result._tag === "Failure" ? formatEnvironmentQueryError(result.cause, messages) : null;
   const isPending = result.waiting || result._tag === "Initial";
   return (
     <div className="border-t border-border/60 bg-muted/30">

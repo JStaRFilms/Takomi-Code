@@ -1,6 +1,21 @@
 {
-  "d79f9b5b4e9353bc": "O Takomi Code não conseguiu iniciar",
   "eb7a98801da6a8d7": "Este T3 home não está disponível",
+  "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
+  "0ce4afa127b42905": [
+    "Ao mudar, ",
+    ["runningApp"],
+    " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."
+  ],
+  "ca6445ddae9080f7": ["Mudar para ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Não é possível mudar para ", ["requestedApp"]],
+  "e596d72661bcd5cc": "Verifique se o aplicativo ainda está instalado e se você tem permissão para abri-lo.",
+  "bc6141a0927f0417": [
+    "Depois desta mensagem, ",
+    ["runningApp"],
+    " será fechado. Abra ",
+    ["requestedApp"],
+    " manualmente para continuar."
+  ],
   "64e0499bb84f2dbc": "Digite a URL raiz de um servidor de desenvolvimento do T3 Code ativo neste dispositivo, na sua rede local ou na sua tailnet.",
   "be9c862bf6362cf6": "Digite o caminho completo de uma pasta de compilação com index.html.",
   "2fcf62b16083c240": "Não foi possível salvar a preferência da interface",
@@ -8,74 +23,17 @@
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "72dea87608e4858d": ["Atualizar para ", ["version"]],
-  "61ee6903daaae2c8": [
-    "Downloading ",
-    ["version"],
-    ". Takomi Code restarts when the download is done."
-  ],
-  "4f85fe149c7f3815": [
-    "Downloading ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Takomi Code restarts when the download is done."
-  ],
-  "bf2b26aeee1552f1": [
-    "A versão ",
-    ["version"],
-    " iniciou corretamente neste computador. Baixe e instale-a para voltar."
-  ],
-  "518893f91e445430": ["Baixar ", ["version"]],
-  "60372d4553a730fd": "Obtenha outra versão na página de versões.",
+  "6c20f0e321c37953": ["Baixando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Baixando ", ["version"], " (", ["percent"], "%)."],
+  "542df728e6d87def": "Confira se há atualizações na página de versões.",
   "c53bda742e62e95f": "Abrir versões",
-  "81ded6978d8760ae": "A política gerenciada da sua organização impediu o Takomi Code de iniciar. Envie os detalhes abaixo para o administrador de TI.",
-  "28c52ecf8f54230e": "O Takomi Code não pôde iniciar",
+  "1b72f23fba113a64": "Esta versão do T3 Code não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
-  "e9b85a37690423a2": [
-    "Version ",
-    ["version"],
-    ". Takomi Code tries again in the background. Logs: ",
-    ["logDir"]
-  ],
+  "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "4f12f349194f1c68": "O backend do WSL continua indisponível",
-  "885fcce5a1a933c3": "O Takomi Code vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
-  "a835628e35e46b77": "Usando o backend do Windows para que o Takomi Code possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "b5e813c36e0cc547": "Outro servidor do Takomi Code, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx takomi-code@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o Takomi Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
-  "a1c4027c0d35f122": [
-    "The Takomi Code background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "6e47b7c455846007": [
-    "The Takomi Code background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "a7bb11df9a3a1344": [
-    "Another Takomi Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "ef221778a842b03c": [
-    "Another Takomi Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
   "8d0e24a49eef1cd1": "Verifique o servidor de desenvolvimento e tente novamente.",
   "84da4a267b180590": "Compile o app web nesta pasta. A janela recarrega quando o index.html aparecer.",
   "248cca9d2ff58753": "Frontend personalizado indisponível",
@@ -85,17 +43,12 @@
   "bec9cd92b8557fb9": "Configurar Acessibilidade",
   "b4083a48aa3b4572": "Configurar Acesso Total ao Disco",
   "399c67c8d01fcfa7": "Fechar o assistente de permissões",
-  "cadc5a624c5c59b1": "↑ Arraste o Takomi Code para a lista acima",
-  "8fc8f521b733b226": "Arraste o Takomi Code para os Ajustes do Sistema ou clique para mostrar no Finder",
   "8930286b4c6e67d8": "Nenhuma autoridade confiável emitiu este certificado.",
   "fafa28a9a0c86ad8": "Este certificado não é para este endereço.",
   "534feb3050ddeb82": "Este certificado expirou ou ainda não é válido.",
   "b5c3a0e2519a5be0": [["origin"], " quer usar sua câmera e seu microfone"],
   "b1ae3d5ae4066f18": [["origin"], " quer usar seu microfone"],
   "fae6dfa023d0a4a4": [["origin"], " quer usar sua câmera"],
-  "95b34e64cd1ece28": "O macOS impediu o Takomi Code de usar sua câmera e seu microfone",
-  "eb2a7411727630b8": "O macOS impediu o Takomi Code de usar seu microfone",
-  "cc4ba7613e9010d2": "O macOS impediu o Takomi Code de usar sua câmera",
   "c345d00924a92be1": "Abrir",
   "744985ab3a0d1e4e": "Cancelar",
   "7fbe6d61df6b59b8": ["Abrir este link ", ["protocol"], "?"],
@@ -108,7 +61,6 @@
   "b6885e2f5a4dda1a": ["Impressão digital: ", ["fingerprint"]],
   "adb80c5e0028772a": "Confie nele só se você souber que este certificado pertence ao site. Limpar os cookies deste perfil do navegador faz com que ele seja esquecido.",
   "08b5d738539b7463": ["Não foi possível confiar no certificado de ", ["host"]],
-  "281a923992ba92be": "O Takomi Code não conseguiu salvar esta aprovação, então a página continua bloqueada. Verifique se o disco não está cheio e se a pasta de dados permite gravação e tente novamente.",
   "68efd8afc5acda41": "Permitir",
   "b99b41c2bbd45a69": "Bloquear",
   "50f30c68d9047924": [["origin"], " quer saber sua localização"],
@@ -125,10 +77,10 @@
   "5fc83e63e028cfed": "Pré-visualização do navegador",
   "9a977b37cce7d9ea": "Chave de acesso sem nome",
   "8cfcc2b2943aae3e": "Escolha uma chave de acesso",
+  "1cf3eda3c00343a1": "Se você extraiu um AppImage, altere o atalho para abrir o AppImage original ou instale o pacote .deb no Ubuntu ou Debian. Se usou um gerenciador de pacotes, atualize por ele.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Estável",
   "401d077e95c45668": "Você está atualizado!",
-  "f2edf2b96999ef43": ["Takomi Code ", ["version"], " is currently the newest version available."],
   "bc180ba81f137d59": "Atualização disponível",
   "a26766a65f6111e3": "Há uma nova versão do T3 Code disponível.",
   "e63b9fa18a099b0c": ["O T3 Code ", ["version"], " está disponível."],
@@ -220,5 +172,68 @@
   "699e785bd8e7ccee": "Copiar endereço de e-mail",
   "7b82ecc522028dbb": "Copiar imagem",
   "a99041bf11de0677": "Configuração do desktop",
-  "4188ef53a7b02ef1": "Imagens"
+  "4188ef53a7b02ef1": "Imagens",
+  "c38ec1ad5100c82e": "Atualização manual necessária",
+  "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
+  "9836bb67559ddebc": "Abrir página de downloads",
+  "d79f9b5b4e9353bc": "O Takomi Code não conseguiu iniciar",
+  "81ded6978d8760ae": "A política gerenciada da sua organização impediu o Takomi Code de iniciar. Envie os detalhes abaixo para o administrador de TI.",
+  "28c52ecf8f54230e": "O Takomi Code não pôde iniciar",
+  "e9b85a37690423a2": [
+    "Version ",
+    ["version"],
+    ". Takomi Code tries again in the background. Logs: ",
+    ["logDir"]
+  ],
+  "885fcce5a1a933c3": "O Takomi Code vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
+  "a835628e35e46b77": "Usando o backend do Windows para que o Takomi Code possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
+  "b5e813c36e0cc547": "Outro servidor do Takomi Code, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx takomi-code@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o Takomi Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "32dc96440ad87ad0": [
+    "Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx takomi-code@latest` if `t3` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "aba31738ea819653": [
+    "The Takomi Code background service is using this T3 home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "1a6af944edbff598": [
+    "The Takomi Code background service is using this T3 home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "a7bb11df9a3a1344": [
+    "Another Takomi Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    ", version ",
+    ["version"],
+    "). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "ef221778a842b03c": [
+    "Another Takomi Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "cadc5a624c5c59b1": "↑ Arraste o Takomi Code para a lista acima",
+  "8fc8f521b733b226": "Arraste o Takomi Code para os Ajustes do Sistema ou clique para mostrar no Finder",
+  "95b34e64cd1ece28": "O macOS impediu o Takomi Code de usar sua câmera e seu microfone",
+  "eb2a7411727630b8": "O macOS impediu o Takomi Code de usar seu microfone",
+  "cc4ba7613e9010d2": "O macOS impediu o Takomi Code de usar sua câmera",
+  "281a923992ba92be": "O Takomi Code não conseguiu salvar esta aprovação, então a página continua bloqueada. Verifique se o disco não está cheio e se a pasta de dados permite gravação e tente novamente.",
+  "f2edf2b96999ef43": ["Takomi Code ", ["version"], " is currently the newest version available."]
 }

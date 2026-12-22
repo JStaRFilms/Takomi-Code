@@ -1,3 +1,4 @@
+import { useMessages } from "gt-react";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
   isAtomCommandInterrupted,
@@ -80,6 +81,7 @@ export function PiContinueDialogHost() {
 
 function usePiContinueCatalog(target: PiContinueDialogTarget) {
   const registry = useContext(RegistryContext);
+  const messages = useMessages();
   const queryAtom = piSessionCatalog({
     environmentId: target.environmentId,
     input: { providerInstanceId: target.providerInstanceId, projectId: target.projectId },
@@ -89,7 +91,7 @@ function usePiContinueCatalog(target: PiContinueDialogTarget) {
   return {
     entries: Option.getOrNull(AsyncResult.value(result))?.entries ?? null,
     nextPageAvailable: Option.getOrNull(AsyncResult.value(result))?.nextPageAvailable ?? false,
-    error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause) : null,
+    error: result._tag === "Failure" ? formatEnvironmentQueryError(result.cause, messages) : null,
     isPending: result.waiting || result._tag === "Initial",
     refresh,
   };
