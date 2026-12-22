@@ -216,6 +216,14 @@ export const listen: Effect.Effect<
           // A reinstall restarts every backend, but the requesting server checked only its own
           // database. A WSL backend keeps its own, so cross tracks only where all can be checked.
           const current = yield* updates.getState;
+          if (request.channel === "nightly") {
+            yield* publishReport(
+              current,
+              { outcome: "failed", reason: "Takomi desktop updates use stable releases only." },
+              request.requestId,
+            );
+            return;
+          }
           if (
             desktopUpdateChannelOf(current.currentVersion) !== request.channel &&
             (yield* backends.list).length > 1

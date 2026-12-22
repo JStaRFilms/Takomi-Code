@@ -153,18 +153,11 @@ describe("DesktopRemoteUpdates", () => {
     );
   });
 
-  it.effect.each([
-    { current: "1.2.3", cached: "1.2.4", published: "1.2.5" },
-    {
-      current: "1.2.4-nightly.20261001.1",
-      cached: "1.2.4-nightly.20261002.2",
-      published: "1.2.5-nightly.20261003.3",
-    },
-  ])(
-    "refreshes $cached behind a 1.2.5 fleet target without switching tracks",
-    ({ current, cached, published }) => {
+  it.effect.each([{ target: "1.2.5" }, { target: "1.2.5-nightly.20261003.3" }])(
+    "refreshes a stale stable offer behind a $target fleet target without switching tracks",
+    ({ target }) => {
+      const published = "1.2.5";
       const harness = makeHarness({
-        appVersion: current,
         checkForUpdates: Effect.sync(() =>
           harness.emit("update-available", { version: published }),
         ),
@@ -177,9 +170,9 @@ describe("DesktopRemoteUpdates", () => {
           Effect.gen(function* () {
             const updates = yield* DesktopUpdates.DesktopUpdates;
             const { changes } = yield* updates.subscribe;
-            harness.emit("update-downloaded", { version: cached });
+            harness.emit("update-downloaded", { version: "1.2.4" });
             yield* Stream.runHead(changes);
-            yield* Queue.offer(requests, { ...request("newer"), targetVersion: "1.2.5" });
+            yield* Queue.offer(requests, { ...request("newer"), targetVersion: target });
             yield* TestClock.adjust("1 second");
             const prepared = yield* takeTerminalReport;
             assert.equal(prepared.outcome, "ready-to-install");
@@ -234,32 +227,23 @@ describe("DesktopRemoteUpdates", () => {
     );
   });
 
-  it.effect("switches to the requested track before preparing its release", () => {
-    // In-memory settings keep the channel write off real disk I/O.
-    const harness = makeHarness({ beforeSetUpdateChannel: Effect.void });
+  it.effect("rejects a remote nightly request without checking the stable feed", () => {
+    const harness = makeHarness();
 
-    return runRemoteUpdatesTest(harness, ({ reports, requests }) =>
+    return runRemoteUpdatesTest(harness, ({ requests, takeTerminalReport }) =>
       Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
+        const checks = harness.checkCount();
         yield* Queue.offer(requests, {
           ...request("req-switch"),
           channel: "nightly",
           targetVersion: "1.2.4-nightly.20261027.1",
         });
-        yield* settle;
-        assert.equal((yield* updates.getState).channel, "nightly");
-
-        harness.emit("update-available", { version: "1.2.4-nightly.20261027.1" });
-        yield* settle;
-        harness.emit("update-downloaded", { version: "1.2.4-nightly.20261027.1" });
-        yield* settle;
-
-        const terminals = terminalReports(reports);
-        assert.deepEqual(
-          terminals.map((report) => [report.requestId, report.outcome]),
-          [["req-switch", "ready-to-install"]],
-        );
-        assert.equal(terminals[0]?.state.downloadedVersion, "1.2.4-nightly.20261027.1");
+        const report = yield* takeTerminalReport;
+        assert.equal(report.outcome, "failed");
+        assert.equal(report.reason, "Takomi desktop updates use stable releases only.");
+        assert.equal(report.state.channel, "latest");
+        assert.equal(harness.checkCount(), checks);
+        assert.equal(harness.downloadCount(), 0);
       }),
     );
   });
@@ -267,16 +251,19 @@ describe("DesktopRemoteUpdates", () => {
   it.effect(
     "refuses a crossing whose feed has only an older build, and never offers it later",
     () => {
-      const harness = makeHarness({ beforeSetUpdateChannel: Effect.void });
+      const harness = makeHarness({
+        appVersion: "1.2.6-nightly.20261028.1",
+        beforeSetUpdateChannel: Effect.void,
+      });
 
       return runRemoteUpdatesTest(harness, ({ reports, requests }) =>
         Effect.gen(function* () {
           const updates = yield* DesktopUpdates.DesktopUpdates;
-          const older = "1.2.4-nightly.20261020.1";
+          const older = "1.2.3";
           yield* Queue.offer(requests, {
             ...request("req-older"),
-            channel: "nightly",
-            targetVersion: "1.2.4-nightly.20261027.1",
+            channel: "latest",
+            targetVersion: "1.2.4",
           });
           yield* settle;
           // Answers the track change's check, then the request's own check.
@@ -287,10 +274,10 @@ describe("DesktopRemoteUpdates", () => {
 
           assert.deepEqual(
             terminalReports(reports).map((report) => [report.outcome, report.reason]),
-            [["failed", "The desktop app found no build of 1.2.4-nightly.20261027.1."]],
+            [["failed", "The desktop app found no build of 1.2.4."]],
           );
           // The saved track is the user's intent; a retry picks it up from here.
-          assert.equal((yield* updates.getState).channel, "nightly");
+          assert.equal((yield* updates.getState).channel, "latest");
 
           // A plain update afterwards cannot reach the build the switch refused.
           yield* Queue.offer(requests, request("req-plain"));
@@ -359,15 +346,18 @@ describe("DesktopRemoteUpdates", () => {
   });
 
   it.effect("accepts a newer build than the checked release on the requested track", () => {
-    const harness = makeHarness({ beforeSetUpdateChannel: Effect.void });
+    const harness = makeHarness({
+      appVersion: "1.2.6-nightly.20261028.1",
+      beforeSetUpdateChannel: Effect.void,
+    });
 
     return runRemoteUpdatesTest(harness, ({ reports, requests }) =>
       Effect.gen(function* () {
-        const newer = "1.2.4-nightly.20261028.2";
+        const newer = "1.2.5";
         yield* Queue.offer(requests, {
           ...request("req-newer"),
-          channel: "nightly",
-          targetVersion: "1.2.4-nightly.20261027.1",
+          channel: "latest",
+          targetVersion: "1.2.4",
         });
         yield* settle;
         harness.emit("update-available", { version: newer });
