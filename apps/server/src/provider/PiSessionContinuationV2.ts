@@ -1,13 +1,11 @@
+import { CommandId, type ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
   PiSessionCatalogError,
   type PiSessionAttachInput,
   type PiSessionCatalogInput,
   type PiSessionForkInput,
   type PiSessionMessagePreviewInput,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/piSessionCatalog";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

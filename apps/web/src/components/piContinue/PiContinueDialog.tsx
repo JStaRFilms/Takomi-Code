@@ -4,13 +4,9 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  PiSessionCatalogEntry,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PiSessionCatalogEntry } from "@t3tools/contracts/piSessionCatalog";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -23,8 +19,14 @@ import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { CommandId } from "@t3tools/contracts/baseSchemas";
 import { newThreadId } from "~/lib/utils";
-import { piSessionAttach, piSessionCatalog, piSessionFork } from "~/state/piSessions";
+import {
+  piSessionAttach,
+  piSessionCatalog,
+  piSessionFork,
+  piSessionCreateThread,
+} from "~/state/piSessions";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -203,7 +205,7 @@ function PiContinueDialog({ target }: { readonly target: PiContinueDialogTarget 
   const canContinue = useAtomValue(piSessionAttach.permissionAtom(target.environmentId));
   const canFork = useAtomValue(piSessionFork.permissionAtom(target.environmentId));
   const { entries, nextPageAvailable, error, isPending, refresh } = usePiContinueCatalog(target);
-  const createThread = useAtomCommand(threadEnvironment.create, { reportFailure: false });
+  const createThread = useAtomCommand(piSessionCreateThread, { reportFailure: false });
   const attachSession = useAtomCommand(piSessionAttach, { reportFailure: false });
   const forkSession = useAtomCommand(piSessionFork, { reportFailure: false });
   const [busy, setBusy] = useState<{ handle: string; mode: "attach" | "fork" } | null>(null);
@@ -221,12 +223,13 @@ function PiContinueDialog({ target }: { readonly target: PiContinueDialogTarget 
     setBusy({ handle: entry.id, mode });
     setActionError(null);
     const threadId = newThreadId();
-    const createdAt = new Date().toISOString();
     let threadCreated = false;
     try {
       const created = await createThread({
         environmentId: target.environmentId,
         input: {
+          commandId: CommandId.make(threadId),
+          creationSource: "web",
           threadId,
           projectId: target.projectId,
           title: buildPiContinueThreadTitle(entry.name, mode === "fork" ? "forked" : "attached"),
@@ -236,9 +239,7 @@ function PiContinueDialog({ target }: { readonly target: PiContinueDialogTarget 
           },
           runtimeMode: "full-access",
           interactionMode: "default",
-          branch: null,
-          worktreePath: null,
-          createdAt,
+          workspaceStrategy: { type: "root" },
         },
       });
       if (created._tag === "Failure") {

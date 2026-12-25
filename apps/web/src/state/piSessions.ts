@@ -1,4 +1,5 @@
-import { WS_METHODS } from "@t3tools/contracts";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
@@ -15,6 +16,11 @@ export const piSessionCatalog = createEnvironmentRpcQueryAtomFamily(connectionAt
   tag: WS_METHODS.providerListPiSessions,
   staleTimeMs: 30_000,
   idleTtlMs: 5 * 60_000,
+});
+
+export const piSessionCreateThread = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:pi-sessions:create-thread",
+  tag: ORCHESTRATION_V2_WS_METHODS.launchThread,
 });
 
 /** Bind a catalog session's live file to a fresh, empty thread. */

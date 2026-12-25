@@ -1,5 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - File descriptor flags prevent following a swapped archive symlink.
-import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts";
+import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts/provider";
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";

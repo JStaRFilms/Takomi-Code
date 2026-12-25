@@ -8,11 +8,11 @@ import {
   providerInstanceTabMetrics,
 } from "@t3tools/client-runtime/state/provider-instance-display";
 
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
-  ProviderDriverKind,
   PI_PROVIDER_IDENTITY,
   TAKOMI_PROVIDER_IDENTITY,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerIdentity";
 import {
   AnthropicIcon,
   AntigravityIcon,

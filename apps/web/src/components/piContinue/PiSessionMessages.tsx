@@ -1,6 +1,6 @@
 import { useMessages } from "gt-react";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import type { PiSessionMessagePreviewMessage } from "@t3tools/contracts";
+import type { PiSessionMessagePreviewMessage } from "@t3tools/contracts/piSessionCatalog";
 import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 import { useContext, useState } from "react";

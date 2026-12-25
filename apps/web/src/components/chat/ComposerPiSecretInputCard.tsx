@@ -1,4 +1,5 @@
-import { PI_VAULT_ARCHIVE_MAX_BYTES, type RuntimeRequestId } from "@t3tools/contracts";
+import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts/provider";
+import { type RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
 

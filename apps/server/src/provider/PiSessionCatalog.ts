@@ -2,12 +2,13 @@ import {
   PiSessionCatalogError,
   type PiSessionCatalogInput,
   type PiSessionCatalogPage,
+} from "@t3tools/contracts/piSessionCatalog";
+import {
   ProviderDriverKind,
   ProviderInstanceId,
   type ProviderInstanceEnvironment,
-  resolveProviderInstanceEnabled,
-  type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { resolveProviderInstanceEnabled, type ServerSettings } from "@t3tools/contracts/settings";
 import { PiSettings } from "@t3tools/provider-pi/settings";
 import { tokenizeCliArgs } from "@t3tools/shared/cliArgs";
 import * as HostProcess from "@t3tools/shared/HostProcess";

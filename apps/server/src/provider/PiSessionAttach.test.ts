@@ -1,12 +1,9 @@
 // @effect-diagnostics nodeBuiltinImport:off - this suite seeds real Pi session files.
 // @effect-diagnostics globalDate:off - fixture timestamps do not exercise the Effect clock.
 // @effect-diagnostics preferSchemaOverJson:off - JSONL fixtures use native JSON serialization.
-import {
-  DEFAULT_SERVER_SETTINGS,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

@@ -5,9 +5,9 @@ import type {
   PiChildSessionLeaseDiagnostics,
   PiSessionCatalogEntry,
   PiSessionCatalogPage,
-  ProjectId,
-  ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/piSessionCatalog";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
   PiNativeSessionCatalogEntry,
   PiSessionCatalogScanResult,

@@ -1,20 +1,11 @@
 {
   "eb7a98801da6a8d7": "This T3 home is unavailable",
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Switching will close ",
-    ["runningApp"],
-    ". Commands in local terminals will stop, and running agents may be interrupted."
-  ],
+  "0ce4afa127b42905": ["Switching will close ", ["runningApp"], ". Commands in local terminals will stop, and running agents may be interrupted."],
   "ca6445ddae9080f7": ["Switch to ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Can't switch to ", ["requestedApp"]],
   "e596d72661bcd5cc": "Check that the app is still installed and you have permission to open it.",
-  "bc6141a0927f0417": [
-    ["runningApp"],
-    " will close after this message. Open ",
-    ["requestedApp"],
-    " yourself to continue."
-  ],
+  "bc6141a0927f0417": [["runningApp"], " will close after this message. Open ", ["requestedApp"], " yourself to continue."],
   "64e0499bb84f2dbc": "Enter the root URL of a running T3 Code development server on this device, your LAN or your tailnet.",
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "2fcf62b16083c240": "Could not save the frontend preference",
@@ -30,9 +21,13 @@
   "2a1bb6d6e945a5e9": "Copy details",
   "36376190a4b2e0fa": "Quit",
   "8ac85f6f6b935f15": "The server wrote no output.",
+  "7ac6c5e098aabe51": "wslpath timed out waiting for WSL to respond.",
   "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "4f12f349194f1c68": "WSL backend is still unavailable",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
+  "98f22d2462790e6b": "Turn off local environment?",
+  "d477df43f982cd14": "The background service is already running, so T3 Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
+  "ef38662af2745542": "Turn off and open",
   "8d0e24a49eef1cd1": "Check the dev server, then try again.",
   "84da4a267b180590": "Build the web app into this folder. The window reloads when index.html appears.",
   "248cca9d2ff58753": "Custom frontend unavailable",
@@ -93,17 +88,7 @@
   "2a756fa33474e953": "Restart",
   "ff98238d55935e08": "Update check failed",
   "fd5639b545281ae6": "Could not check for updates.",
-  "e370358afa225f8f": [
-    "This ",
-    ["build"],
-    " build can't update from the ",
-    ["saved"],
-    " track on its own. Switch the update track back to ",
-    ["build"],
-    ", or use Review beside Update track to retry the switch to ",
-    ["saved"],
-    "."
-  ],
+  "e370358afa225f8f": ["This ", ["build"], " build can't update from the ", ["saved"], " track on its own. Switch the update track back to ", ["build"], ", or use Review beside Update track to retry the switch to ", ["saved"], "."],
   "1f5f812f6dfbddce": "An unknown error occurred. Please try again later.",
   "21f3082feec7a4a3": "Updates unavailable",
   "f50c240922fc42a6": "Automatic updates are not available right now.",
@@ -175,12 +160,7 @@
   "d79f9b5b4e9353bc": "Takomi Code failed to start",
   "81ded6978d8760ae": "Your organization's managed policy stopped Takomi Code from starting. Send the details below to your IT administrator.",
   "28c52ecf8f54230e": "Takomi Code could not start",
-  "e9b85a37690423a2": [
-    "Version ",
-    ["version"],
-    ". Takomi Code tries again in the background. Logs: ",
-    ["logDir"]
-  ],
+  "e9b85a37690423a2": ["Version ", ["version"], ". Takomi Code tries again in the background. Logs: ", ["logDir"]],
   "885fcce5a1a933c3": "Takomi Code will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "a835628e35e46b77": "Falling back to the Windows backend so Takomi Code can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
   "b5e813c36e0cc547": "Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx takomi-code@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.",
@@ -189,26 +169,8 @@
     ["flag"],
     "` to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "aba31738ea819653": [
-    "The Takomi Code background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stop it with `",
-    ["command"],
-    "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "1a6af944edbff598": [
-    "The Takomi Code background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Stop it with `",
-    ["command"],
-    "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
+  "aba31738ea819653": ["The Takomi Code background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stop it with `", ["command"], "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."],
+  "1a6af944edbff598": ["The Takomi Code background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], "). Stop it with `", ["command"], "` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server."],
   "a7bb11df9a3a1344": [
     "Another Takomi Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],

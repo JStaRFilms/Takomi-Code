@@ -8,7 +8,8 @@ import {
   providerInstanceTabMetrics,
 } from "@t3tools/client-runtime/state/provider-instance-display";
 import { useId, useState } from "react";
-import { TAKOMI_PROVIDER_IDENTITY, resolveOfficialAcpRegistryIconUrl } from "@t3tools/contracts";
+import { TAKOMI_PROVIDER_IDENTITY } from "@t3tools/contracts/providerIdentity";
+import { resolveOfficialAcpRegistryIconUrl } from "@t3tools/contracts/acpRegistry";
 
 export { providerInstanceNameLabel } from "@t3tools/client-runtime/state/thread-provider-instance";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";

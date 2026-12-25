@@ -1,4 +1,6 @@
-import { PiSessionCatalogError, ProviderDriverKind, type ThreadId } from "@t3tools/contracts";
+import { PiSessionCatalogError } from "@t3tools/contracts/piSessionCatalog";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { extractPiHistory, type PiHistoryMessage } from "@t3tools/takomi-pi-host/sessionHistory";
 import * as Effect from "effect/Effect";
 

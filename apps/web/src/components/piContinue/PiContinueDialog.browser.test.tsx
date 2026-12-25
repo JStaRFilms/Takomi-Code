@@ -57,9 +57,10 @@ vi.mock("~/rpc/atomRegistry", () => ({
 }));
 vi.mock("~/lib/utils", () => ({ newThreadId: () => "thread-1" }));
 vi.mock("~/state/threads", () => ({
-  threadEnvironment: { create: "create", delete: "delete" },
+  threadEnvironment: { delete: "delete" },
 }));
 vi.mock("~/state/piSessions", () => ({
+  piSessionCreateThread: "create",
   piSessionCatalog: () => state.catalogAtom,
   piSessionAttach: Object.assign(state.attachCommand, {
     permissionAtom: () => state.permissionAtom,

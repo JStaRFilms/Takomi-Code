@@ -14,6 +14,8 @@ Run coding agents on your computer and work with them from a desktop app, browse
 
 These are Takomi's published builds. There is no Takomi macOS or Linux desktop download, Intel Mac server package, or iOS store release at present. Upstream T3 Code store apps and package-manager installers are separate products.
 
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, Takomi Code can control it.
+
 ### Windows desktop
 
 1. Download the `.exe` from the [latest stable release](https://github.com/JStaRFilms/Takomi-Code/releases/latest).

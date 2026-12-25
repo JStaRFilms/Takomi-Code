@@ -1,9 +1,7 @@
-import {
-  PROVIDER_DISPLAY_NAMES,
-  TAKOMI_PROVIDER_IDENTITY,
-  ProviderDriverKind,
-  type UsageProviderKind,
-} from "@t3tools/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
+import { TAKOMI_PROVIDER_IDENTITY } from "@t3tools/contracts/providerIdentity";
 
 export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
   "codex",
@@ -14,6 +12,7 @@ export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
   "antigravity",
   "pi",
   "takomi",
+  "githubCopilot",
   "muse",
 ];
 
@@ -31,5 +30,6 @@ export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
   antigravity: "Antigravity",
   pi: "Pi",
   takomi: TAKOMI_PROVIDER_IDENTITY.displayName,
+  githubCopilot: "GitHub Copilot",
   muse: "Muse Code",
 };

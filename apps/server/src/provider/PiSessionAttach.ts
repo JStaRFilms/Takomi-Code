@@ -1,12 +1,10 @@
+import { MessageId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  MessageId,
   PiSessionCatalogError,
   type PiSessionCatalogEntry,
-  type ProjectId,
-  type ProviderInstanceId,
-  type ServerSettings,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/piSessionCatalog";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerSettings } from "@t3tools/contracts/settings";
 import { forkPiSessionFile } from "@t3tools/takomi-pi-host/sessionFork";
 import { extractPiHistory, type PiHistoryMessage } from "@t3tools/takomi-pi-host/sessionHistory";
 import {

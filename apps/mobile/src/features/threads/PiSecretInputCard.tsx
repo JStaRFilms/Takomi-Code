@@ -1,4 +1,5 @@
-import { PI_VAULT_ARCHIVE_MAX_BYTES, type RuntimeRequestId } from "@t3tools/contracts";
+import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts/provider";
+import { type RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
 import { useRef, useState } from "react";
 import { View } from "react-native";

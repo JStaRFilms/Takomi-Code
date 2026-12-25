@@ -1,9 +1,7 @@
-import type {
-  ModelSelection,
-  PiSessionCatalogEntry,
-  ProviderInstanceId,
-  ServerProvider,
-} from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { PiSessionCatalogEntry } from "@t3tools/contracts/piSessionCatalog";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 import {
   deriveProviderInstanceEntries,

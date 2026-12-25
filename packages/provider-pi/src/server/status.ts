@@ -1,11 +1,8 @@
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
-import {
-  PI_PROVIDER_IDENTITY,
-  ProviderDriverKind,
-  type CustomModelSetting,
-  type ServerProvider,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+import type { CustomModelSetting } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider, ServerProviderModel } from "@t3tools/contracts/server";
+import { PI_PROVIDER_IDENTITY } from "@t3tools/contracts/providerIdentity";
 import type { PiSettings } from "../settings.ts";
 import { causeErrorTag } from "@t3tools/shared/observability";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
@@ -730,23 +727,11 @@ function discoverPiResources(
     if (resources.missingPaths.length > 0) {
       return yield* Effect.fail("Takomi suite root is missing required assets");
     }
-    const launch = buildPiRpcLaunch({
-      launchArgs: [...resolved.args, ...resources.args],
-      environment: processEnv,
-      mcpSession: undefined,
-      extensionPath: undefined,
-      ephemeral: true,
-    });
-    const connection = yield* makePiRpcConnection({
-      command: settings.binaryPath || "pi",
-      args: launch.args,
+    const connection = yield* makePiDiscoveryConnection(
+      settings,
+      providerProbeEnvironment(processEnv),
+      [...resolved.args, ...resources.args],
       cwd,
-      env: launch.env,
-    });
-    yield* Stream.fromQueue(connection.events).pipe(
-      Stream.runDrain,
-      Effect.ignore,
-      Effect.forkScoped,
     );
     const commands = yield* connection.request({ type: "get_commands" });
     return yield* enrichPiDiscoveredResources(parsePiDiscoveredResources(commands));

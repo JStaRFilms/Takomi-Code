@@ -2,7 +2,7 @@
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts";
+import { PI_VAULT_ARCHIVE_MAX_BYTES } from "@t3tools/contracts/provider";
 import { describe, expect, it } from "vite-plus/test";
 import { readPiVaultExportArchive } from "./PiVaultExportArchive.ts";
 

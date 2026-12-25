@@ -1,4 +1,4 @@
-import type { ServerDistribution } from "@t3tools/contracts";
+import type { ServerDistribution } from "@t3tools/contracts/environment";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

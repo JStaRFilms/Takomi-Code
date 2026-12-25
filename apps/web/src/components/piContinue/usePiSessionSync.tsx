@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { ArrowDownIcon } from "lucide-react";
 import { useState } from "react";
 import { piSessionSyncUpdates } from "../../state/piSessions";
