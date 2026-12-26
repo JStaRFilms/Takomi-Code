@@ -207,10 +207,6 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: takomi-cli-linux-x64
-          path: wsl-runtime
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -218,6 +214,10 @@ jobs:
             /*
             !/.repos/
           sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: takomi-cli-linux-x64
+          path: wsl-runtime
       - uses: voidzero-dev/setup-vp@v1
         with:
           node-version-file: package.json

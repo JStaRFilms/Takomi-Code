@@ -421,8 +421,14 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
           windows?.if,
           "${{ !cancelled() && needs.prepare.result == 'success' && needs.bundle.result == 'success' }}",
         );
-        assert.equal(windows?.steps[0]?.with?.name, "takomi-cli-linux-x64");
-        assert.equal(windows?.steps[0]?.with?.path, "wsl-runtime");
+        const windowsSteps = windows?.steps ?? [];
+        const checkout = windowsSteps.findIndex((step) => step.uses === "actions/checkout@v6");
+        const wslDownload = windowsSteps.findIndex(
+          (step) => step.with?.name === "takomi-cli-linux-x64",
+        );
+        assert.isAtLeast(checkout, 0);
+        assert.isAbove(wslDownload, checkout);
+        assert.equal(windowsSteps[wslDownload]?.with?.path, "wsl-runtime");
         assert.include(workflow.jobs.npm?.needs ?? [], "cli");
         for (const name of ["bundle", "cli", "windows", "android", "npm", "github_release"]) {
           assert.include(workflow.jobs[name]?.needs ?? [], "prepare");
