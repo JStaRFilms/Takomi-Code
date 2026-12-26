@@ -202,9 +202,15 @@ jobs:
 
   windows:
     needs: [prepare, bundle, cli]
+    # Wait for the matrix, but require only its smoke-tested Linux archive for WSL.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.bundle.result == 'success' }}
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: takomi-cli-linux-x64
+          path: wsl-runtime
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -238,10 +244,6 @@ jobs:
           client=apps/server/dist/client
           mkdir -p "$client/.vite"
           mv "$client/vite-manifest.release.json" "$client/.vite/manifest.json"
-      - uses: actions/download-artifact@v8
-        with:
-          name: takomi-cli-linux-x64
-          path: wsl-runtime
       - name: Build unsigned Windows NSIS installer
         shell: bash
         env:

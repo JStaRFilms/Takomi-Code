@@ -83,8 +83,10 @@ been published. Do not bump workspace manifests just to release. The existing ve
 helper aligns manifests only in the runner checkout; the workflow never commits or
 pushes version changes back to the branch.
 
-All three CLI archives are smoke-tested through the upstream scripts. The verified Android
-artifact must succeed before either publisher runs. Missing stable Android credentials fail
+All three CLI archives are smoke-tested through the upstream scripts. The Windows installer can
+build when the Mac CLI job fails, provided the web/server bundle and the Linux CLI archive it
+embeds for WSL are available. Publication still requires all three CLI archives. The verified
+Android artifact must succeed before either publisher runs. Missing stable Android credentials fail
 closed before npm publication. The workflow stages npm tarballs from the CLI archives only,
 publishes the platform packages before `takomi-code`, and only then publishes the GitHub
 release. The release includes the Windows EXE, blockmap, `latest.yml`, all three server

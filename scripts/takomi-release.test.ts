@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off - executes the workflow script with mocked GitHub APIs.
 import * as NodeVM from "node:vm";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, expect, it } from "@effect/vitest";
@@ -363,7 +362,7 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
         const runs = job?.steps.flatMap((step) => (step.run ? [step.run] : [])).join("\n") ?? "";
         assert.include(
           runs,
-          `test -s "${name === "npm" ? "release-android/" : ""}Takomi-Code-${"${VERSION}"}-android-arm64-v8a.apk"`,
+          `test -s "${name === "npm" ? "release-android/" : ""}Takomi-Code-\${VERSION}-android-arm64-v8a.apk"`,
         );
         if (name === "npm") assert.notInclude(runs, "--archives-dir release-android");
       }
@@ -416,7 +415,15 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
         });
         assert.deepStrictEqual(workflow.jobs.github_release?.permissions, { contents: "write" });
         assert.include(workflow.jobs.github_release?.needs ?? [], "npm");
-        assert.include(workflow.jobs.windows?.needs ?? [], "cli");
+        const windows = workflow.jobs.windows;
+        assert.deepStrictEqual(windows?.needs, ["prepare", "bundle", "cli"]);
+        assert.equal(
+          windows?.if,
+          "${{ !cancelled() && needs.prepare.result == 'success' && needs.bundle.result == 'success' }}",
+        );
+        assert.equal(windows?.steps[0]?.with?.name, "takomi-cli-linux-x64");
+        assert.equal(windows?.steps[0]?.with?.path, "wsl-runtime");
+        assert.include(workflow.jobs.npm?.needs ?? [], "cli");
         for (const name of ["bundle", "cli", "windows", "android", "npm", "github_release"]) {
           assert.include(workflow.jobs[name]?.needs ?? [], "prepare");
         }
