@@ -85,13 +85,22 @@ pushes version changes back to the branch.
 
 All three CLI archives are smoke-tested through the upstream scripts. The Windows installer can
 build when the Mac CLI job fails, provided the web/server bundle and the Linux CLI archive it
-embeds for WSL are available. Publication still requires all three CLI archives. The verified
-Android artifact must succeed before either publisher runs. Missing stable Android credentials fail
+embeds for WSL are available. Unless you explicitly select `without_mac`, publication requires
+all three CLI archives. The verified Android artifact must succeed before either publisher runs. Missing stable Android credentials fail
 closed before npm publication. The workflow stages npm tarballs from the CLI archives only,
 publishes the platform packages before `takomi-code`, and only then publishes the GitHub
 release. The release includes the Windows EXE, blockmap, `latest.yml`, all three server
 archives, `Takomi-Code-X.Y.Z-android-arm64-v8a.apk`, and `SHA256SUMS`. Only the npm job gets
 `id-token: write`; only the GitHub release job gets `contents: write`.
+
+If Mac runners are unavailable and the owner approves a split release, dispatch the workflow
+with `without_mac=true`. GitHub Releases gets the Windows installer, Linux and Windows CLI
+archives, and signed Android APK. npm publishes the same numbered CLI version under
+`windows-linux`, leaving `latest` and the Mac package unchanged. On Windows or Linux, install
+it by exact version, such as `npm install -g takomi-code@0.1.16`. The web UI won't advertise
+it through npm's `latest` tag. Mac users should stay on their previous version. The older
+CLI may try the latest GitHub release and stop when it can't find a Mac archive, without
+replacing the installed runtime.
 
 ## Android signing and build prerequisites
 

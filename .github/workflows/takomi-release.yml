@@ -17,6 +17,10 @@ on:
         description: "Build a signed production Android APK without publishing. Requires an explicit version."
         type: boolean
         default: false
+      without_mac:
+        description: "Skip the Mac CLI. Publish npm packages under windows-linux, leaving latest unchanged."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +37,9 @@ jobs:
     outputs:
       version: ${{ steps.meta.outputs.version }}
       publish: ${{ steps.meta.outputs.publish }}
+      without_mac: ${{ steps.meta.outputs.without_mac }}
+      cli_targets: ${{ steps.meta.outputs.cli_targets }}
+      npm_tag: ${{ steps.meta.outputs.npm_tag }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -47,6 +54,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_PUBLISH: ${{ inputs.publish }}
           INPUT_ANDROID_SIGNED: ${{ inputs.android_signed }}
+          INPUT_WITHOUT_MAC: ${{ inputs.without_mac }}
         with:
           script: |
             const tagged = context.eventName === 'push' && context.ref.startsWith('refs/tags/');
@@ -88,6 +96,15 @@ jobs:
             const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
             core.setOutput('version', publish ? requested : `${base}-preview.${date}.${context.runNumber}`);
             core.setOutput('publish', String(publish));
+            const withoutMac = context.eventName === 'workflow_dispatch' && process.env.INPUT_WITHOUT_MAC === 'true';
+            const targets = [
+              { platform: 'mac', arch: 'arm64', key: 'darwin-arm64', runner: 'macos-26', rust_target: 'aarch64-apple-darwin' },
+              { platform: 'linux', arch: 'x64', key: 'linux-x64', runner: 'ubuntu-24.04', rust_target: 'x86_64-unknown-linux-gnu' },
+              { platform: 'win', arch: 'x64', key: 'win32-x64', runner: 'windows-2025', rust_target: 'x86_64-pc-windows-msvc' },
+            ];
+            core.setOutput('without_mac', String(withoutMac));
+            core.setOutput('cli_targets', JSON.stringify(withoutMac ? targets.slice(1) : targets));
+            core.setOutput('npm_tag', withoutMac ? 'windows-linux' : 'latest');
 
   bundle:
     needs: [prepare]
@@ -128,22 +145,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: mac
-            arch: arm64
-            key: darwin-arm64
-            runner: macos-26
-            rust_target: aarch64-apple-darwin
-          - platform: linux
-            arch: x64
-            key: linux-x64
-            runner: ubuntu-24.04
-            rust_target: x86_64-unknown-linux-gnu
-          - platform: win
-            arch: x64
-            key: win32-x64
-            runner: windows-2025
-            rust_target: x86_64-pc-windows-msvc
+        include: ${{ fromJSON(needs.prepare.outputs.cli_targets) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     defaults:
@@ -351,16 +353,22 @@ jobs:
       - name: Stage fork npm packages
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
+          WITHOUT_MAC: ${{ needs.prepare.outputs.without_mac }}
         run: |
+          set -euo pipefail
           test -s "release-android/Takomi-Code-${VERSION}-android-arm64-v8a.apk"
-          test -f "release-cli/t3-${VERSION}-darwin-arm64.tar.gz"
+          if [[ "$WITHOUT_MAC" != true ]]; then test -f "release-cli/t3-${VERSION}-darwin-arm64.tar.gz"; fi
           test -f "release-cli/t3-${VERSION}-linux-x64.tar.gz"
           test -f "release-cli/t3-${VERSION}-win32-x64.zip"
           node scripts/build-npm-platform-packages.ts --archives-dir release-cli --version "$VERSION" --output-dir npm-packages --allow-missing
       - name: Dry-run package publication
-        run: node apps/server/scripts/cli.ts publish --packages-dir npm-packages --provenance --dry-run --verbose
+        env:
+          NPM_TAG: ${{ needs.prepare.outputs.npm_tag }}
+        run: node apps/server/scripts/cli.ts publish --packages-dir npm-packages --tag "$NPM_TAG" --provenance --dry-run --verbose
       - name: Publish platforms before launcher through npm trusted publishing
-        run: node apps/server/scripts/cli.ts publish --packages-dir npm-packages --provenance --verbose
+        env:
+          NPM_TAG: ${{ needs.prepare.outputs.npm_tag }}
+        run: node apps/server/scripts/cli.ts publish --packages-dir npm-packages --tag "$NPM_TAG" --provenance --verbose
 
   github_release:
     needs: [prepare, windows, android, npm]
@@ -389,19 +397,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
           RELEASE_COMMIT: ${{ github.sha }}
+          WITHOUT_MAC: ${{ needs.prepare.outputs.without_mac }}
         run: |
           set -euo pipefail
           cd release-assets
           test -f "Takomi-Code-${VERSION}-x64.exe"
           test -f "Takomi-Code-${VERSION}-x64.exe.blockmap"
           test -f latest.yml
-          test -f "t3-${VERSION}-darwin-arm64.tar.gz"
-          test -f "t3-${VERSION}-linux-x64.tar.gz"
-          test -f "t3-${VERSION}-win32-x64.zip"
+          suffixes=(linux-x64.tar.gz win32-x64.zip)
+          notes=()
+          if [[ "$WITHOUT_MAC" == true ]]; then
+            notes=(--notes "This release ships for Windows x64, Linux x64 and Android ARM64 only. Use \`npm install -g takomi-code@${VERSION}\` on supported hosts. The shared npm latest tag and macOS release are unchanged. Mac users should keep their previous version.")
+          else
+            suffixes+=(darwin-arm64.tar.gz)
+          fi
           test -s "Takomi-Code-${VERSION}-android-arm64-v8a.apk"
           # Keep the legacy filenames for clients updating across the branding transition.
-          for suffix in darwin-arm64.tar.gz linux-x64.tar.gz win32-x64.zip; do
+          for suffix in "${suffixes[@]}"; do
             cp "t3-${VERSION}-${suffix}" "Takomi-Code-${VERSION}-${suffix}"
           done
           sha256sum *.exe *.blockmap latest.yml Takomi-Code-*.tar.gz Takomi-Code-*.zip t3-*.tar.gz t3-*.zip *.apk > SHA256SUMS
-          gh release create "v${VERSION}" --repo JStaRFilms/Takomi-Code --target "$RELEASE_COMMIT" --title "Takomi Code ${VERSION}" --generate-notes --latest *.exe *.blockmap latest.yml Takomi-Code-*.tar.gz Takomi-Code-*.zip t3-*.tar.gz t3-*.zip *.apk SHA256SUMS
+          gh release create "v${VERSION}" --repo JStaRFilms/Takomi-Code --target "$RELEASE_COMMIT" --title "Takomi Code ${VERSION}" "${notes[@]}" --generate-notes --latest *.exe *.blockmap latest.yml Takomi-Code-*.tar.gz Takomi-Code-*.zip t3-*.tar.gz t3-*.zip *.apk SHA256SUMS

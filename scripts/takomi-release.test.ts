@@ -13,19 +13,7 @@ const Job = Schema.Struct({
   "runs-on": Schema.String,
   permissions: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
   strategy: Schema.optionalKey(
-    Schema.Struct({
-      matrix: Schema.Struct({
-        include: Schema.Array(
-          Schema.Struct({
-            platform: Schema.String,
-            arch: Schema.String,
-            key: Schema.String,
-            runner: Schema.String,
-            rust_target: Schema.String,
-          }),
-        ),
-      }),
-    }),
+    Schema.Struct({ matrix: Schema.Struct({ include: Schema.String }) }),
   ),
   steps: Schema.Array(
     Schema.Struct({
@@ -58,6 +46,7 @@ const Workflow = Schema.Struct({
       inputs: Schema.Struct({
         publish: Schema.Struct({ default: Schema.Boolean }),
         android_signed: Schema.Struct({ default: Schema.Boolean }),
+        without_mac: Schema.Struct({ default: Schema.Boolean }),
       }),
     }),
   }),
@@ -175,7 +164,10 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
           assert.deepStrictEqual(outputs, {});
         } else {
           await prepared;
-          assert.deepStrictEqual(outputs, { version: "1.2.3", publish: "true" });
+          assert.equal(outputs.version, "1.2.3");
+          assert.equal(outputs.publish, "true");
+          assert.equal(outputs.npm_tag, "latest");
+          assert.equal(outputs.without_mac, "false");
         }
       });
       assert.equal(refLookups, 1);
@@ -244,7 +236,15 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
       );
       const workflow = yield* Schema.decodeEffect(fromYaml(Workflow))(source);
       const cli = workflow.jobs.cli;
-      assert.deepStrictEqual(cli?.strategy?.matrix.include, [
+      assert.equal(
+        cli?.strategy?.matrix.include,
+        "${{ fromJSON(needs.prepare.outputs.cli_targets) }}",
+      );
+      const script = workflow.jobs.prepare?.steps.find(
+        (step) => step.uses === "actions/github-script@v8",
+      )?.with?.script;
+      assert.isString(script);
+      const targets = [
         {
           platform: "mac",
           arch: "arm64",
@@ -266,7 +266,28 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
           runner: "windows-2025",
           rust_target: "x86_64-pc-windows-msvc",
         },
-      ]);
+      ];
+      for (const eventName of ["push", "workflow_dispatch"]) {
+        for (const omitMac of [false, true]) {
+          const outputs: Record<string, string> = {};
+          const prepared: unknown = NodeVM.runInNewContext(`(async () => {\n${script}\n})()`, {
+            context: { eventName, ref: "refs/heads/Takomi-Code", runNumber: 1 },
+            process: { env: { INPUT_VERSION: "0.1.16", INPUT_WITHOUT_MAC: String(omitMac) } },
+            core: { setOutput: (key: string, value: string) => (outputs[key] = value) },
+          });
+          yield* Effect.promise(async () => {
+            await prepared;
+          });
+          const split = omitMac && eventName === "workflow_dispatch";
+          assert.deepStrictEqual(
+            JSON.parse(outputs.cli_targets ?? "null"),
+            split ? targets.slice(1) : targets,
+          );
+          assert.equal(outputs.without_mac, String(split));
+          assert.equal(outputs.npm_tag, split ? "windows-linux" : "latest");
+          assert.equal(outputs.publish, "false");
+        }
+      }
       const cliRuns = cli?.steps.flatMap((step) => (step.run ? [step.run] : [])).join("\n") ?? "";
       assert.include(cliRuns, '--platform "${{ matrix.platform }}" --arch "${{ matrix.arch }}"');
       assert.include(cliRuns, '--target "${{ matrix.rust_target }}"');
@@ -283,10 +304,23 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
         assert.equal(download?.with?.path, name === "npm" ? "release-cli" : "release-assets");
         assert.isTrue(download?.with?.["merge-multiple"]);
         const runs = job?.steps.flatMap((step) => (step.run ? [step.run] : [])).join("\n") ?? "";
-        assert.include(runs, 't3-${VERSION}-darwin-arm64.tar.gz"');
         if (name === "npm") {
+          assert.include(
+            runs,
+            'if [[ "$WITHOUT_MAC" != true ]]; then test -f "release-cli/t3-${VERSION}-darwin-arm64.tar.gz"; fi',
+          );
           assert.include(runs, "node scripts/build-npm-platform-packages.ts");
+          const publishers =
+            job?.steps.filter((step) => step.run?.includes("cli.ts publish")) ?? [];
+          assert.lengthOf(publishers, 2);
+          for (const step of publishers) {
+            assert.equal(step.env?.NPM_TAG, "${{ needs.prepare.outputs.npm_tag }}");
+            assert.include(step.run ?? "", '--tag "$NPM_TAG"');
+          }
         } else {
+          assert.include(runs, "suffixes=(linux-x64.tar.gz win32-x64.zip)");
+          assert.include(runs, "suffixes+=(darwin-arm64.tar.gz)");
+          assert.include(runs, 'for suffix in "${suffixes[@]}"');
           assert.include(runs, 'cp "t3-${VERSION}-${suffix}" "Takomi-Code-${VERSION}-${suffix}"');
           const archives = "Takomi-Code-*.tar.gz Takomi-Code-*.zip t3-*.tar.gz t3-*.zip";
           assert.include(
@@ -384,6 +418,7 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
         assert.deepStrictEqual(workflow.on.push.tags, ["v*.*.*"]);
         assert.isFalse(workflow.on.workflow_dispatch.inputs.publish.default);
         assert.isFalse(workflow.on.workflow_dispatch.inputs.android_signed.default);
+        assert.isFalse(workflow.on.workflow_dispatch.inputs.without_mac.default);
         assert.deepStrictEqual(workflow.permissions, { contents: "read" });
         assert.equal(workflow.jobs.prepare?.if, "github.repository == 'JStaRFilms/Takomi-Code'");
         const checkoutJobs: string[] = [];
