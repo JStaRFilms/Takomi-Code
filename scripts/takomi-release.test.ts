@@ -249,7 +249,7 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
           platform: "mac",
           arch: "arm64",
           key: "darwin-arm64",
-          runner: "macos-15",
+          runner: "macos-26",
           rust_target: "aarch64-apple-darwin",
         },
         {

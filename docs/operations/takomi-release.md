@@ -4,7 +4,7 @@ The fork workflow is `.github/workflows/takomi-release.yml` in
 `JStaRFilms/Takomi-Code`. It builds Windows x64 NSIS installers and self-contained
 Windows x64, Linux x64, and macOS Apple Silicon ARM64 CLI archives on GitHub-hosted
 runners. An independent Ubuntu job builds an arm64 Android APK for every numbered
-stable release, using the same explicit release version. The Mac server builds and smoke-tests natively on `macos-15` using the
+stable release, using the same explicit release version. The Mac server builds and smoke-tests natively on the `macos-26` ARM64 runner using the
 upstream Darwin packager. It does not support Intel Macs or build a Mac desktop
 app or DMG. The Windows app embeds the Linux archive for its WSL backend. The
 workflow does not build a Linux desktop, publish T3 services, or deploy a hosted web app.
