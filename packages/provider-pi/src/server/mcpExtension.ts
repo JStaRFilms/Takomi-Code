@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch, t3code/no-global-process-runtime -- Pi runs this extension in its own Node process without Effect.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch, effecttsgo/global-date, t3code/no-global-process-runtime -- Pi runs this extension in its own Node process without Effect.
 import {
   stripFrontmatter,
   type AgentToolResult,
@@ -264,6 +264,7 @@ function isMcpToolError(result: unknown): boolean {
   );
 }
 
+// oxlint-disable-next-line effecttsgo/extends-native-error -- This extension uses native promises outside Effect.
 class McpHttpError extends Error {
   readonly status: number;
   constructor(status: number, method: string) {
@@ -889,6 +890,7 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
     | { kind: "stdio"; name: string; command: string; args: string[] }
     | { kind: "http"; name: string; url: string }
     | { kind: "gateway"; name: string }
+    | { kind: "command"; name: string; id: string }
     | { kind: "sign-in" | "unavailable"; name: string };
   const shared: SharedServer[] = JSON.parse(env(piMcpConfig.SHARED_MCP_ENV) ?? "[]");
   const sharedNotices = new Map<string, string>();
@@ -908,11 +910,14 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
         sharedNotices.set(name, "needs a sign-in");
       } else if (server.kind === "stdio" && supportsExposure) {
         pi.registerMcpServer(name, { command: server.command, args: server.args });
-      } else if (server.kind === "gateway" || server.kind === "http") {
+      } else if (server.kind === "gateway" || server.kind === "command" || server.kind === "http") {
         const client =
-          server.kind === "gateway"
-            ? createMcpClient(endpoint + "/up/" + name, token)
-            : createMcpClient(server.url);
+          server.kind === "http"
+            ? createMcpClient(server.url)
+            : createMcpClient(
+                endpoint + "/up/" + (server.kind === "command" ? server.id : name),
+                token,
+              );
         const signal = AbortSignal.timeout(10_000);
         await client.connect(signal);
         sharedClients.add(client);
@@ -956,7 +961,7 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
                   sharedClients.delete(client);
                   await client.close().catch(() => undefined);
                 }
-                // A foreign JSON-RPC error can quote its private URL or headers.
+                // oxlint-disable-next-line eslint/preserve-caught-error -- Foreign JSON-RPC errors can contain private URLs or headers.
                 throw new Error(
                   "MCP tool " +
                     name +
@@ -974,7 +979,8 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
         sharedNotices.set(name, "has a configuration this Pi session cannot use");
       }
     } catch (error) {
-      const signIn = error instanceof McpHttpError && error.status === 401;
+      const signIn =
+        server.kind !== "command" && error instanceof McpHttpError && error.status === 401;
       if (!retrySignIn.has(server))
         sharedNotices.set(name, signIn ? "needs a sign-in" : "could not start");
       if (signIn && server.kind === "gateway") retrySignIn.add(server);

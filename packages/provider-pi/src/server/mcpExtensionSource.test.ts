@@ -6,11 +6,6 @@ import * as NodeModule from "node:module";
 import * as NodeVM from "node:vm";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
-
-import {
-  PI_T3_MCP_EXTENSION_SOURCE,
-  PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX,
-} from "./mcpExtensionSource.ts";
 import { t3CodeOrchestrationSections } from "@t3tools/provider-core/server/orchestrationInstructions";
 
 import {
@@ -18,6 +13,7 @@ import {
   PI_T3_COMPACTION_POINT_COMMAND,
   PI_T3_COMPACTION_POINT_STATUS,
   PI_T3_PREPARED_COMPACTION_COMMAND,
+  PI_T3_PROVIDER_LIMIT_NOTIFY_PREFIX,
   PI_T3_SERVICE_TIER_COMMAND,
 } from "./mcpExtensionSource.ts";
 import { loadMcpBridge, mcpExtensionScript } from "./mcpBridge.testkit.ts";
@@ -90,6 +86,7 @@ async function loadHooks(
 it("discovers and calls shared tools with separate sessions and only the gateway's bearer", async () => {
   const gateway = "http://fixture.invalid/mcp/up/mail";
   const staticGateway = "http://fixture.invalid/mcp/up/tracker";
+  const commandGateway = "http://fixture.invalid/mcp/up/~command-id";
   const direct = "http://docs.invalid/mcp";
   let signedIn = false;
   let closed = 0;
@@ -99,17 +96,23 @@ it("discovers and calls shared tools with separate sessions and only the gateway
     sharedServers: JSON.stringify([
       { name: "mail", kind: "gateway" },
       { name: "tracker", kind: "gateway" },
+      { name: "browser", kind: "command", id: "~command-id" },
       { name: "docs", kind: "http", url: direct },
       { name: "local", kind: "stdio", command: "docs-cli", args: [] },
     ]),
     sharedFetch: async (url, init) => {
-      assert.include([gateway, staticGateway, direct], url);
+      assert.include([gateway, staticGateway, commandGateway, direct], url);
       const headers = new Headers(init.headers);
       assert.equal(headers.get("authorization"), url === direct ? null : "Bearer fixture-token");
       assert.isNull(headers.get("x-api-key"));
       assert.equal(init.redirect, "error");
       if (url === staticGateway) return new Response(null, { status: 502 });
-      const sessionId = url === gateway ? "mail-session" : "docs-session";
+      const sessionId =
+        url === gateway
+          ? "mail-session"
+          : url === commandGateway
+            ? "browser-session"
+            : "docs-session";
       if (init.method === "DELETE") {
         assert.equal(headers.get("mcp-session-id"), sessionId);
         closed++;
@@ -175,7 +178,7 @@ it("discovers and calls shared tools with separate sessions and only the gateway
   assert.isUndefined(bridge.tools.find((tool) => tool.name === "mcp__mail__lookup"));
   signedIn = true;
   await turn();
-  for (const server of ["docs", "mail"]) {
+  for (const server of ["docs", "mail", "browser"]) {
     const tool = bridge.tools.find((item) => item.name === `mcp__${server}__lookup`)!;
     const result = await tool.execute("fixture", { id: 7 });
     assert.deepEqual(result.content, [{ type: "text", text: `${server}-session` }]);
@@ -192,7 +195,7 @@ it("discovers and calls shared tools with separate sessions and only the gateway
     { systemPrompt: "" },
     { ui: { notify: assert.fail } },
   );
-  assert.equal(closed, 3);
+  assert.equal(closed, 4);
 });
 
 describe("Pi orchestration prompt section", () => {

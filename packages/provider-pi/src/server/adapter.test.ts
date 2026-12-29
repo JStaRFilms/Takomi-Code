@@ -742,8 +742,19 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "injects the T3 MCP extension and bearer when a session exists",
+    "injects the T3 MCP extension and a host route instead of the command's credentials",
     Effect.gen(function* () {
+      const browser = {
+        name: "browser",
+        transport: {
+          type: "stdio" as const,
+          command: "browser-mcp",
+          args: ["--extension"],
+          env: [
+            { name: "PLAYWRIGHT_MCP_EXTENSION_TOKEN", value: "private-token", sensitive: true },
+          ],
+        },
+      };
       yield* (yield* McpProviderSessions.McpProviderSessions).set({
         environmentId: EnvironmentId.make("environment-pi-mcp"),
         threadId: THREAD_ID,
@@ -752,6 +763,35 @@ describe("PiAdapter", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-pi-token",
         browserToolsAvailable: true,
+        tools: { servers: [browser], disabledSkills: [], fingerprint: "browser" },
+        relayCommands: (session, host) => {
+          assert.equal(host.agent, "pi");
+          assert.deepEqual(session.tools?.servers, [browser]);
+          return Effect.succeed({
+            ...session,
+            tools: {
+              servers: [
+                {
+                  name: "browser",
+                  transport: {
+                    type: "http",
+                    url: `${session.endpoint}/up/~command-id`,
+                    headers: [
+                      {
+                        name: "Authorization",
+                        value: session.authorizationHeader,
+                        sensitive: true,
+                      },
+                    ],
+                  },
+                },
+              ],
+              disabledSkills: [],
+              fingerprint: "browser",
+              gateway: { browser: { commandId: "~command-id" } },
+            },
+          });
+        },
       });
       const { fake } = yield* openPiSession();
       const { args, env } = fake.lastSpawn();
@@ -766,7 +806,9 @@ describe("PiAdapter", () => {
         T3_MCP_BEARER_TOKEN: "secret-pi-token",
         T3_PI_RUNTIME_MODE: "full-access",
         T3CODE_THREAD_ID: THREAD_ID,
+        T3_PI_SHARED_MCP: JSON.stringify([{ name: "browser", kind: "command", id: "~command-id" }]),
       });
+      assert.notInclude(JSON.stringify({ args, env }), "private-token");
     }),
   );
 

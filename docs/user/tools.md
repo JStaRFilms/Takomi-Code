@@ -113,9 +113,9 @@ T3 Code signed in to through the MCP gateway. OpenCode 1.x gets
 them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code does not get these servers.
 
 Interactive sessions on the Pi driver, including Takomi, connect directly to Streamable HTTP
-servers with a credential-free URL and no configured headers. The driver skips direct URLs,
-commands and arguments that use host environment variables. For shared HTTP servers, Pi loads
-tools, not MCP resources or prompts.
+servers with a credential-free URL and no configured headers. The driver skips direct URLs that
+use host environment variables. For shared servers it connects to over HTTP, Pi loads tools,
+not MCP resources or prompts.
 
 The MCP gateway handles servers that need OAuth or configured headers such as `Authorization`
 or `X-API-Key`, unless the environment’s managed policy disables it. For OAuth, sign in under **Settings → Tools** or from the
@@ -130,9 +130,11 @@ credentials. Use **Secret** in **Settings → Tools** rather than exporting a ke
 environment, which Pi may inherit. If the server rejects its static headers, check those values
 in **Settings → Tools**. There's no OAuth retry or sign-in prompt for a rejected static key.
 
-Pi 0.99 or later also gets command servers that don't set environment variables. Pi interprets MCP
-environment values itself, so the driver does not pass resolved values from Tools to those commands.
-Keep server names distinct from `t3_code` and `t3_code_direct` and avoid `__` in names. `--no-mcp`
+Pi 0.99 or later can also start plain command servers itself. For commands with configured
+environment variables or host environment references in their command or arguments, T3 Code starts
+the server on the host through the gateway. Pi gets only the route and its session credential,
+not the configured values. If managed policy disables the gateway, those servers are unavailable
+in Pi. Keep server names distinct from `t3_code` and `t3_code_direct` and avoid `__` in names. `--no-mcp`
 turns off shared servers in Pi. Changes to the shared catalog take effect when the session reopens;
 a revoked gateway route stops serving calls immediately.
 

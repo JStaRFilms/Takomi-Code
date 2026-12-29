@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Pi vault transfer validates native archive paths before publishing.
+// oxlint-disable effecttsgo/node-builtin-import -- Pi vault transfer validates native archive paths before publishing.
 import * as NodeCrypto from "node:crypto";
 import * as NodePath from "node:path";
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
@@ -74,6 +74,7 @@ import {
   STREAMED_TOOL_JSON_SCAN_LIMIT,
 } from "@t3tools/provider-core/server/mcpToolPresentation";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import { withCommandsOnFirstUse } from "@t3tools/provider-core/server/mcpSession";
 import { parsePiCompactCommand, type PiCompactCommand } from "./commands.ts";
 import { readPiVaultExportArchive } from "./PiVaultExportArchive.ts";
 import { discoverPiProjectTrust } from "./PiResources.ts";
@@ -673,18 +674,24 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         (yield* sessionHeaderNamesCwd(input.initialNativeThreadId))
           ? input.initialNativeThreadId
           : undefined;
+      const environment = {
+        ...options.environment,
+        ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
+        // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
+        T3CODE_THREAD_ID: input.threadId,
+      };
+      const relayedMcpSession = yield* withCommandsOnFirstUse(mcpSession, {
+        agent: PI_PROVIDER,
+        cwd,
+        environment,
+      });
       const startConnection = Effect.fnUntraced(function* (sessionPath?: string) {
         const connectionScope = yield* Scope.fork(scope, "sequential");
         return yield* Effect.gen(function* () {
           const launch = buildPiRpcLaunch({
             launchArgs: [...resolvedLaunchArgs.args, ...resources.args],
-            // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
-            environment: {
-              ...options.environment,
-              ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
-              T3CODE_THREAD_ID: input.threadId,
-            },
-            mcpSession,
+            environment,
+            mcpSession: relayedMcpSession,
             extensionPath,
             sessionPath,
             runtimeMode: input.runtimePolicy.runtimeMode,
@@ -4013,7 +4020,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
                   ...copyInput.environment,
                   T3CODE_THREAD_ID: input.threadId,
                 },
-                mcpSession,
+                mcpSession: relayedMcpSession,
                 extensionPath,
                 // Approvals would wait on a user no one asks; the guard blocks every call instead.
                 runtimeMode: "full-access" as const,

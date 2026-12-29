@@ -260,6 +260,7 @@ function sharedPiServers(session: McpProviderSessionConfig) {
   return session.tools?.servers.map(({ name, transport, expandedLaunch }) => {
     const route = session.tools?.gateway?.[name];
     if (route === "routed") return { name, kind: "gateway" };
+    if (typeof route === "object") return { name, kind: "command", id: route.commandId };
     if (expandedLaunch) return { name, kind: "unavailable" };
     if (transport.type === "stdio") {
       // Pi evaluates !commands and ${variables} in MCP env values. Never reinterpret or export

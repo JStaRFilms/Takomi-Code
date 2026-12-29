@@ -91,11 +91,16 @@ const make = Effect.gen(function* () {
       const { tools } = session;
       const routes = yield* gateway.stdio(session.threadId, session.providerSessionId);
       if (!tools || !routes) return session;
+      const pi = host.agent === "pi";
+      const commandRoutes = new Map<string, { commandId: string }>();
       const servers = yield* Effect.forEach(
         tools.servers,
-        Effect.fnUntraced(function* ({ name, transport, eager }) {
-          if (transport.type !== "stdio" || eager) return { name, transport };
-          const server = { name, transport };
+        Effect.fnUntraced(function* (server) {
+          const { name, transport, eager, expandedLaunch } = server;
+          if (transport.type !== "stdio") return server;
+          // Pi can launch plain commands itself, but may reinterpret environment values.
+          if (pi ? transport.env.length === 0 && !expandedLaunch : eager) return server;
+          const command = { name, transport };
           const env = {
             ...host.environment,
             ...mcpServerVariableRecord(transport.env),
@@ -105,22 +110,24 @@ const make = Effect.gen(function* () {
           const key = [session.providerInstanceId, session.mcpProject?.id];
           // The same for equal settings: agents take a new address for a new server, and some are
           // given their servers again every turn.
-          const id = `~${digest([key, host.cwd, lastingVariables(env), name, transport])}`;
+          const id = `~${digest([key, host.cwd, lastingVariables(env), server])}`;
           if (!routes.has(id)) {
             const open = openCatalogRoute({
-              server,
+              server: command,
               session,
               directory,
               environment: env,
               key,
+              eager: eager === true,
               connect: (push) =>
-                Effect.runPromiseWith(context)(start(session, server, host, env, push)),
+                Effect.runPromiseWith(context)(start(session, command, host, env, push)),
             });
             routes.set(
               id,
-              yield* makeSharedStdioRoute(server, open.pipe(Effect.provideContext(context))),
+              yield* makeSharedStdioRoute(command, open.pipe(Effect.provideContext(context))),
             );
           }
+          if (pi) commandRoutes.set(name, { commandId: id });
           return {
             name,
             transport: {
@@ -133,7 +140,16 @@ const make = Effect.gen(function* () {
           } satisfies ResolvedMcpServer;
         }),
       );
-      return { ...session, tools: { ...tools, servers } };
+      return {
+        ...session,
+        tools: {
+          ...tools,
+          servers,
+          ...(commandRoutes.size > 0
+            ? { gateway: { ...tools.gateway, ...Object.fromEntries(commandRoutes) } }
+            : {}),
+        },
+      };
     }),
   });
 });

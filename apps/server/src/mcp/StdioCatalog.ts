@@ -65,8 +65,19 @@ export const openCatalogRoute = Effect.fn("StdioCatalog.openCatalogRoute")(funct
   readonly key: ReadonlyArray<string | undefined>;
   readonly connect: Connect;
   readonly startupMs?: number;
+  readonly eager?: boolean;
 }) {
   const { server, session, directory, environment, connect } = input;
+  if (input.eager) {
+    return yield* makeStdioRoute(
+      server,
+      connect,
+      undefined,
+      () => NodeCrypto.randomUUID(),
+      Effect.void,
+      input.startupMs,
+    );
+  }
   const { name, transport } = server;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

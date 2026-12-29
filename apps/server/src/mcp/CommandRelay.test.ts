@@ -43,7 +43,8 @@ it.live("starts a server on each client's first call, once a thread has saved it
         if(id===undefined)return;
         const result=method==="initialize"?{protocolVersion:"2025-06-18",capabilities:{tools:{}}}:
           method==="tools/list"?{tools:[{name:"count"}]}:
-          {content:[{type:"text",text:"call "+ ++calls}]};
+          {content:[{type:"text",text:"call "+ ++calls +
+            (process.env.BROWSER_TOKEN === ["!fixture", "token"].join("-") ? " authenticated" : "")}]};
         console.log(JSON.stringify({jsonrpc:"2.0",id,result}));
       });`;
     const command = {
@@ -52,12 +53,22 @@ it.live("starts a server on each client's first call, once a thread has saved it
       args: ["-e", script],
       env: [],
     };
-    const relayFor = Effect.fnUntraced(function* (thread: string) {
+    const credential = "!fixture-token";
+    const relayFor = Effect.fnUntraced(function* (thread: string, agent = "codex") {
       const relay = yield* CommandRelay.CommandRelay;
       const gateway = yield* McpGateway.McpGateway;
       const tools = agentTools(
         [
-          { name: "counter", transport: command },
+          {
+            name: "counter",
+            transport:
+              agent === "pi"
+                ? {
+                    ...command,
+                    env: [{ name: "BROWSER_TOKEN", value: credential, sensitive: true }],
+                  }
+                : command,
+          },
           { name: "watcher", transport: command, eager: true },
         ],
         [],
@@ -66,7 +77,7 @@ it.live("starts a server on each client's first call, once a thread has saved it
         environmentId: EnvironmentId.make("environment"),
         threadId: ThreadId.make(thread),
         providerSessionId: thread,
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make(agent),
         endpoint: "http://127.0.0.1:3773/mcp",
         authorizationHeader: `Bearer ${thread}`,
         browserToolsAvailable: false,
@@ -75,12 +86,12 @@ it.live("starts a server on each client's first call, once a thread has saved it
       yield* gateway.route({
         ...session,
         tools,
-        driver: ProviderDriverKind.make("codex"),
+        driver: ProviderDriverKind.make(agent),
         enabled: true,
         credentialId: thread,
       });
       const host = {
-        agent: "codex",
+        agent,
         cwd,
         environment: {},
       };
@@ -96,8 +107,12 @@ it.live("starts a server on each client's first call, once a thread has saved it
       );
       const routes = yield* gateway.stdio(session.threadId, thread);
       yield* Effect.addFinalizer(() => gateway.forgetThread(session.threadId));
-      const route = routes?.get(counter.transport.url.split("/up/")[1]!);
-      return route ?? assert.fail("no route");
+      const id = counter.transport.url.split("/up/")[1]!;
+      if (agent === "pi") {
+        assert.deepEqual(relayed.tools?.gateway?.counter, { commandId: id });
+        assert.notInclude(JSON.stringify(relayed.tools?.servers), credential);
+      }
+      return routes?.get(id) ?? assert.fail("no route");
     });
     const starts = fs.readFileString(log).pipe(Effect.map((all) => all.trim().split(" ")));
 
@@ -134,6 +149,9 @@ it.live("starts a server on each client's first call, once a thread has saved it
       const gateway = yield* McpGateway.McpGateway;
       yield* gateway.policyChanged(DEFAULT_SERVER_SETTINGS);
       assert.include(yield* parent.call, "call 1");
+
+      const pi = yield* connect(yield* relayFor("pi-thread", "pi"));
+      assert.include(yield* pi.call, "call 1 authenticated");
     }).pipe(
       Effect.provide(
         CommandRelay.layer.pipe(
