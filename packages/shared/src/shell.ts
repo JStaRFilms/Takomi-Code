@@ -1751,6 +1751,8 @@ interface PathSetupInput {
   readonly configHome?: string | undefined;
   /** `ZDOTDIR`, where zsh reads `.zshrc` when set. */
   readonly zdotdir?: string | undefined;
+  /** Put the folder first, for when something of our own already on PATH would run instead. */
+  readonly first?: boolean;
 }
 
 /**
@@ -1778,7 +1780,7 @@ export function pathSetup(
     // --path changes $PATH itself; fish_user_paths would go ahead of the system folders.
     return {
       file: `${configHome}/fish/config.fish`,
-      line: `fish_add_path --append --path ${directory}`,
+      line: `fish_add_path ${input.first ? "--prepend --move" : "--append"} --path ${directory}`,
     };
   }
   // macOS bash reads only the first of .bash_profile, .bash_login, and .profile; no file is safe.
@@ -1789,7 +1791,8 @@ export function pathSetup(
       : shell === "bash" && input.platform !== "darwin"
         ? "~/.bashrc"
         : undefined;
-  return file === undefined ? undefined : { file, line: `export PATH="$PATH:${directory}"` };
+  const value = input.first ? `${directory}:$PATH` : `$PATH:${directory}`;
+  return file === undefined ? undefined : { file, line: `export PATH="${value}"` };
 }
 
 /** A command to paste that does what {@link pathSetup} describes. */

@@ -204,9 +204,9 @@ export class HandoffGit extends Context.Service<
 >()("t3/peer/handoff/HandoffGit") {}
 
 const IDENTITY = {
-  GIT_AUTHOR_NAME: "T3 Code",
+  GIT_AUTHOR_NAME: "Takomi Code",
   GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com",
-  GIT_COMMITTER_NAME: "T3 Code",
+  GIT_COMMITTER_NAME: "Takomi Code",
   GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com",
 };
 
@@ -1247,7 +1247,7 @@ const make = Effect.gen(function* () {
       const staged =
         indexTree === tipTree || (input.extra && indexTree === tree)
           ? null
-          : yield* commitTree(indexTree, tip, "T3 Code handoff index");
+          : yield* commitTree(indexTree, tip, "Takomi Code handoff index");
       const uncommitted = tree !== tipTree || staged !== null;
       const snapshot =
         input.extra && !uncommitted
@@ -1365,7 +1365,7 @@ const make = Effect.gen(function* () {
       topLevel,
       tip,
       indexPath,
-      message: `T3 Code handoff ${input.handoffId}`,
+      message: `Takomi Code handoff ${input.handoffId}`,
       env: packNoHooksEnv,
     });
     // `origin` first: the peer most likely has it. The branch's own remote covers a clone without one.
@@ -1430,7 +1430,7 @@ const make = Effect.gen(function* () {
             tree,
             ...[...parents].flatMap((id) => ["-p", id]),
             "-m",
-            `T3 Code handoff branches ${input.handoffId}`,
+            `Takomi Code handoff branches ${input.handoffId}`,
           ],
           { env: { ...packNoHooksEnv, ...IDENTITY } },
         );

@@ -41,7 +41,10 @@ function sourceError(error: unknown): PiSessionCatalogError {
       case "workspace":
         return catalogError("workspace_unavailable", "The Pi session workspace is unavailable.");
       case "format":
-        return catalogError("unavailable", "This Pi session format cannot be continued in T3.");
+        return catalogError(
+          "unavailable",
+          "This Pi session format cannot be continued in Takomi Code.",
+        );
       case "unsafe":
         return catalogError("security_rejected", "The Pi session file failed its safety check.");
     }
@@ -161,7 +164,7 @@ const resolvePiSessionRecord = Effect.fn("PiSessionAttach.resolvePiSessionRecord
     );
   }
   if (inspection.headerVersion !== 3) {
-    return yield* fail("unavailable", "This Pi session format cannot be continued in T3.");
+    return yield* fail("unavailable", "This Pi session format cannot be continued in Takomi Code.");
   }
   if (inspection.headerCwdRealpath !== input.workspaceCanonicalPath) {
     return yield* fail("security_rejected", "The Pi session belongs to another workspace.");

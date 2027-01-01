@@ -123,17 +123,17 @@ function headline(
     case "session_revoked":
       return resolve(msg`This device's access to ${{ host }} was revoked`);
     case "missing_credential":
-      return resolve(msg`T3 Code on ${{ host }} did not receive this device's sign-in`);
+      return resolve(msg`The server on ${{ host }} did not receive this device's sign-in`);
     case "dpop_proof_rejected":
       return located.hop === "relay"
         ? resolve(msg("T3 Connect rejected this device's sign-in proof"))
-        : resolve(msg`T3 Code on ${{ host }} rejected this device's sign-in proof`);
+        : resolve(msg`The server on ${{ host }} rejected this device's sign-in proof`);
     case "not_linked":
       return resolve(msg`${{ host }} is not linked to your T3 Connect account`);
     case "relay_error":
       return resolve(msg("T3 Connect returned an error"));
     case "server_error":
-      return resolve(msg`T3 Code on ${{ host }} returned an error`);
+      return resolve(msg`The server on ${{ host }} returned an error`);
     case "tunnel_pending":
       return resolve(msg`${{ host }}'s tunnel is still being set up`);
     case "tunnel_not_enabled":
@@ -189,7 +189,7 @@ function steps(
   resolve: M,
 ): string[] {
   const checkHost = resolve(
-    msg`On ${{ host }}, check Settings > Sharing & access or run \`t3 connect status\`.`,
+    msg`On ${{ host }}, check Settings > Sharing & access or run \`takomi-code connect status\`.`,
   );
   switch (located.cause) {
     case "offline":
@@ -203,7 +203,7 @@ function steps(
       ];
     case "sign_in_missing":
       return [
-        resolve(msg("Reload or restart T3 Code on this device.")),
+        resolve(msg("Reload or restart Takomi Code on this device.")),
         resolve(msg("If it still does not load, sign in to T3 Connect again in Settings.")),
       ];
     case "approval_pending": {
@@ -218,7 +218,7 @@ function steps(
               msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve this device.`,
             ),
         resolve(
-          msg`Or run \`t3 auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
+          msg`Or run \`takomi-code auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
         ),
       ];
     }
@@ -282,9 +282,9 @@ function steps(
       ];
     case "server_error":
       return [
-        resolve(msg`Retry. If it keeps failing, restart T3 Code on ${{ host }}.`),
+        resolve(msg`Retry. If it keeps failing, restart the server on ${{ host }}.`),
         resolve(
-          msg`If that doesn't help, copy the diagnostics and check T3 Code's log on ${{ host }} for the trace ID.`,
+          msg`If that doesn't help, copy the diagnostics and check the server's log on ${{ host }} for the trace ID.`,
         ),
       ];
     case "tunnel_not_enabled":
@@ -351,7 +351,7 @@ function steps(
         ? [
             relayPath
               ? resolve(
-                  msg`T3 Code on ${{ host }} did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again.`,
+                  msg`The server on ${{ host }} did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again.`,
                 )
               : resolve(
                   msg`This device's sign-in to ${{ host }} expired or was revoked. Pair it again with a new pairing link from ${{ host }}.`,

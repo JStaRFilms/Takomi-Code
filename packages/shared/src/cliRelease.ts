@@ -4,8 +4,11 @@ import * as Schema from "effect/Schema";
 
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "JStaRFilms/Takomi-Code";
+export const CLI_RELEASE_REPOSITORY = "JStaRFilms/Takomi-Code";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
+const INSTALL_SCRIPT_BASE_URL = `https://raw.githubusercontent.com/${CLI_RELEASE_REPOSITORY}/Takomi-Code/scripts`;
+export const INSTALL_SH_URL = `${INSTALL_SCRIPT_BASE_URL}/install.sh`;
+export const INSTALL_PS1_URL = `${INSTALL_SCRIPT_BASE_URL}/install.ps1`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
 

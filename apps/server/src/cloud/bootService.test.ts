@@ -57,7 +57,7 @@ it.each([
       BootService.renderBootServiceTask(plan, windowsTaskOptions),
   ],
 ] as const)("reads the launcher back out of %s", (_, baseDir, render) => {
-  const program = `${baseDir}/runtime/versions/1.2.3/t3`;
+  const program = `${baseDir}/runtime/versions/1.2.3/takomi-code`;
   expect(
     BootService.bootServiceProgramOf(
       render({ program: [program, "__service-launcher"], baseDir, logPath: "/log", unitPath: "" }),
@@ -677,7 +677,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
 
       expect(error).toMatchObject({
         _tag: "BootServiceUpdatePendingError",
-        recoveryCommand: expect.stringContaining("/runtime/versions/1.2.3/t3' __service-launcher"),
+        recoveryCommand: expect.stringContaining(
+          "/runtime/versions/1.2.3/takomi-code' __service-launcher",
+        ),
       });
       expect(yield* fs.readFileString(statePath)).toBe(pendingState);
     }),
@@ -737,7 +739,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           protocol: SERVICE_LAUNCHER_PROTOCOL,
           activeVersion: "1.2.4",
         });
-        expect(yield* fs.readFileString(plan.unitPath)).toContain("versions/1.2.4/t3");
+        expect(yield* fs.readFileString(plan.unitPath)).toContain("versions/1.2.4/takomi-code");
         expect(
           commands.filter(
             (command) => command.startsWith("systemctl ") && !command.includes("show-environment"),
@@ -758,7 +760,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           protocol: SERVICE_LAUNCHER_PROTOCOL,
           activeVersion: "1.2.5",
         });
-        expect(yield* fs.readFileString(plan.unitPath)).toContain("versions/1.2.5/t3");
+        expect(yield* fs.readFileString(plan.unitPath)).toContain("versions/1.2.5/takomi-code");
         expect((yield* latest.status).current).toBe(true);
         expect(
           yield* fs.exists(path.join(path.dirname(statePath), SERVICE_RESTART_PENDING_FILE)),
@@ -1070,7 +1072,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       const running = yield* fs.open(program ?? "", { flag: "r" });
 
       const newer = yield* makeService(undefined, "1.2.4");
-      const newerEntry = path.join(plan.baseDir, "runtime", "versions", "1.2.4", "t3");
+      const newerEntry = path.join(plan.baseDir, "runtime", "versions", "1.2.4", "takomi-code");
       yield* fs.writeFileString(newerEntry, "#!/bin/sh\n# 1.2.4\n");
       yield* newer.install();
 
@@ -1200,7 +1202,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
         {
           ProcessId: 4243,
           ParentProcessId: 4242,
-          Name: "t3.exe",
+          Name: "takomi-code.exe",
           CommandLine: launcherOf(plan.baseDir),
         },
         // Another home's launcher keeps running.
@@ -1213,7 +1215,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
         {
           ProcessId: 5253,
           ParentProcessId: 5252,
-          Name: "t3.exe",
+          Name: "takomi-code.exe",
           CommandLine: launcherOf(`${plan.baseDir}2`),
         },
       ];
@@ -1243,7 +1245,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           Name: "conhost.exe",
           CommandLine: `C:\\Windows\\System32\\conhost.exe --headless "C:\\t3\\t3.exe" "__service-launcher" "--base-dir" "${plan.baseDir}"`,
         },
-        { ProcessId: 4243, ParentProcessId: 4242, Name: "t3.exe", CommandLine: null },
+        { ProcessId: 4243, ParentProcessId: 4242, Name: "takomi-code.exe", CommandLine: null },
       ];
       delete control.task;
       commands.length = 0;

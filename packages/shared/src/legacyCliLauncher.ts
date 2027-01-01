@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
-const executableName = process.platform === "win32" ? "t3.exe" : "t3";
+const executableName = process.platform === "win32" ? "takomi-code.exe" : "takomi-code";
 const executable = join(dirname(require.resolve("@johnsax/takomi-code-" + process.platform + "-" + process.arch + "/package.json")), executableName);
 const ipc = process.send !== undefined;
 const child = spawn(executable, process.argv.slice(2), {

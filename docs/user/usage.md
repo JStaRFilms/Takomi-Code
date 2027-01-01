@@ -24,9 +24,9 @@ Agents can use `t3_thread_read`, `delegate_task`, and `task_status` to read usag
 Run these commands on the machine hosting your Takomi Code server. Each prints one JSON object for the running local environment. Use `--base-dir /path/to/takomi-home` or `T3CODE_HOME` to select another local server.
 
 ```sh
-t3 usage limits
-t3 usage tokens
-t3 usage cost --since 2026-09-01 --until 2026-09-26
+takomi-code usage limits
+takomi-code usage tokens
+takomi-code usage cost --since 2026-09-01 --until 2026-09-26
 ```
 
 `limits` reads cached quotas, counts duplicate accounts once, and reports remaining percentages, reset times, and when each account was checked. HTTP quotas appear under `quotaSources`. Check `notices` for failed readings. The command never refreshes providers or spends reset credits.

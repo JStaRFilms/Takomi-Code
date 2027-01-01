@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off - Evaluates the generated launcher without starting an app.
 import * as NodeVM from "node:vm";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -8,7 +7,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { windowsSystemTar } from "./lib/windows-tar.ts";
 import {
@@ -58,7 +58,7 @@ it("generates Mac ARM64, Windows and Linux packages without a global t3 alias an
               ) => {
                 assert.equal(
                   executable,
-                  `/packages/${key}/${platform === "win32" ? "t3.exe" : "t3"}`,
+                  `/packages/${key}/${platform === "win32" ? "takomi-code.exe" : "takomi-code"}`,
                 );
                 assert.deepStrictEqual(Array.from(args), ["serve", "--port", "1234"]);
                 assert.equal(options.stdio, "inherit");
@@ -189,7 +189,7 @@ const run = Effect.fn("test.run")(function* (
   return { stdout, stderr, exitCode };
 });
 
-/** A tar.gz laid out like build-cli-archive.ts writes, with a stub `t3` that echoes its args. */
+/** A tar.gz laid out like build-cli-archive.ts writes, with a stub `takomi-code` that echoes its args. */
 const makeFakeArchives = Effect.fn("test.makeFakeArchives")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -218,10 +218,10 @@ const makeFakeArchives = Effect.fn("test.makeFakeArchives")(function* () {
     );
     yield* fs.writeFileString(path.join(contentDir, "client/index.html"), "<html></html>\n");
     yield* fs.writeFileString(
-      path.join(contentDir, "t3"),
+      path.join(contentDir, "takomi-code"),
       `#!/bin/sh\necho "stub ${key} $*"\nexit 7\n`,
     );
-    yield* fs.chmod(path.join(contentDir, "t3"), 0o755);
+    yield* fs.chmod(path.join(contentDir, "takomi-code"), 0o755);
     const exit = yield* run("tar", ["-czf", path.join(archivesDir, `${stem}.tar.gz`), stem], {
       cwd: stage,
     });
@@ -278,8 +278,8 @@ it.layer(NodeServices.layer)("build-npm-platform-packages", (it) => {
       assert.deepStrictEqual(linuxManifest.os, ["linux"]);
       assert.deepStrictEqual(linuxManifest.cpu, ["x64"]);
       assert.deepStrictEqual(linuxManifest.files, [
-        "t3",
-        "t3.exe",
+        "takomi-code",
+        "takomi-code.exe",
         "client",
         "resource-monitor",
         "node_modules",
@@ -303,7 +303,10 @@ it.layer(NodeServices.layer)("build-npm-platform-packages", (it) => {
       assert.isTrue(yield* fs.exists(path.join(linuxDir, "node_modules/node-pty")));
       // Windows does not expose POSIX executable permission bits.
       if (hostPlatform !== "win32") {
-        assert.equal(Number((yield* fs.stat(path.join(linuxDir, "t3"))).mode) & 0o111, 0o111);
+        assert.equal(
+          Number((yield* fs.stat(path.join(linuxDir, "takomi-code"))).mode) & 0o111,
+          0o111,
+        );
       }
 
       const darwinManifest = yield* decodeManifest(
@@ -354,7 +357,7 @@ it.layer(NodeServices.layer)("build-npm-platform-packages", (it) => {
       assert.isTrue(lines.some((line) => line.endsWith(" package/package.json")));
       if (hostPlatform !== "win32") {
         assert.isTrue(
-          lines.some((line) => /^-rwxr-xr-x .* package\/t3$/.test(line)),
+          lines.some((line) => /^-rwxr-xr-x .* package\/takomi-code$/.test(line)),
           listing.stdout,
         );
       }

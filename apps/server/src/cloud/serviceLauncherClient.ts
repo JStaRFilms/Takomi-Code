@@ -1,5 +1,6 @@
 import type { ServerSelfUpdateOutcome } from "@t3tools/contracts/server";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { CLI_COMMAND_NAMES } from "@t3tools/shared/cliName";
 import * as Context from "effect/Context";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
@@ -26,6 +27,9 @@ import {
   pinnedRuntimeVersionsDir,
   readPosixLauncherTarget,
   writePosixLauncher,
+  writeWindowsShim,
+  addRenamedLauncher,
+  recordPinnedRuntimeLauncher,
 } from "./pinnedRuntime.ts";
 import {
   decodeServiceLauncherContext,
@@ -58,7 +62,7 @@ export class ServiceLauncherClientError extends Schema.TaggedError<ServiceLaunch
       case "decode-context":
         return "The service launcher supplied invalid startup context.";
       case "version-mismatch":
-        return "The service launcher started a different t3 version.";
+        return "The service launcher started a different Takomi Code version.";
       case "unmanaged":
         return "This server is not managed by the launcher.";
       case "send":
@@ -165,6 +169,13 @@ export const resolveServiceLauncherMode = Effect.fn("cloud.service_launcher_clie
   },
 );
 
+const recordRenamedLauncher = Effect.fn("cloud.service_launcher_client.record_renamed_launcher")(
+  function* (baseDir: string, launcher: string, executable: string) {
+    const added = yield* addRenamedLauncher({ launcher, executable });
+    if (added !== undefined) yield* recordPinnedRuntimeLauncher({ baseDir, launcher: added });
+  },
+);
+
 const repointWindowsShims = Effect.fn("cloud.service_launcher_client.repoint_windows_shims")(
   function* (input: { readonly baseDir: string; readonly targetVersion: string }) {
     const fs = yield* FileSystem.FileSystem;
@@ -186,12 +197,20 @@ const repointWindowsShims = Effect.fn("cloud.service_launcher_client.repoint_win
       .pipe(Effect.orElseSucceed(() => ""));
     const candidates = new Set(
       [
-        ...(installBinDir === undefined ? [] : [path.join(installBinDir, "t3.cmd")]),
+        ...(installBinDir === undefined
+          ? []
+          : CLI_COMMAND_NAMES.map((name) => path.join(installBinDir, `${name}.cmd`))),
         ...(environment["PATH"] ?? environment["Path"] ?? "")
           .split(";")
           .filter((directory) => directory.trim().length > 0)
-          .map((directory) => path.join(directory, "t3.cmd")),
-        ...recorded.split(/\r?\n/).filter((shim) => path.basename(shim).toLowerCase() === "t3.cmd"),
+          .flatMap((directory) =>
+            CLI_COMMAND_NAMES.map((name) => path.join(directory, `${name}.cmd`)),
+          ),
+        ...recorded
+          .split(/\r?\n/)
+          .filter((shim) =>
+            CLI_COMMAND_NAMES.some((name) => path.basename(shim).toLowerCase() === `${name}.cmd`),
+          ),
       ]
         .filter((shim) => path.isAbsolute(shim))
         .map((shim) => path.resolve(shim)),
@@ -212,12 +231,13 @@ const repointWindowsShims = Effect.fn("cloud.service_launcher_client.repoint_win
           )
         )
           return;
-        yield* fs.writeFileString(shim, `@echo off\r\n"${target.entryPath}" %*`);
+        yield* writeWindowsShim({ launcher: shim, executable: target.entryPath, exclusive: false });
+        yield* recordRenamedLauncher(input.baseDir, shim, target.entryPath);
       }).pipe(
         Effect.catchCause((cause) =>
           Cause.hasInterrupts(cause)
             ? Effect.interrupt
-            : Effect.logWarning("Could not move the t3 command to the updated version", {
+            : Effect.logWarning("Could not move the takomi-code command to the updated version", {
                 launchedAs: shim,
                 cause,
               }),
@@ -239,34 +259,43 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
       environment["T3CODE_INSTALL_BIN_DIR"] ||
       (environment["HOME"] ? path.join(environment["HOME"], ".local", "bin") : undefined);
     const candidates = new Set<string>();
-    if (installBinDir !== undefined) candidates.add(path.join(installBinDir, "t3"));
+    if (installBinDir !== undefined) {
+      for (const name of CLI_COMMAND_NAMES) candidates.add(path.join(installBinDir, name));
+    }
     const searchPath = environment["PATH"] ?? "";
     const cwd = yield* HostProcess.WorkingDirectory;
-    for (const directory of searchPath.split(":")) {
-      // Like the shell, an empty entry of a nonempty PATH is the working directory.
-      if (directory.length === 0 && searchPath.length === 0) continue;
-      const candidate = path.join(directory || cwd, "t3");
-      if (directory.length === 0) {
-        // The shell passes over a working-directory entry it cannot run and keeps searching.
-        const info = yield* fs.stat(candidate).pipe(Effect.option);
-        if (Option.isNone(info) || info.value.type !== "File" || (info.value.mode & 0o111) === 0) {
-          continue;
+    // The shell stops at the first hit of each name.
+    for (const name of CLI_COMMAND_NAMES) {
+      for (const directory of searchPath.split(":")) {
+        // Like the shell, an empty entry of a nonempty PATH is the working directory.
+        if (directory.length === 0 && searchPath.length === 0) continue;
+        const candidate = path.join(directory || cwd, name);
+        if (directory.length === 0) {
+          // The shell passes over a working-directory entry it cannot run and keeps searching.
+          const info = yield* fs.stat(candidate).pipe(Effect.option);
+          if (
+            Option.isNone(info) ||
+            info.value.type !== "File" ||
+            (info.value.mode & 0o111) === 0
+          ) {
+            continue;
+          }
+          candidates.add(candidate);
+          break;
         }
-        candidates.add(candidate);
-        break;
-      }
-      if (
-        yield* fs.exists(candidate).pipe(
-          Effect.catch((cause) =>
-            Effect.logWarning("Could not check the t3 command on PATH", {
-              launchedAs: candidate,
-              cause,
-            }).pipe(Effect.as(false)),
-          ),
-        )
-      ) {
-        candidates.add(candidate);
-        break;
+        if (
+          yield* fs.exists(candidate).pipe(
+            Effect.catch((cause) =>
+              Effect.logWarning("Could not check the takomi-code command on PATH", {
+                launchedAs: candidate,
+                cause,
+              }).pipe(Effect.as(false)),
+            ),
+          )
+        ) {
+          candidates.add(candidate);
+          break;
+        }
       }
     }
     const versionsDir = pinnedRuntimeVersionsDir(path, input.baseDir);
@@ -278,7 +307,10 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
       .readFileString(path.join(path.dirname(versionsDir), "launchers"))
       .pipe(Effect.orElseSucceed(() => ""));
     for (const launcher of recorded.split(/\r?\n/)) {
-      if (path.isAbsolute(launcher) && path.basename(launcher) === "t3") {
+      if (
+        path.isAbsolute(launcher) &&
+        CLI_COMMAND_NAMES.some((name) => path.basename(launcher) === name)
+      ) {
         candidates.add(path.resolve(launcher));
       }
     }
@@ -315,12 +347,13 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
             executable: target.entryPath,
             exclusive: false,
           });
+          yield* recordRenamedLauncher(input.baseDir, launchedAs, target.entryPath);
         }),
       ).pipe(
         Effect.catchCause((cause) =>
           Cause.hasInterrupts(cause)
             ? Effect.interrupt
-            : Effect.logWarning("Could not move the t3 command to the updated version", {
+            : Effect.logWarning("Could not move the takomi-code command to the updated version", {
                 launchedAs,
                 cause,
               }),

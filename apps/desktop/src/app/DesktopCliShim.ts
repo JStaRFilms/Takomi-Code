@@ -1,4 +1,5 @@
 import * as Cause from "effect/Cause";
+import { CLI_COMMAND_NAME, LEGACY_CLI_COMMAND_NAME } from "@t3tools/shared/cliName";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -160,12 +161,19 @@ export const renderCliShim = (input: {
   ].join("\n");
 };
 
-export const launcherPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"]) =>
+const binPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"], name: string) =>
   environment.path.join(
     environment.baseDir,
     "bin",
-    environment.platform === "win32" ? "t3.cmd" : "t3",
+    environment.platform === "win32" ? `${name}.cmd` : name,
   );
+
+export const launcherPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"]) =>
+  binPath(environment, CLI_COMMAND_NAME);
+
+/** Where installs up to 0.1.16 wrote the launcher; their PATH links still point here. */
+export const legacyLauncherPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"]) =>
+  binPath(environment, LEGACY_CLI_COMMAND_NAME);
 
 export const install = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
@@ -186,11 +194,22 @@ export const install = Effect.gen(function* () {
         onNone: () => ({ kind: "direct" as const, executable: process.execPath, entry }),
       });
   const content = renderCliShim({ target, shimPath, t3Home: environment.baseDir });
+  // Kept current only where an earlier install wrote one, so a `t3` that works keeps working.
+  const legacyPath = legacyLauncherPath(environment);
+  yield* fs.readFileString(legacyPath).pipe(
+    Effect.flatMap((existing) => {
+      const next = renderCliShim({ target, shimPath: legacyPath, t3Home: environment.baseDir });
+      return existing.includes(MARKER) && existing !== next
+        ? fs.writeFileString(legacyPath, next)
+        : Effect.void;
+    }),
+    Effect.ignore,
+  );
 
   return yield* Effect.gen(function* () {
     const existing = yield* fs.readFileString(shimPath).pipe(Effect.option);
     if (Option.isSome(existing) && !existing.value.includes(MARKER)) {
-      yield* logWarning("leaving a t3 launcher the app did not write", { shimPath });
+      yield* logWarning("leaving a takomi-code launcher the app did not write", { shimPath });
       return Option.none<string>();
     }
     if (Option.getOrUndefined(existing) !== content) {
@@ -199,14 +218,15 @@ export const install = Effect.gen(function* () {
       const staging = `${shimPath}.${process.pid}.${yield* Random.nextIntBetween(0, 0xffffff)}.tmp`;
       yield* fs.writeFileString(staging, content, { mode: 0o755 });
       yield* fs.rename(staging, shimPath);
-      yield* logInfo("installed t3 launcher", { shimPath });
+      yield* logInfo("installed takomi-code launcher", { shimPath });
     }
     return Option.some(shimPath);
   }).pipe(
     Effect.catchCause((cause) =>
-      logWarning("could not install t3 launcher", { shimPath, cause: Cause.pretty(cause) }).pipe(
-        Effect.as(Option.none<string>()),
-      ),
+      logWarning("could not install takomi-code launcher", {
+        shimPath,
+        cause: Cause.pretty(cause),
+      }).pipe(Effect.as(Option.none<string>())),
     ),
     Effect.withSpan("desktop.cliShim.install"),
   );

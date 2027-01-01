@@ -46,8 +46,8 @@ Leave the upstream name or identifier intact when changing it would break compat
 who operates a service, or create high-churn upstream conflicts:
 
 - **Internal and persisted identifiers:** `@t3tools/*` packages, the `t3-code` MCP server name,
-  `t3_*` MCP tool names, `t3-thread://` URIs, `T3CODE_*` / `T3_*` environment variables, and the
-  `t3` CLI shim plus its ownership marker
+  `t3_*` MCP tool names, `t3-thread://` URIs, `T3CODE_*` / `T3_*` environment variables, `t3-*`
+  release archive names, and the desktop CLI shim's ownership marker
   ([`DesktopCliShim.ts`](../../apps/desktop/src/app/DesktopCliShim.ts)).
 - **Upstream services and legal ownership:** `T3 Connect` relay/tunnel branding, the upstream
   privacy policy link
@@ -65,6 +65,20 @@ who operates a service, or create high-churn upstream conflicts:
   instruction tags and headings
   ([`orchestrationInstructions.ts`](../../packages/provider-core/src/server/orchestrationInstructions.ts)),
   upstream issue-triage playbook prompts, and `apps/marketing/`.
+
+## Command and executable name
+
+The command and the program are `takomi-code`
+([`cliName.ts`](../../packages/shared/src/cliName.ts)). Releases also carry `t3` as an alias (a
+symlink, or a second copy in Windows zips) because installs up to 0.1.16 start, update, and roll back
+to a file of that name. Anything that looks for a launcher or a versioned executable must accept both.
+A `t3` launcher must run the `t3` alias: 0.1.16 only updates and removes launchers that name it.
+Printed install commands use this fork's scripts (`INSTALL_SH_URL` in
+[`cliRelease.ts`](../../packages/shared/src/cliRelease.ts)); `t3.codes/install.*` installs stock T3 Code.
+A Linux package puts the desktop app itself on PATH as `takomi-code`, so the desktop CLI command
+does not treat that binary as another command and puts its own folder ahead of it.
+The macOS launch agent's copy at `runtime/launcher/t3` keeps its name, because macOS privacy grants
+are keyed to that path.
 
 ## Cross-machine peer-link provenance
 

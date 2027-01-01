@@ -184,7 +184,10 @@ export const reclaimHomeFromSshServer = Effect.fn("DesktopHomeOwner.reclaimHomeF
       return false;
     }
 
-    yield* Effect.logInfo("stopping a server launched over SSH to use this T3 home", owner.value);
+    yield* Effect.logInfo(
+      "stopping a server launched over SSH to use this Takomi Code home",
+      owner.value,
+    );
     yield* Effect.try({
       try: () => process.kill(owner.value.pid, "SIGTERM"),
       catch: () => undefined,
@@ -229,16 +232,16 @@ export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
   baseDir === null
     ? m(
         msg(
-          "Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx takomi-code@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.",
+          "Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `takomi-code update`. If the older launcher cannot update, run `takomi-code service uninstall` and optionally reinstall with `takomi-code service install` from a current CLI. Use `npx takomi-code@latest` if `takomi-code` is missing or outdated, and pass `--base-dir` with the service's Takomi Code home to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.",
         ),
       )
     : m(
-        msg`Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`t3 update\`. If the older launcher cannot update, run \`t3 service uninstall\` and optionally reinstall with \`t3 service install\` from a current CLI. Use \`npx takomi-code@latest\` if \`t3\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+        msg`Another Takomi Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`takomi-code update\`. If the older launcher cannot update, run \`takomi-code service uninstall\` and optionally reinstall with \`takomi-code service install\` from a current CLI. Use \`npx takomi-code@latest\` if \`takomi-code\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
       );
 
 /** `baseDir` is the T3 home itself, not its `userdata` state directory. */
 export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: string): string => {
-  const uninstallCommand = `t3 service uninstall --base-dir "${baseDir}"`;
+  const uninstallCommand = `takomi-code service uninstall --base-dir "${baseDir}"`;
   return Option.match(owner, {
     onNone: () => unknownHomeOwnerMessage(baseDir),
     onSome: (owner) => {
@@ -250,18 +253,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: strin
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Takomi Code background service is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+              msg`The Takomi Code background service is using this Takomi Code home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Takomi Code background service is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+              msg`The Takomi Code background service is using this Takomi Code home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg`Another Takomi Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another Takomi Code server (for example \`takomi-code serve\`, or one started over SSH) is using this Takomi Code home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another Takomi Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another Takomi Code server (for example \`takomi-code serve\`, or one started over SSH) is using this Takomi Code home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Takomi Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
           );
     },
   });
@@ -275,7 +278,7 @@ export const serviceOwnedHomePrompt = (): Electron.MessageBoxOptions => ({
   message: m(msg("Turn off local environment?")),
   detail: m(
     msg(
-      "The background service is already running, so T3 Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
+      "The background service is already running, so Takomi Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
     ),
   ),
   buttons: [m(msg("Turn off and open")), m(msg({ context: "button, quits the app" })`Quit`)],

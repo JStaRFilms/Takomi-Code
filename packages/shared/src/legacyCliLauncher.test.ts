@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Exercises real Node IPC and process signals.
+// oxlint-disable effecttsgo/node-builtin-import -- Exercises real Node IPC and process signals.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeEvents from "node:events";
 import * as NodeFSP from "node:fs/promises";
@@ -21,7 +21,7 @@ it.skipIf(hostPlatform === "win32")(
     const entry = NodePath.join(root, "node_modules/takomi-code/dist/bin.mjs");
     const executable = NodePath.join(
       root,
-      `node_modules/@johnsax/takomi-code-${hostPlatform}-${hostArch}/t3`,
+      `node_modules/@johnsax/takomi-code-${hostPlatform}-${hostArch}/takomi-code`,
     );
     await NodeFSP.mkdir(NodePath.dirname(entry), { recursive: true });
     await NodeFSP.mkdir(NodePath.dirname(executable), { recursive: true });

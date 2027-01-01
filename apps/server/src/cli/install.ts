@@ -1,4 +1,10 @@
+import { INSTALL_PS1_URL, INSTALL_SH_URL } from "@t3tools/shared/cliRelease";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import {
+  CLI_COMMAND_NAME,
+  CLI_COMMAND_NAMES,
+  LEGACY_CLI_COMMAND_NAME,
+} from "@t3tools/shared/cliName";
 import { pathSetupCommand, resolveCommandPath } from "@t3tools/shared/shell";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -19,6 +25,7 @@ import {
   readPosixLauncherTarget,
   recordPinnedRuntimeLauncher,
   writePosixLauncher,
+  writeWindowsShim,
 } from "../cloud/pinnedRuntime.ts";
 import {
   detectCliRunner,
@@ -59,25 +66,23 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
   const runtime = yield* standaloneRuntime;
   const windows = platform === "win32";
   if (Option.isNone(runtime)) {
-    const script = windows
-      ? "irm https://t3.codes/install.ps1 | iex"
-      : "curl -fsSL https://t3.codes/install.sh | sh";
+    const script = windows ? `irm ${INSTALL_PS1_URL} | iex` : `curl -fsSL ${INSTALL_SH_URL} | sh`;
     return yield* new CliInstallError({
-      reason: `Only the standalone t3 can install itself. Use \`${script}\`, or Settings in the desktop app.`,
+      reason: `Only the standalone takomi-code can install itself. Use \`${script}\`, or Settings in the desktop app.`,
     });
   }
   const { executable, versionsDir, runtimeDir } = runtime.value;
   // cmd.exe expands `%` and reads the shim in the OEM code page, so such a path would not run.
   if (windows && /[%\u0080-\uffff]/.test(executable)) {
     return yield* new CliInstallError({
-      reason: `A t3.cmd cannot run ${executable}, because the path has % or non-ASCII characters. Keep using npx t3.`,
+      reason: `A takomi-code.cmd cannot run ${executable}, because the path has % or non-ASCII characters. Keep using npx takomi-code.`,
     });
   }
   // Absolute, so the PATH hint never adds a folder that changes with the working directory.
   const binDir = path.resolve(
     environment.T3CODE_INSTALL_BIN_DIR?.trim() || path.join(home, ".local", "bin"),
   );
-  const name = windows ? "t3.cmd" : "t3";
+  const name = windows ? `${CLI_COMMAND_NAME}.cmd` : CLI_COMMAND_NAME;
   const link = path.join(binDir, name);
   const failed = (reason: string) => (cause: unknown) => new CliInstallError({ reason, cause });
 
@@ -122,36 +127,45 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
     }
     return resolved;
   });
-  const current = windows
-    ? yield* fs
-        .readFileString(link)
-        .pipe(Effect.map(generatedWindowsShimTarget), Effect.flatMap(resolveTarget), Effect.option)
-    : yield* fs.readLink(link).pipe(
-        Effect.flatMap((target) => resolveTarget(target, binDir)),
-        // Not a link: the script this command and the install scripts write.
-        Effect.catch(() => readPosixLauncherTarget(link).pipe(Effect.flatMap(resolveTarget))),
-        Effect.option,
-        Effect.map(Option.filter((target) => target !== undefined)),
-      );
-  // A dangling symlink is occupied too: writing the shim would follow it.
-  const occupied =
-    Option.isSome(current) ||
-    (yield* fs.exists(link)) ||
-    Option.isSome(yield* fs.readLink(link).pipe(Effect.option));
-  if (
-    occupied &&
-    !(
+  /** What holds a launcher's spot, and whether it is one of this home's own. */
+  const inspectSlot = Effect.fn("cli.install.inspect_slot")(function* (slot: string) {
+    const current = windows
+      ? yield* fs
+          .readFileString(slot)
+          .pipe(
+            Effect.map(generatedWindowsShimTarget),
+            Effect.flatMap(resolveTarget),
+            Effect.option,
+          )
+      : yield* fs.readLink(slot).pipe(
+          Effect.flatMap((target) => resolveTarget(target, binDir)),
+          // Not a link: the script this command and the install scripts write.
+          Effect.catch(() => readPosixLauncherTarget(slot).pipe(Effect.flatMap(resolveTarget))),
+          Effect.option,
+          Effect.map(Option.filter((target) => target !== undefined)),
+        );
+    // A dangling symlink is occupied too: writing the shim would follow it.
+    const occupied =
+      Option.isSome(current) ||
+      (yield* fs.exists(slot)) ||
+      Option.isSome(yield* fs.readLink(slot).pipe(Effect.option));
+    const ours =
       Option.isSome(current) &&
       current.value !== undefined &&
       (isVersionExecutable(path, versionsDir, current.value) ||
         isVersionExecutable(path, realVersionsDir, current.value) ||
         // This home's desktop launcher, which install.sh also replaces.
-        current.value === path.join(baseDir, "bin", name) ||
-        current.value === path.join(realBaseDir, "bin", name))
-    )
-  ) {
+        CLI_COMMAND_NAMES.map((legacyName) => (windows ? `${legacyName}.cmd` : legacyName)).some(
+          (launcherName) =>
+            current.value === path.join(baseDir, "bin", launcherName) ||
+            current.value === path.join(realBaseDir, "bin", launcherName),
+        ));
+    return { occupied, ours };
+  });
+  const { occupied, ours } = yield* inspectSlot(link);
+  if (occupied && !ours) {
     return yield* new CliInstallError({
-      reason: `Another t3 is already at ${link}. Remove it, then run this again.`,
+      reason: `Another takomi-code is already at ${link}. Remove it, then run this again.`,
     });
   }
 
@@ -159,13 +173,20 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
     .makeDirectory(binDir, { recursive: true })
     .pipe(Effect.mapError(failed(`Could not create ${binDir}.`)));
   // An empty spot is created exclusively, so a file that appears after the check above is kept.
-  if (windows) {
-    yield* fs
-      .writeFileString(link, `@echo off\r\n"${executable}" %*`, occupied ? {} : { flag: "wx" })
-      .pipe(Effect.mapError(failed(`Could not write ${link}.`)));
-  } else {
-    yield* writePosixLauncher({ launcher: link, executable, exclusive: !occupied }).pipe(
-      Effect.mapError(failed(`Could not write ${link}.`)),
+  const writeLauncher = windows ? writeWindowsShim : writePosixLauncher;
+  yield* writeLauncher({ launcher: link, executable, exclusive: !occupied }).pipe(
+    Effect.mapError(failed(`Could not write ${link}.`)),
+  );
+
+  // Keep an earlier install's `t3` command running this version too.
+  const legacyLink = path.join(
+    binDir,
+    windows ? `${LEGACY_CLI_COMMAND_NAME}.cmd` : LEGACY_CLI_COMMAND_NAME,
+  );
+  const legacy = yield* inspectSlot(legacyLink);
+  if (legacy.occupied && legacy.ours) {
+    yield* writeLauncher({ launcher: legacyLink, executable, exclusive: false }).pipe(
+      Effect.mapError(failed(`Could not write ${legacyLink}.`)),
     );
   }
 
@@ -205,7 +226,9 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
             ? undefined
             : path.resolve(cwd, entry);
       if (dir !== undefined && (isBinDir || detectCliRunner(`${dir}/`) === null)) {
-        const candidate = yield* resolveCommandPath(path.join(dir, "t3"), { env: environment });
+        const candidate = yield* resolveCommandPath(path.join(dir, CLI_COMMAND_NAME), {
+          env: environment,
+        });
         if (candidate !== null) {
           const resolved = yield* fs
             .realPath(candidate)
@@ -255,34 +278,36 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
 const reportInstalled = Effect.fn("cli.install.report")(function* (
   installed: Effect.Success<ReturnType<typeof installCli>>,
 ) {
-  yield* Console.log(`Installed t3 ${packageJson.version} at ${installed.link}.`);
+  yield* Console.log(`Installed takomi-code ${packageJson.version} at ${installed.link}.`);
   if (installed.shadowedBy !== undefined) {
     const platform = yield* HostProcess.Platform;
     // Command Prompt and PowerShell share no quoted form, so Windows keeps the bare path.
     const launcher =
       platform === "win32" ? installed.link : hostShellWord(platform, installed.link);
     return yield* Console.log(
-      `Another t3 at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
+      `Another takomi-code at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
     );
   }
-  if (installed.onPath) return yield* Console.log("Run `t3` to get started.");
+  if (installed.onPath) return yield* Console.log("Run `takomi-code` to get started.");
   if (installed.pathCommand === undefined) {
-    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`t3\`.`);
+    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`takomi-code\`.`);
   }
   if ((yield* HostProcess.Platform) === "win32") {
     yield* Console.log(
       `${installed.binDir} is not on your PATH yet. In this PowerShell window, run:`,
     );
     yield* Console.log(`  ${installed.pathCommand}`);
-    return yield* Console.log("Then run `t3`. For new windows, add the folder to your PATH.");
+    return yield* Console.log(
+      "Then run `takomi-code`. For new windows, add the folder to your PATH.",
+    );
   }
   yield* Console.log(`${installed.binDir} is not on your PATH yet. Add it with:`);
   yield* Console.log(`  ${installed.pathCommand}`);
-  yield* Console.log("Then open a new terminal and run `t3`.");
+  yield* Console.log("Then open a new terminal and run `takomi-code`.");
 });
 
 export const installCommand = Command.make("install").pipe(
-  Command.withDescription("Install this version as the `t3` command."),
+  Command.withDescription("Install this version as the `takomi-code` command."),
   Command.withHandler(() => installCli().pipe(Effect.flatMap(reportInstalled))),
 );
 
@@ -387,13 +412,17 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   // Any t3 already installed means no prompt: ours (even when off PATH) or another on PATH.
   // Runners put their own cache's node_modules/.bin on PATH, so skip those.
   const windows = platform === "win32";
-  const names = windows ? ["t3.cmd", "t3.exe"] : ["t3"];
+  const names = CLI_COMMAND_NAMES.flatMap((name) =>
+    windows ? [`${name}.cmd`, `${name}.exe`] : [name],
+  );
   const launchers = yield* fs
     .readFileString(path.join(runtimeDir, "launchers"))
     .pipe(Effect.orElseSucceed(() => ""));
   const candidates = [
     ...launchers.split(/\r?\n/).filter((launcher) => path.isAbsolute(launcher)),
-    path.join(path.dirname(runtimeDir), "bin", windows ? "t3.cmd" : "t3"),
+    ...CLI_COMMAND_NAMES.map((name) =>
+      path.join(path.dirname(runtimeDir), "bin", windows ? `${name}.cmd` : name),
+    ),
     ...(environment.PATH ?? environment.Path ?? "")
       .split(windows ? ";" : ":")
       .filter(
@@ -416,7 +445,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   const answer = yield* input.confirm.pipe(Effect.timeoutOption(PROMPT_TIMEOUT));
   if (Option.isNone(answer)) {
     yield* saveDecline;
-    yield* Console.log(`\nNo answer, so t3 was not installed. ${installHint}\n`);
+    yield* Console.log(`\nNo answer, so takomi-code was not installed. ${installHint}\n`);
     return true;
   }
   if (answer.value === undefined) return false;
@@ -437,7 +466,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
 
 export const confirmCliInstall = Prompt.run(
   Prompt.Confirm({
-    message: "Install the t3 command? Then you can run `t3` directly.",
+    message: "Install the takomi-code command? Then you can run `takomi-code` directly.",
     initial: true,
   }),
 ).pipe(Effect.catchTags({ QuitError: () => Effect.void }));

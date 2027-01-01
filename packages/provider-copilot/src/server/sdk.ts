@@ -250,7 +250,7 @@ export function copilotFailureMessage({ reason, operation }: CopilotSdkError): s
     case "not_installed":
       return "GitHub Copilot CLI (`copilot`) was not found. Install it, or set its binary path in Settings > Providers.";
     case "unsupported_version":
-      return "This GitHub Copilot CLI version is not compatible with T3 Code. Run `copilot update`, then try again.";
+      return "This GitHub Copilot CLI version is not compatible with Takomi Code. Run `copilot update`, then try again.";
     case "not_signed_in":
       return "GitHub Copilot is not signed in. Sign in from Settings > Providers, then try again.";
     case "session_missing":

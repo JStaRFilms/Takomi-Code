@@ -6,6 +6,7 @@ import * as Schema from "effect/Schema";
 
 import type { ServerInstallation } from "@t3tools/contracts/environment";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { CLI_COMMAND_NAME } from "@t3tools/shared/cliName";
 import { resolveCommandPath } from "@t3tools/shared/shell";
 
 import packageJson from "../../package.json" with { type: "json" };
@@ -15,7 +16,7 @@ import {
   resolveLauncherPath,
 } from "../cloud/pinnedRuntime.ts";
 
-const PINNED_RUNTIME_ENTRY = /^(.*)\/runtime\/versions\/[^/]+\/t3$/;
+const PINNED_RUNTIME_ENTRY = /^(.*)\/runtime\/versions\/[^/]+\/(?:takomi-code|t3)$/;
 const MAX_SYMLINK_HOPS = 40;
 
 /** Follows a chain of links to the one that points into a runtime/versions dir, like the kernel would. */
@@ -134,7 +135,10 @@ export const resolveServerInstallation = Effect.gen(function* () {
   if (runtime) {
     const launchedAs = yield* resolveLauncherPath;
     if (launchedAs === undefined) return null;
-    const isLink = yield* fs.readLink(launchedAs).pipe(Effect.isSuccess);
+    // A version's own `t3` alias is a link too, but no launcher.
+    const isLink =
+      !PINNED_RUNTIME_ENTRY.test(launchedAs) &&
+      (yield* fs.readLink(launchedAs).pipe(Effect.isSuccess));
     const found = isLink
       ? yield* followLauncherSymlinks(launchedAs)
       : yield* findLauncherScript(launchedAs, path.join(runtime[1] || "/", "runtime/versions"));
@@ -150,7 +154,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
     } satisfies ServerInstallation;
   }
   const match =
-    /^(.*)\/lib\/node_modules\/takomi-code\/(?:dist\/bin\.mjs|bin\/takomi-code\.js|node_modules\/@johnsax\/takomi-code-[^/]+\/t3)$/.exec(
+    /^(.*)\/lib\/node_modules\/takomi-code\/(?:dist\/bin\.mjs|bin\/takomi-code\.js|node_modules\/@johnsax\/takomi-code-[^/]+\/takomi-code)$/.exec(
       entry.replaceAll("\\", "/"),
     );
   if (!match) {
@@ -192,7 +196,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
         `@johnsax/takomi-code-${platform}-${yield* HostProcess.Architecture}` ||
       nativeEntry !==
         (yield* fs.realPath(
-          path.join(packageRoot, "node_modules", nativeManifest.name, "t3"),
+          path.join(packageRoot, "node_modules", nativeManifest.name, CLI_COMMAND_NAME),
         )).replaceAll("\\", "/") ||
       declaredLauncher !== "./bin/takomi-code.js" ||
       manifest.optionalDependencies?.[nativeManifest.name] !== nativeManifest.version ||
@@ -229,8 +233,7 @@ function formatCliCommand(input: {
 }): string {
   const runner = detectCliRunner(input.entryPath);
   if (runner === null) {
-    const command = /(?:takomi-code|@johnsax)[/\\]/.test(input.entryPath) ? "takomi-code" : "t3";
-    return `${command} ${input.subcommand}`;
+    return `${CLI_COMMAND_NAME} ${input.subcommand}`;
   }
   return `${runner} ${suggestedPackageSpec(input.version)} ${input.subcommand}`;
 }
@@ -279,8 +282,9 @@ export const resolveHostCliCommand = Effect.fn("invocation.resolveHostCliCommand
     // An empty subcommand names the root `t3` command.
     [prefix.trimEnd(), ...args.map((arg) => hostShellWord(platform, arg))].join(" ");
   const command = yield* resolveCliCommand(subcommand);
-  if (command !== `t3 ${subcommand}`) return { command: withArgs(command), launcher: false };
-  const onPath = yield* resolveCommandPath("t3");
+  if (command !== `${CLI_COMMAND_NAME} ${subcommand}`)
+    return { command: withArgs(command), launcher: false };
+  const onPath = yield* resolveCommandPath(CLI_COMMAND_NAME);
   if (onPath !== null) {
     const path = yield* Path.Path;
     const shim = (yield* HostProcess.Environment).T3CODE_CLI_PATH?.trim();

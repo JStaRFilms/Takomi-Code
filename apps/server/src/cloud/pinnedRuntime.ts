@@ -27,6 +27,11 @@ import {
   type CliArchivePlatformKey,
   parseChecksums,
 } from "@t3tools/shared/cliRelease";
+import {
+  CLI_COMMAND_NAME,
+  CLI_COMMAND_NAMES,
+  LEGACY_CLI_COMMAND_NAME,
+} from "@t3tools/shared/cliName";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as HttpObservability from "@t3tools/shared/httpObservability";
@@ -80,7 +85,10 @@ export function pinnedRuntimePaths(
   const versionDir = path.join(pinnedRuntimeVersionsDir(path, baseDir), version);
   return {
     versionDir,
-    entryPath: path.join(versionDir, platform === "win32" ? "t3.exe" : "t3"),
+    entryPath: path.join(
+      versionDir,
+      platform === "win32" ? `${CLI_COMMAND_NAME}.exe` : CLI_COMMAND_NAME,
+    ),
     sentinelPath: path.join(versionDir, ".install-complete"),
   };
 }
@@ -215,8 +223,8 @@ const resolveGithubReleaseAssets = Effect.fn("cloud.pinned_runtime.resolve_githu
             new PinnedRuntimeInstallError({
               step:
                 cause._tag === "TimeoutError"
-                  ? "listing t3 releases (timed out)"
-                  : "listing t3 releases",
+                  ? "listing Takomi Code releases (timed out)"
+                  : "listing Takomi Code releases",
               httpStatus:
                 HttpClientError.isHttpClientError(cause) && cause.reason._tag === "StatusCodeError"
                   ? cause.reason.response.status
@@ -232,7 +240,7 @@ const resolveGithubReleaseAssets = Effect.fn("cloud.pinned_runtime.resolve_githu
         Effect.mapError(
           (cause) =>
             new PinnedRuntimeInstallError({
-              step: "decoding the t3 release index",
+              step: "decoding the Takomi Code release index",
               cause,
             }),
         ),
@@ -244,7 +252,7 @@ const resolveGithubReleaseAssets = Effect.fn("cloud.pinned_runtime.resolve_githu
       if (releases.length === 0) break;
     }
     return yield* new PinnedRuntimeInstallError({
-      step: `finding t3@${version} in GitHub releases`,
+      step: `finding takomi-code@${version} in GitHub releases`,
     });
   },
 );
@@ -414,7 +422,7 @@ const fetchNamedReleaseAsset = Effect.fn("cloud.pinned_runtime.fetch_named_relea
       const assetUrl = releaseAssets.get(fileName);
       if (assetUrl === undefined) {
         return yield* new PinnedRuntimeInstallError({
-          step: `finding ${fileName} in the t3 release assets`,
+          step: `finding ${fileName} in the Takomi Code release assets`,
         });
       }
       const headers: Record<string, string> = { Accept: "application/octet-stream" };
@@ -446,7 +454,7 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const platformKey = cliArchivePlatformKey(input.platform, input.arch);
   if (platformKey === undefined) {
     return yield* new PinnedRuntimeInstallError({
-      step: `selecting a t3 release archive for ${input.platform}-${input.arch}`,
+      step: `selecting a Takomi Code release archive for ${input.platform}-${input.arch}`,
     });
   }
   input.onProgress?.({ stage: "download", received: 0, total: undefined });
@@ -454,7 +462,7 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const archive = yield* fetchNamedReleaseAsset(
     input,
     fileName,
-    "downloading the t3 release archive",
+    "downloading the Takomi Code release archive",
     true,
     releaseAssets,
     input.onProgress,
@@ -463,11 +471,11 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const digest = yield* Effect.tryPromise({
     try: () => crypto.subtle.digest("SHA-256", archive),
     catch: (cause) =>
-      new PinnedRuntimeInstallError({ step: "verifying the t3 release archive", cause }),
+      new PinnedRuntimeInstallError({ step: "verifying the Takomi Code release archive", cause }),
   });
   if (Hex.encode(new Uint8Array(digest)) !== expected) {
     return yield* new PinnedRuntimeInstallError({
-      step: "verifying the t3 release archive checksum",
+      step: "verifying the Takomi Code release archive checksum",
     });
   }
   return archive;
@@ -484,12 +492,13 @@ const installFromArchive = Effect.fn("cloud.pinned_runtime.install_archive")(fun
     .writeFile(archivePath, archive)
     .pipe(
       Effect.mapError(
-        (cause) => new PinnedRuntimeInstallError({ step: "writing the t3 release archive", cause }),
+        (cause) =>
+          new PinnedRuntimeInstallError({ step: "writing the Takomi Code release archive", cause }),
       ),
     );
   input.onProgress?.({ stage: "extract" });
-  const extractStep = "extracting the t3 release archive";
-  // Strip the archive's stem directory so the executable lands at <versionDir>/t3.
+  const extractStep = "extracting the Takomi Code release archive";
+  // Strip the archive's stem directory so the executable lands at the root of <versionDir>.
   yield* input.runner
     .run({
       command: cliArchiveTarCommand(input.platform, process.env),
@@ -530,7 +539,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
     return yield* fetchNamedReleaseAsset(
       input,
       CLI_RELEASE_CHECKSUMS_FILE,
-      "downloading the t3 release checksums",
+      "downloading the Takomi Code release checksums",
       false,
       releaseAssets,
     );
@@ -542,7 +551,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
       : yield* fetchNamedReleaseAsset(
           input,
           CLI_RELEASE_CHECKSUMS_FILE,
-          "downloading the t3 release checksums",
+          "downloading the Takomi Code release checksums",
           false,
           undefined,
         ).pipe(
@@ -556,7 +565,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
   const expected = checksums.get(fileName);
   if (expected === undefined) {
     return yield* new PinnedRuntimeInstallError({
-      step: `finding ${fileName} in the t3 release checksums`,
+      step: `finding ${fileName} in the Takomi Code release checksums`,
     });
   }
   return { fileName, expected, releaseAssets };
@@ -568,15 +577,36 @@ const isPinnedRuntimeInstallError = Schema.is(PinnedRuntimeInstallError);
 export const isUnpublishedRelease = (error: unknown): error is PinnedRuntimeInstallError =>
   isPinnedRuntimeInstallError(error) &&
   (error.step.startsWith("finding ") ||
-    (error.step.startsWith("downloading the t3 release") &&
+    (error.step.startsWith("downloading the Takomi Code release") &&
       HttpClientError.isHttpClientError(error.cause) &&
       error.cause.response?.status === 404));
+
+/** A `t3` launcher runs `t3` and the others run the current name, so each version has both. */
+const addExecutableName = Effect.fn("cloud.pinned_runtime.add_executable_name")(function* (
+  input: PinnedRuntimeInstallInput,
+  versionDir: string,
+) {
+  const extension = input.platform === "win32" ? ".exe" : "";
+  const current = input.path.join(versionDir, `${CLI_COMMAND_NAME}${extension}`);
+  const legacy = input.path.join(versionDir, `${LEGACY_CLI_COMMAND_NAME}${extension}`);
+  yield* Effect.gen(function* () {
+    const hasCurrent = yield* input.fs.exists(current);
+    const hasLegacy = yield* input.fs.exists(legacy);
+    if (hasLegacy && !hasCurrent) yield* input.fs.link(legacy, current);
+    if (hasCurrent && !hasLegacy) yield* input.fs.link(current, legacy);
+  }).pipe(
+    Effect.mapError(
+      (cause) => new PinnedRuntimeInstallError({ step: "naming the runtime executable", cause }),
+    ),
+  );
+});
 
 const installPinnedRuntime = Effect.fn("cloud.pinned_runtime.ensure_installed")(function* (
   input: PinnedRuntimeInstallInput,
 ) {
   const { fs } = input;
   const paths = pinnedRuntimePaths(input.path, input.baseDir, input.version, input.platform);
+  yield* addExecutableName(input, paths.versionDir);
   const [versionDirExists, entryExists, sentinel] = yield* Effect.all([
     fs.exists(paths.versionDir),
     fs.exists(paths.entryPath),
@@ -593,7 +623,7 @@ const installPinnedRuntime = Effect.fn("cloud.pinned_runtime.ensure_installed")(
       const platformKey = cliArchivePlatformKey(input.platform, input.arch);
       if (platformKey === undefined) {
         return yield* new PinnedRuntimeInstallError({
-          step: `selecting a t3 release archive for ${input.platform}-${input.arch}`,
+          step: `selecting a Takomi Code release archive for ${input.platform}-${input.arch}`,
         });
       }
       yield* publishedArchive(input, platformKey);
@@ -659,6 +689,7 @@ const installPinnedRuntime = Effect.fn("cloud.pinned_runtime.ensure_installed")(
 
   return yield* Effect.gen(function* () {
     yield* installFromArchive(input, stagingDir, archive);
+    yield* addExecutableName(input, stagingDir);
 
     input.onProgress?.({ stage: "validate" });
     yield* input.validate(stagingPaths);
@@ -817,7 +848,7 @@ export const recordPinnedRuntimeLauncher = Effect.fn("cloud.pinned_runtime.recor
   },
 );
 
-/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/t3[.exe]`. */
+/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/takomi-code[.exe]` or its `t3` alias. */
 export function isVersionExecutable(
   path: Path.Path,
   versionsDir: string,
@@ -834,7 +865,7 @@ export function isVersionExecutable(
     !version.startsWith("..") &&
     !version.includes("\\") &&
     executable !== undefined &&
-    /^t3(?:\.exe)?$/i.test(executable)
+    /^(?:takomi-code|t3)(?:\.exe)?$/i.test(executable)
   );
 }
 
@@ -883,7 +914,13 @@ export const findPosixLaunchers = Effect.fn("cloud.pinned_runtime.find_posix_lau
       fs.realPath(file).pipe(Effect.orElseSucceed(() => undefined));
     const realVersionsDir = yield* realPath(input.versionsDir);
     const linkTarget = yield* fs.readLink(input.launchedAs).pipe(Effect.option);
-    if (Option.isSome(linkTarget)) {
+    // A version's own `t3` alias is a link too, but part of the runtime rather than a launcher.
+    const launchedDir = yield* realPath(path.dirname(input.launchedAs));
+    const versionAlias =
+      launchedDir !== undefined &&
+      realVersionsDir !== undefined &&
+      launcherOwnsVersionsDir(path, realVersionsDir, launchedDir);
+    if (Option.isSome(linkTarget) && !versionAlias) {
       const resolved = path.resolve(path.dirname(input.launchedAs), linkTarget.value);
       // The link and the T3 home may name the same directory through different symlinks.
       const realDir = yield* realPath(path.dirname(resolved));
@@ -908,17 +945,16 @@ export const findPosixLaunchers = Effect.fn("cloud.pinned_runtime.find_posix_lau
       .pipe(Effect.orElseSucceed(() => ""));
     const cwd = yield* HostProcess.WorkingDirectory;
     const searchPath = environment["PATH"] ?? "";
+    const installBinDir =
+      environment["T3CODE_INSTALL_BIN_DIR"] ||
+      path.join(yield* HostProcess.HomeDirectory, ".local", "bin");
     const candidates = [
-      // PATH first, resolved like the shell does: it decides which t3 the user runs. An empty
+      // PATH first, resolved like the shell does: it decides which command the user runs. An empty
       // entry of a nonempty PATH is the working directory; an empty PATH searches nothing.
-      ...(searchPath.length === 0 ? [] : searchPath.split(":")).map((directory) =>
-        path.resolve(cwd, directory || ".", "t3"),
+      ...(searchPath.length === 0 ? [] : searchPath.split(":")).flatMap((directory) =>
+        CLI_COMMAND_NAMES.map((name) => path.resolve(cwd, directory || ".", name)),
       ),
-      path.join(
-        environment["T3CODE_INSTALL_BIN_DIR"] ||
-          path.join(yield* HostProcess.HomeDirectory, ".local", "bin"),
-        "t3",
-      ),
+      ...CLI_COMMAND_NAMES.map((name) => path.join(installBinDir, name)),
       ...recorded.split(/\r?\n/),
     ].filter((candidate) => path.isAbsolute(candidate));
     for (const candidate of candidates) {
@@ -941,6 +977,51 @@ export const findPosixLauncher = (input: {
   readonly versionsDir: string;
 }) => findPosixLaunchers(input).pipe(Effect.map((launchers) => launchers[0]));
 
+/**
+ * The name a launcher runs in a version folder, which holds both. A `t3` launcher runs `t3`:
+ * 0.1.16 updates and removes only launchers that name that file, and a rollback can bring it back.
+ */
+const launcherExecutable = (path: Path.Path, launcher: string, executable: string): string => {
+  const { base, ext } = path.parse(executable);
+  if (!CLI_COMMAND_NAMES.some((name) => base === `${name}${ext}`)) return executable;
+  const legacy = path
+    .basename(launcher)
+    .toLowerCase()
+    .replace(/\.cmd$/, "");
+  return path.join(
+    path.dirname(executable),
+    `${legacy === LEGACY_CLI_COMMAND_NAME ? LEGACY_CLI_COMMAND_NAME : CLI_COMMAND_NAME}${ext}`,
+  );
+};
+
+export const writeWindowsShim = Effect.fn("cloud.pinned_runtime.write_windows_shim")(
+  function* (input: {
+    readonly launcher: string;
+    readonly executable: string;
+    readonly exclusive: boolean;
+  }) {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    yield* fs.writeFileString(
+      input.launcher,
+      `@echo off\r\n"${launcherExecutable(path, input.launcher, input.executable)}" %*`,
+      input.exclusive ? { flag: "wx" } : {},
+    );
+  },
+);
+
+/** What an unedited launcher of ours runs; undefined for anything else. */
+const generatedLauncherTarget = Effect.fn("cloud.pinned_runtime.generated_launcher_target")(
+  function* (launcher: string) {
+    if ((yield* HostProcess.Platform) !== "win32") return yield* readPosixLauncherTarget(launcher);
+    const fs = yield* FileSystem.FileSystem;
+    return yield* fs.readFileString(launcher).pipe(
+      Effect.map(generatedWindowsShimTarget),
+      Effect.orElseSucceed(() => undefined),
+    );
+  },
+);
+
 /** Writes {@link posixLauncherScript} at `launcher` in one rename, replacing a legacy symlink rather than writing through it. */
 export const writePosixLauncher = Effect.fn("cloud.pinned_runtime.write_posix_launcher")(
   function* (input: {
@@ -955,11 +1036,67 @@ export const writePosixLauncher = Effect.fn("cloud.pinned_runtime.write_posix_la
       directory: path.dirname(input.launcher),
       prefix: ".t3-",
     });
-    yield* fs.writeFileString(staging, posixLauncherScript(input.executable));
+    yield* fs.writeFileString(
+      staging,
+      posixLauncherScript(launcherExecutable(path, input.launcher, input.executable)),
+    );
     yield* fs.chmod(staging, 0o755);
     yield* input.exclusive ? fs.link(staging, input.launcher) : fs.rename(staging, input.launcher);
   },
   Effect.scoped,
+);
+
+/**
+ * An update from a `t3` install repoints its `t3` launcher; this points the `takomi-code` one beside
+ * it at the same version, adding it when missing and leaving anything not ours. Returns the
+ * launcher when it was written.
+ */
+export const addRenamedLauncher = Effect.fn("cloud.pinned_runtime.add_renamed_launcher")(
+  function* (input: { readonly launcher: string; readonly executable: string }) {
+    const path = yield* Path.Path;
+    const windows = (yield* HostProcess.Platform) === "win32";
+    const extension = windows ? ".cmd" : "";
+    const legacy = `${LEGACY_CLI_COMMAND_NAME}${extension}`;
+    if (path.basename(input.launcher).toLowerCase() !== legacy) return undefined;
+    const launcher = path.join(path.dirname(input.launcher), `${CLI_COMMAND_NAME}${extension}`);
+    const executable = launcherExecutable(path, launcher, input.executable);
+    const current = yield* generatedLauncherTarget(launcher);
+    if (current === executable) return undefined;
+    const ours =
+      current !== undefined &&
+      isVersionExecutable(path, path.dirname(path.dirname(executable)), current);
+    const write = windows ? writeWindowsShim : writePosixLauncher;
+    const written = yield* write({ launcher, executable, exclusive: !ours }).pipe(
+      Effect.as(true),
+      Effect.orElseSucceed(() => false),
+    );
+    return written ? launcher : undefined;
+  },
+);
+
+/**
+ * 0.1.16 and older update only their `t3` launcher, so the first server of the version they moved
+ * to brings the `takomi-code` one along.
+ */
+export const addRenamedLaunchers = Effect.fn("cloud.pinned_runtime.add_renamed_launchers")(
+  function* (input: { readonly baseDir: string; readonly executable: string }) {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const recorded = yield* fs
+      .readFileString(path.join(input.baseDir, PINNED_RUNTIME_DIR, PINNED_RUNTIME_LAUNCHERS_FILE))
+      .pipe(Effect.orElseSucceed(() => ""));
+    const realPath = (target: string) =>
+      fs.realPath(target).pipe(Effect.orElseSucceed(() => target));
+    const versionDir = yield* realPath(path.dirname(input.executable));
+    for (const launcher of recorded.split(/\r?\n/).filter((entry) => path.isAbsolute(entry))) {
+      const target = yield* generatedLauncherTarget(launcher);
+      if (target === undefined || (yield* realPath(path.dirname(target))) !== versionDir) continue;
+      const added = yield* addRenamedLauncher({ launcher, executable: target });
+      if (added !== undefined) {
+        yield* recordPinnedRuntimeLauncher({ baseDir: input.baseDir, launcher: added });
+      }
+    }
+  },
 );
 
 /** Where the `t3` launchers written by the install scripts and `t3 update` point. */
@@ -971,7 +1108,9 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
   const platform = yield* HostProcess.Platform;
   const environment = yield* HostProcess.Environment;
   const home = yield* HostProcess.HomeDirectory;
-  const launcherName = platform === "win32" ? "t3.cmd" : "t3";
+  const launcherNames = CLI_COMMAND_NAMES.map((name) =>
+    platform === "win32" ? `${name}.cmd` : name,
+  );
   const launchersFile = path.join(baseDir, PINNED_RUNTIME_DIR, PINNED_RUNTIME_LAUNCHERS_FILE);
   const recorded = (yield* fs.readFileString(launchersFile).pipe(Effect.orElseSucceed(() => "")))
     .split(/\r?\n/)
@@ -981,7 +1120,7 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
     ...(environment["PATH"] ?? environment["Path"] ?? "").split(platform === "win32" ? ";" : ":"),
   ]
     .filter((directory) => path.isAbsolute(directory))
-    .map((directory) => path.join(directory, launcherName));
+    .flatMap((directory) => launcherNames.map((name) => path.join(directory, name)));
   const versionsDir = pinnedRuntimeVersionsDir(path, baseDir);
   const realVersionsDir = yield* fs
     .realPath(versionsDir)
@@ -1198,7 +1337,7 @@ const selectUnusedRuntimes = Effect.fn("cloud.pinned_runtime.select_unused")(fun
       Effect.andThen(fs.rename(versionDir, target)),
       Effect.andThen(Effect.sync(() => pruned.add(target))),
       Effect.catch((cause) =>
-        Effect.logWarning("Could not remove an unused t3 runtime.", { version, cause }),
+        Effect.logWarning("Could not remove an unused Takomi Code runtime.", { version, cause }),
       ),
     );
   }
@@ -1234,7 +1373,7 @@ export const prunePinnedRuntimes = Effect.fn("cloud.pinned_runtime.prune")(funct
         }),
       ),
       Effect.catch((cause) =>
-        Effect.logWarning("Could not remove an unused t3 runtime.", { target, cause }),
+        Effect.logWarning("Could not remove an unused Takomi Code runtime.", { target, cause }),
       ),
     );
   }

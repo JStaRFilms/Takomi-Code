@@ -124,7 +124,7 @@ takomi-code serve
 ```
 
 Connected hosts keep their own distribution. Takomi uses `takomi-code`; T3 hosts
-keep `t3`. Older hosts without distribution metadata require a manual update.
+keep `takomi-code`. Older hosts without distribution metadata require a manual update.
 A Takomi version number is not proof of a matching T3 release.
 
 Update the machine hosting the agents, not just the device you use to control it. Keep your usual host, data-directory, and Tailscale options when restarting. See [app and server updates](./docs/user/updating.md) for connected-environment controls and version compatibility.
@@ -158,7 +158,7 @@ Report Takomi-specific bugs in [this repository's issues](https://github.com/JSt
 
 ## Credits and license
 
-Takomi Code is maintained by [JStaRFilms](https://github.com/JStaRFilms) and builds on [T3 Code](https://github.com/pingdotgg/t3code) by T3 Tools and its contributors. Upstream architecture, compatible identifiers, and T3 Connect remain part of the project. Some internal executable and archive names still use `t3`; the npm launcher exposes `takomi-code` without replacing a separately installed `t3` command.
+Takomi Code is maintained by [JStaRFilms](https://github.com/JStaRFilms) and builds on [T3 Code](https://github.com/pingdotgg/t3code) by T3 Tools and its contributors. Upstream architecture, compatible identifiers, and T3 Connect remain part of the project. Some internal executable and archive names still use `takomi-code`; the npm launcher exposes `takomi-code` without replacing a separately installed `takomi-code` command.
 
 Licensed under the [MIT License](./LICENSE), with the upstream copyright notice retained.
 

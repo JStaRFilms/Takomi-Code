@@ -62,8 +62,8 @@ const prompts = [
     "pingdotgg/t3code",
     "t3code:github-star-prompt:dismissed",
     "githubStarPromptDismissed",
-    msg("Enjoying T3 Code?"),
-    msg("It really helps T3 Code grow."),
+    msg("Enjoying Takomi Code?"),
+    msg("It really helps Takomi Code grow."),
   ),
   starPrompt(
     "JStaRFilms/Takomi-Code",
