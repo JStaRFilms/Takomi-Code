@@ -1,8 +1,11 @@
 import {
-  managedNightlyDeniedMessage,
-  managedUpdatesDenial,
-} from "@t3tools/client-runtime/contract-labels";
-import type { ServerUpdateState } from "@t3tools/client-runtime/state/server";
+  machineUnavailableReason,
+  managedMachineUpdateDenial,
+  serverUpdateSkipReason,
+  UPDATE_ON_THAT_MACHINE,
+  type UpdatableMachine,
+} from "@t3tools/client-runtime/update-servers";
+import { refusedUpdateReason, type ServerUpdateState } from "@t3tools/client-runtime/state/server";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import type { DesktopUpdateChannel } from "@t3tools/contracts/ipc";
@@ -27,22 +30,14 @@ import {
 } from "@t3tools/client-runtime/provider-update-all";
 import type { ServerUpdateOutcome, ServerUpdateTarget } from "../ServerUpdateAction";
 
-export interface UpdateEverythingMachine {
-  readonly environmentId: EnvironmentId;
-  readonly label: string;
+export interface UpdateEverythingMachine extends UpdatableMachine {
   readonly serverConfig: {
     readonly environment: ServerConfig["environment"];
     readonly settings: Pick<ServerConfig["settings"], "continueThreadsAfterServerUpdate">;
     readonly managedPolicy?: ServerConfig["managedPolicy"];
+    readonly refusedUpdates?: NonNullable<ServerConfig["refusedUpdates"]>;
   } | null;
-  readonly connected: boolean;
-  /** Why the connection is down, when it says, in the active language. */
-  readonly connectionError?: string | null;
-  /** The saved connection is switched off in Settings, so it never connects. */
-  readonly turnedOff?: boolean;
   readonly hostedByThisApp: boolean;
-  readonly canMaintain: boolean;
-  readonly updateState: ServerUpdateState;
 }
 
 export interface RestartingMachine {
@@ -80,10 +75,6 @@ export interface SkippedMachine {
   readonly reason: string;
 }
 
-// Desktop servers without the desktop control fd (older apps, WSL backends: wsl.exe cannot pass
-// fds) cannot be updated from here, and their desktop app is not necessarily the stale part.
-const UPDATE_ON_THAT_MACHINE = msg("update the server on that machine");
-
 /** The registry can know a release this app's own check has not found yet. Only a newer release on
  * the app's track raises the version servers move to. */
 export function resolveFleetTargetVersion(
@@ -107,9 +98,12 @@ export function collectServerUpdateTargets(
 ): {
   readonly targets: ServerUpdateTarget[];
   readonly skipped: SkippedMachine[];
+  /** A server refused this release itself, so nothing else tells the user it is behind. */
+  readonly hasRefusal: boolean;
 } {
   const targets: ServerUpdateTarget[] = [];
   const skipped: SkippedMachine[] = [];
+  let hasRefusal = false;
   for (const machine of machines) {
     const config = machine.serverConfig;
     if (machine.hostedByThisApp) continue;
@@ -122,36 +116,10 @@ export function collectServerUpdateTargets(
     }
     const skip = (reason: string) =>
       skipped.push({ environmentId: machine.environmentId, label: machine.label, reason });
-    const unavailable = unavailableReason(machine, resolve);
-    if (config === null || unavailable !== null) {
-      skip(unavailable ?? resolve(msg("not connected")));
-      continue;
-    }
-    if (clientReleaseTarget(config.environment.distribution, targetVersion) === null) {
-      skip(
-        config.environment.distribution === undefined
-          ? "unknown server distribution; update manually"
-          : "needs a release target from its own distribution; update manually",
-      );
-      continue;
-    }
+    const reason = serverUpdateSkipReason(machine, targetVersion, resolve);
     const selfUpdate = resolveServerSelfUpdateCapability(config);
-    const managedDenial = managedMachineUpdateDenial(
-      config,
-      selfUpdate === "desktop-managed" ? undefined : targetVersion,
-      resolve,
-    );
-    if (managedDenial !== undefined) {
-      skip(managedDenial);
-      continue;
-    }
-    const desktopAppUpdate = supportsDesktopAppUpdate(config);
-    if (selfUpdate === null) {
-      skip(resolve(msg("needs a manual update")));
-      continue;
-    }
-    if (selfUpdate === "desktop-managed" && !desktopAppUpdate) {
-      skip(resolve(UPDATE_ON_THAT_MACHINE));
+    if (config === null || selfUpdate === null || reason !== null) {
+      skip(reason ?? resolve(msg("not connected")));
       continue;
     }
     const serverChannel = cliReleaseChannelOf(config.environment.serverVersion);
@@ -164,39 +132,24 @@ export function collectServerUpdateTargets(
       skip(resolve(msg`on the ${{ channel: serverChannel }} channel`));
       continue;
     }
+    const refusal = refusedUpdateReason(config, targetVersion);
+    if (refusal !== null) {
+      skip(refusal);
+      hasRefusal = true;
+      continue;
+    }
     const target: ServerUpdateTarget = {
       environmentId: machine.environmentId,
       serverLabel: machine.label,
       selfUpdate,
       installation: config.environment.capabilities.serverInstallation,
       distribution: config.environment.distribution,
-      desktopAppUpdate,
+      desktopAppUpdate: supportsDesktopAppUpdate(config),
       targetVersion,
     };
     targets.push(target);
   }
-  return { targets, skipped };
-}
-
-function unavailableReason(
-  machine: UpdateEverythingMachine,
-  resolve: MessageResolver,
-): string | null {
-  if (machine.turnedOff === true) {
-    return resolve(
-      msg({ context: "why a server update was skipped: its saved connection is off" })`turned off`,
-    );
-  }
-  if (!machine.connected) return machine.connectionError ?? resolve(msg("not connected"));
-  if (machine.serverConfig === null)
-    return resolve(
-      msg({
-        context: "why a server update was skipped: its settings have not arrived yet",
-      })`still loading`,
-    );
-  if (!machine.canMaintain) return resolve(msg("no permission"));
-  if (machine.updateState.status === "running") return resolve(msg("already updating"));
-  return null;
+  return { targets, skipped, hasRefusal };
 }
 
 /** The latest release on the track a fleet switches to, as npm reports it. */
@@ -319,27 +272,6 @@ export function localSwitchBlockReason(
     : localChannelSwitchBlockReason(appVersion, release, block, resolve);
 }
 
-/**
- * The server refuses these with the same message; say so before the run instead of after.
- * `targetVersion` is undefined when the server picks its own version, as desktop apps do.
- */
-function managedMachineUpdateDenial(
-  config: NonNullable<UpdateEverythingMachine["serverConfig"]>,
-  targetVersion: string | undefined,
-  resolve: MessageResolver,
-): string | undefined {
-  const policy = config.managedPolicy;
-  return (
-    managedUpdatesDenial(policy, resolve) ??
-    (policy !== undefined &&
-    policy.limits?.updates?.allowNightly === false &&
-    targetVersion !== undefined &&
-    cliReleaseChannelOf(targetVersion) !== "stable"
-      ? managedNightlyDeniedMessage(policy.organization, resolve)
-      : undefined)
-  );
-}
-
 /** Servers move to the release; desktop-managed hosts reinstall their app on its track. A desktop
  * host already current gets a track-only request, since its saved track may still differ. */
 export function collectChannelSwitchTargets(
@@ -380,14 +312,14 @@ export function collectChannelSwitchTargets(
       if (
         !("skip" in move) &&
         move.selfUpdate === "desktop-managed" &&
-        unavailableReason(machine, resolve) === null &&
+        machineUnavailableReason(machine, resolve) === null &&
         managedMachineUpdateDenial(config, release.version, resolve) === undefined
       ) {
         targets.push({ ...target(move.selfUpdate, serverVersion), trackOnly: true });
       }
       continue;
     }
-    const unavailable = unavailableReason(machine, resolve);
+    const unavailable = machineUnavailableReason(machine, resolve);
     if (config === null || serverVersion === undefined || unavailable !== null) {
       skip(unavailable ?? resolve(msg("not connected")));
       continue;
@@ -422,6 +354,11 @@ export function collectChannelSwitchTargets(
           msg`run \`${{ command: `takomi-code update --channel ${release.channel === "nightly" ? "nightly" : "stable"} --allow-downgrade` }}\` there`,
         ),
       );
+      continue;
+    }
+    const refusal = refusedUpdateReason(config, release.version);
+    if (refusal !== null) {
+      skip(refusal);
       continue;
     }
     targets.push(target(move.selfUpdate, release.version));

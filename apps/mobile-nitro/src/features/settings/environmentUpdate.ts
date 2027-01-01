@@ -1,9 +1,7 @@
 import { createRuntimeCommand } from "@t3tools/client-runtime/state/runtime";
-import {
-  CLI_RELEASES_PAGE_URL,
-  cliReleaseChannelOf,
-  cliReleaseIndexPageUrl,
-} from "@t3tools/shared/cliRelease";
+import { ServerUpdateDistributionUnknownError } from "@t3tools/client-runtime/state/server";
+import type { ServerDistribution } from "@t3tools/contracts/environment";
+import { cliReleaseChannelOf, SERVER_DISTRIBUTIONS } from "@t3tools/shared/cliRelease";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -34,24 +32,29 @@ const get = (url: string, accept: string) =>
  */
 const findEnvironmentUpdate = Effect.fn("NitroSettings.findEnvironmentUpdate")(function* (
   currentVersion: string,
+  distribution: ServerDistribution | undefined,
 ) {
+  if (distribution === undefined) return yield* new ServerUpdateDistributionUnknownError();
+  const { repository } = SERVER_DISTRIBUTIONS[distribution];
+  const releasesUrl = `https://github.com/${repository}/releases`;
   const stable = cliReleaseChannelOf(currentVersion) === "stable";
   const first = stable
     ? [
-        yield* get(`${CLI_RELEASES_PAGE_URL}/latest`, "application/json").pipe(
+        yield* get(`${releasesUrl}/latest`, "application/json").pipe(
           Effect.flatMap(HttpClientResponse.schemaBodyJson(Release)),
         ),
       ]
     : releasesFromFeed(
-        yield* get(`${CLI_RELEASES_PAGE_URL}.atom`, "application/atom+xml").pipe(
+        yield* get(`${releasesUrl}.atom`, "application/atom+xml").pipe(
           Effect.flatMap((response) => response.text),
         ),
       );
   let result = newerRelease(currentVersion, first);
   for (let page = 1; result === undefined; page++) {
-    const releases = yield* get(cliReleaseIndexPageUrl(page), "application/vnd.github+json").pipe(
-      Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Array(Release))),
-    );
+    const releases = yield* get(
+      `https://api.github.com/repos/${repository}/releases?per_page=100&page=${page}`,
+      "application/vnd.github+json",
+    ).pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Array(Release))));
     result = newerRelease(currentVersion, releases);
     if (releases.length < 100) break;
   }
@@ -61,9 +64,17 @@ const findEnvironmentUpdate = Effect.fn("NitroSettings.findEnvironmentUpdate")(f
   return result;
 });
 
+interface EnvironmentRelease {
+  readonly version: string;
+  readonly distribution: ServerDistribution | undefined;
+}
+
 export const checkEnvironmentUpdate = createRuntimeCommand(connectionAtomRuntime, {
   label: "nitro:settings:check-environment-update",
-  concurrency: { mode: "singleFlight", key: (version: string) => version },
-  execute: (currentVersion: string) =>
-    findEnvironmentUpdate(currentVersion).pipe(Effect.timeout("20 seconds")),
+  concurrency: {
+    mode: "singleFlight",
+    key: ({ version, distribution }: EnvironmentRelease) => `${distribution}:${version}`,
+  },
+  execute: ({ version, distribution }: EnvironmentRelease) =>
+    findEnvironmentUpdate(version, distribution).pipe(Effect.timeout("20 seconds")),
 });

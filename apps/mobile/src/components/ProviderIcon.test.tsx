@@ -1,9 +1,21 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- native icon modules cannot load in Node
 import { describe, expect, it, vi } from "vite-plus/test";
 
+// The component is called as a plain function here, outside a render.
+vi.mock("react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react")>()),
+  useId: () => "gradient",
+}));
 vi.mock("expo-image", () => ({ Image: "Image" }));
 vi.mock("react-native", () => ({ View: "View" }));
-vi.mock("react-native-svg", () => ({ Svg: "Svg", Path: "Path" }));
-vi.mock("./AppText", () => ({ AppText: "Text" }));
+vi.mock("react-native-svg", () => ({
+  Defs: "Defs",
+  LinearGradient: "LinearGradient",
+  Path: "Path",
+  Stop: "Stop",
+  Svg: "Svg",
+}));
+vi.mock("./ui/AppText", () => ({ AppText: "Text" }));
 
 vi.mock("../features/settings/appearance/AppearancePreferencesProvider", () => ({
   useAppearancePreferences: () => ({ themeAppearance: "light" }),

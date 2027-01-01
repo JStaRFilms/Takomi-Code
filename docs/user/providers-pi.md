@@ -6,7 +6,7 @@ Takomi Code's default Takomi provider runs your installed [Pi](https://pi.dev) c
 
 1. Install Pi on the server machine (via Pi's installer or `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`). Compatibility checks validate the installed package and v3 session format rather than an exact-version allowlist.
 2. Run `pi` and `/login` in a terminal on the server (over SSH for remote hosts, or set your model provider's API key in the Pi instance's environment variables).
-3. Takomi Code enables **Takomi** by default, including in existing environments after upgrading; stock **Pi** remains optional under **Settings → Providers**. Set **Binary path** if `pi` isn't on `PATH`, or configure **Agent directory** (`PI_CODING_AGENT_DIR`) and **Runtime suite root** if needed.
+3. Takomi Code enables **Takomi** by default, including in existing environments after upgrading; stock **Pi** remains optional under **Settings → Providers**. Set **Command** if `pi` isn't on `PATH`, or configure **Agent directory** (`PI_CODING_AGENT_DIR`) and **Runtime suite root** if needed.
 
 - In **Launch arguments**, `--provider` must be paired with `--model`. Flags that alter Pi's execution mode or session selection are rejected because Takomi Code manages them.
 - Update installer-managed Pi with `pi update`, or via your package manager (e.g. `nix profile upgrade pi`).
@@ -15,7 +15,7 @@ Takomi Code's default Takomi provider runs your installed [Pi](https://pi.dev) c
 
 - **Models, thinking & speed**: Discovers Pi models, thinking levels, and `serviceTiers` (exposed as a speed picker).
 - Anthropic's Claude Fable 5.2, Claude Mythos 5.2, and Claude Opus 5.5 get a Fast option without a custom Pi model definition. Fast on Anthropic's Messages API sends `speed`; other selected tiers send `service_tier`. Standard leaves the endpoint's default.
-- **Native sessions**: Reopening a thread, rolling it back, or forking it on the same provider uses Pi's session files. Switching providers uses a [portable handoff](./portable-handoffs.md).
+- **Native sessions**: Resume, rollback, and same-instance forks use Pi's native session files; switching providers uses a [portable handoff](./composer.md#switch-providers).
 - **Resume**: After a stop or usage limit, Resume starts a new turn with the saved conversation and a reference to the interrupted run. It doesn't replay tool calls. If Pi reports a reset time, the usage limit message shows when to retry. Otherwise, check the account's usage or select an available model.
 - **Skills & extensions**: Pi user and trusted project skills appear in `$`. Extension `select`, `confirm`, `input`, and `editor` dialogs render in the composer, notifications appear in the activity log, and status text appears near the composer.
 - **Subagents**: Takomi Code's `delegate_task` creates full child threads; Pi's example `subagent` extension also displays task progress/results (read-only).

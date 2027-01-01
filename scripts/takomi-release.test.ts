@@ -524,7 +524,7 @@ it.layer(NodeServices.layer)("Takomi release safety", (it) => {
         );
         assert.match(
           upstream,
-          /^  resolve_commit:\n(?:    name: [^\n]+\n)?    if: github\.repository == 'pingdotgg\/t3code'(?: && [^\n]+)?$/m,
+          /^  preflight:\n(?:    name: [^\n]+\n)?    if: github\.repository == 'pingdotgg\/t3code'(?: && [^\n]+)?$/m,
         );
       }),
   );

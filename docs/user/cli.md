@@ -1,6 +1,6 @@
 # CLI reference (`takomi-code`)
 
-The `takomi-code` command runs and manages Takomi Code servers, background services, remote access, threads, workflows, and diagnostics. Run `takomi-code --help` or `t3 <command> --help` for full flags.
+The `takomi-code` command runs and manages Takomi Code servers, background services, remote access, threads, workflows, and diagnostics. Run `takomi-code --help` or `takomi-code <command> --help` for full flags.
 
 See [Install Takomi Code](./install.md#command-line) for installation (`curl -fsSL https://raw.githubusercontent.com/JStaRFilms/Takomi-Code/Takomi-Code/scripts/install.sh | sh`, `irm https://raw.githubusercontent.com/JStaRFilms/Takomi-Code/Takomi-Code/scripts/install.ps1 | iex`, or `npx takomi-code@latest`).
 
@@ -27,11 +27,11 @@ See [Install Takomi Code](./install.md#command-line) for installation (`curl -fs
 
 ## Threads, projects, and workflows
 
-| Command                | Description                                                                                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `takomi-code thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
-| `takomi-code project`  | Manage projects on the host (e.g. `takomi-code project add <path> --track <folder>`).                                                                                                                                                            |
-| `takomi-code workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                           |
+| Command                | Description                                                                                                                                                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `takomi-code thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--local`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-takomi-code-thread). |
+| `takomi-code project`  | Manage projects on the host (e.g. `takomi-code project add <path> --track <folder>`).                                                                                                                                                                                |
+| `takomi-code workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                                               |
 
 ## Environments, auth, themes, and policy
 

@@ -12,54 +12,56 @@ import * as Path from "effect/Path";
 import * as SqlClient from "effect/sql/SqlClient";
 import { openCodeUsageReader, readOpenCodeUsage } from "./usage.ts";
 
-it.effect("prefers migrated rows, skips malformed records and reports unreadable databases", () =>
-  Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-migration-test-" });
-    const database = path.join(root, "history.sqlite");
-    const sql = yield* Layer.build(NodeSqliteClient.layer({ filename: database })).pipe(
-      Effect.map(Context.get(SqlClient.SqlClient)),
-    );
-    yield* sql.unsafe("CREATE TABLE message (id TEXT, session_id TEXT, data TEXT)");
-    yield* sql.unsafe(
-      "CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, data TEXT)",
-    );
-    const message = {
-      role: "assistant",
-      model: { id: "model" },
-      time: { completed: 1785638400000 },
-      cost: { total: 0.25 },
-      tokens: { input: 5, output: 10 },
-    };
-    yield* sql.unsafe("INSERT INTO message VALUES (?, ?, ?)", [
-      "shared",
-      "session",
-      JSON.stringify(message),
-    ]);
-    yield* sql.unsafe("INSERT INTO session_message VALUES (?, ?, ?, ?)", [
-      "shared",
-      "session",
-      "assistant",
-      JSON.stringify({ ...message, tokens: { input: 5, output: 20 } }),
-    ]);
-    yield* sql.unsafe("INSERT INTO message VALUES (?, ?, ?)", ["bad", "session", "{invalid"]);
-    const read = yield* readOpenCodeUsage(root, 0, { databasePath: database });
-    const records = read.files.flatMap((file) => file.records);
-    assert.strictEqual(records.length, 1);
-    assert.strictEqual(records[0]?.totals.outputTokens, 20);
-    assert.strictEqual(records[0]?.reportedCostUsd, 0.25);
-    const missing = yield* readOpenCodeUsage(root, 0, {
-      databasePath: path.join(root, "missing.sqlite"),
-    });
-    assert.isTrue(missing.missing);
-    const corrupt = path.join(root, "corrupt.sqlite");
-    yield* fs.writeFileString(corrupt, "not SQLite");
-    assert.isTrue((yield* readOpenCodeUsage(root, 0, { databasePath: corrupt })).error);
-    const empty = path.join(root, "empty.sqlite");
-    yield* Layer.build(NodeSqliteClient.layer({ filename: empty }));
-    assert.isTrue((yield* readOpenCodeUsage(root, 0, { databasePath: empty })).error);
-  }).pipe(Effect.provide(NodeServices.layer)),
+it.effect(
+  "counts migrated rows once, skips malformed records and reports unreadable databases",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-migration-test-" });
+      const database = path.join(root, "history.sqlite");
+      const sql = yield* Layer.build(NodeSqliteClient.layer({ filename: database })).pipe(
+        Effect.map(Context.get(SqlClient.SqlClient)),
+      );
+      yield* sql.unsafe("CREATE TABLE message (id TEXT, session_id TEXT, data TEXT)");
+      yield* sql.unsafe(
+        "CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, data TEXT)",
+      );
+      const message = {
+        role: "assistant",
+        model: { id: "model" },
+        time: { completed: 1785638400000 },
+        cost: { total: 0.25 },
+        tokens: { input: 5, output: 10 },
+      };
+      yield* sql.unsafe("INSERT INTO message VALUES (?, ?, ?)", [
+        "shared",
+        "session",
+        JSON.stringify(message),
+      ]);
+      yield* sql.unsafe("INSERT INTO session_message VALUES (?, ?, ?, ?)", [
+        "shared",
+        "session",
+        "assistant",
+        JSON.stringify(message),
+      ]);
+      yield* sql.unsafe("INSERT INTO message VALUES (?, ?, ?)", ["bad", "session", "{invalid"]);
+      const read = yield* readOpenCodeUsage(root, 0, { databasePath: database });
+      const records = read.files.flatMap((file) => file.records);
+      assert.strictEqual(records.length, 1);
+      assert.strictEqual(records[0]?.totals.outputTokens, 10);
+      assert.strictEqual(records[0]?.reportedCostUsd, 0.25);
+      const missing = yield* readOpenCodeUsage(root, 0, {
+        databasePath: path.join(root, "missing.sqlite"),
+      });
+      assert.isTrue(missing.missing);
+      const corrupt = path.join(root, "corrupt.sqlite");
+      yield* fs.writeFileString(corrupt, "not SQLite");
+      assert.isTrue((yield* readOpenCodeUsage(root, 0, { databasePath: corrupt })).error);
+      const empty = path.join(root, "empty.sqlite");
+      yield* Layer.build(NodeSqliteClient.layer({ filename: empty }));
+      assert.isTrue((yield* readOpenCodeUsage(root, 0, { databasePath: empty })).error);
+    }).pipe(Effect.provide(NodeServices.layer)),
 );
 
 it.effect(

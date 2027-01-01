@@ -21,11 +21,6 @@ export interface EnvironmentReleaseCheck {
   readonly distribution: ExecutionEnvironmentDescriptor["distribution"];
 }
 
-export function outdatedServerUpdateTarget(release: EnvironmentReleaseCheck | null): string | null {
-  // The protocol-gated update path accepts only Takomi hosts.
-  return release?.distribution === "takomi" ? release.targetVersion : null;
-}
-
 export class EnvironmentUpdateCheckError extends Schema.TaggedError<EnvironmentUpdateCheckError>()(
   "EnvironmentUpdateCheckError",
   {

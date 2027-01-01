@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- the app entry cannot load native modules in Node
 import * as NodeModule from "node:module";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
@@ -30,15 +31,13 @@ vi.mock("react-native-gesture-handler", () => ({}));
 vi.mock("react-native", () => ({ ScrollView: "ScrollView", View: "View", LogBox: {} }));
 vi.mock("react-native-screens", () => ({ featureFlags: { experiment: {} } }));
 vi.mock("./src/i18n/intl-polyfills", () => ({}));
+vi.mock("./src/launch-reads-entry", () => ({}));
+// Registration comes first; App itself never loads in Node.
+vi.mock("./src/startup", () => ({ waitForEarlyStartup: () => new Promise<void>(() => {}) }));
 vi.mock("./src/persistence/imperative", () => ({ loadPreferences: mocks.loadPreferences }));
 vi.mock("./src/components/ui/AppText", () => ({ AppText: "Text" }));
 vi.mock("./src/components/ui/Button", () => ({ Button: "Button" }));
 vi.mock("./src/lib/copyTextWithHaptic", () => ({ copyTextWithHaptic: vi.fn() }));
-// Keep the real render boundary in the entry graph without loading every app screen in Node.
-vi.mock("./src/App", async () => ({
-  default: (await import("./src/components/RenderErrorBoundary")).RenderErrorBoundary,
-}));
-
 const nodeRequire = NodeModule.createRequire(import.meta.url);
 const observePath = nodeRequire.resolve("expo-observe");
 const originalObserve = nodeRequire.cache[observePath];

@@ -3,8 +3,6 @@ import {
   sessionGrantsScope,
   type AuthSessionState,
 } from "@t3tools/contracts/auth";
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
-import type { ServerProvider } from "@t3tools/contracts/server";
 import type { ServerDistribution } from "@t3tools/contracts/environment";
 import {
   SERVER_DISTRIBUTIONS,
@@ -20,32 +18,6 @@ export function canMaintainEnvironment(session: AuthSessionState | null, connect
     connected &&
     session?.authenticated === true &&
     sessionGrantsScope(session, AuthEnvironmentMaintainScope)
-  );
-}
-
-export function supportsEnvironmentUpdate(
-  capabilities: Pick<ExecutionEnvironmentCapabilities, "serverSelfUpdate" | "desktopAppUpdate">,
-  distribution?: ServerDistribution,
-) {
-  return (
-    distribution !== undefined &&
-    capabilities.serverSelfUpdate !== undefined &&
-    (capabilities.serverSelfUpdate !== "desktop-managed" || capabilities.desktopAppUpdate === true)
-  );
-}
-
-export function canUpdateEnvironmentProvider(provider: ServerProvider) {
-  const compatibility = provider.compatibilityAdvisory?.latestVersionStatus;
-  return (
-    provider.installed &&
-    provider.availability !== "unavailable" &&
-    provider.versionAdvisory?.status === "behind_latest" &&
-    provider.versionAdvisory.canUpdate &&
-    provider.versionAdvisory.latestVersion !== null &&
-    compatibility !== "broken" &&
-    compatibility !== "unsupported" &&
-    provider.updateState?.status !== "running" &&
-    provider.updateState?.status !== "queued"
   );
 }
 
@@ -71,7 +43,7 @@ async function fetchReleases(url: string, accept: string, signal: AbortSignal) {
 export async function findEnvironmentUpdate(
   currentVersion: string,
   signal: AbortSignal,
-  distribution?: ServerDistribution,
+  distribution: ServerDistribution | undefined,
 ) {
   if (distribution === undefined)
     throw new Error("Unknown server distribution. Update it manually on that machine.");

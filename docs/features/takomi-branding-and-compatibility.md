@@ -101,7 +101,7 @@ references both prefixes. Do not narrow either side to Takomi-only.
 stock `T3 Code` `<runtime_info>` lines.
 
 To avoid editing upstream fixtures on every merge,
-[`ReplayRuntimeInstructions.ts`](../../apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts)
+[`ReplayRuntimeInstructions.ts`](../../apps/server/testkit/ReplayRuntimeInstructions.ts)
 materializes the current `<runtime_info>` instructions into replay fixtures at test time. Keep
 upstream `.ndjson` fixtures untouched unless a fixture directly asserts Takomi-branded outbound
 sender frames (such as delegated-task sender notes).

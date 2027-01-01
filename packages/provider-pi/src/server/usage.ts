@@ -195,6 +195,8 @@ export const piUsageReader = {
   kind: "transcripts",
   provider: "takomi",
   format: piUsageFormat,
+  // T3 Code stores a Pi thread by its file, which Pi names `<timestamp>_<session id>.jsonl`.
+  sessionIdOf: (file) => /(?:^|[\\/])[^\\/_]*_([^\\/]+)\.jsonl$/u.exec(file)?.[1],
   // Pi model IDs are `<provider>/<rate model>`.
   rateModel: (model) => model.slice(model.indexOf("/") + 1),
   directories: Effect.fn("piUsageReader.directories")(function* ({ config, environment }) {

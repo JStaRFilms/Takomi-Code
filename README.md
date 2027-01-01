@@ -124,7 +124,7 @@ takomi-code serve
 ```
 
 Connected hosts keep their own distribution. Takomi uses `takomi-code`; T3 hosts
-keep `takomi-code`. Older hosts without distribution metadata require a manual update.
+keep `t3`. Older hosts without distribution metadata require a manual update.
 A Takomi version number is not proof of a matching T3 release.
 
 Update the machine hosting the agents, not just the device you use to control it. Keep your usual host, data-directory, and Tailscale options when restarting. See [app and server updates](./docs/user/updating.md) for connected-environment controls and version compatibility.
@@ -137,7 +137,7 @@ Update the machine hosting the agents, not just the device you use to control it
 - [Remote access](./docs/user/remote-access.md)
 - [Keyboard shortcuts](./docs/user/keybindings.md)
 - [Local Windows and Android builds](./docs/user/local-builds.md)
-- [Architecture](./docs/internals/overview.md)
+- [Architecture](./docs/internals/01_architecture.md)
 
 Some inherited guides still use T3 Code names and commands. Use this README's download links and npm commands to install Takomi rather than the upstream app.
 

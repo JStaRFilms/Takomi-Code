@@ -128,7 +128,7 @@ describe("environment release checks", () => {
   it("refuses an unknown distribution without looking up a fork release", async () => {
     const fetchRelease = vi.fn();
     vi.stubGlobal("fetch", fetchRelease);
-    await expect(findEnvironmentUpdate("1.0.0", signal)).rejects.toThrow(
+    await expect(findEnvironmentUpdate("1.0.0", signal, undefined)).rejects.toThrow(
       "Unknown server distribution",
     );
     expect(fetchRelease).not.toHaveBeenCalled();
